@@ -236,6 +236,20 @@ def run_python(source, code):
             f"\nstderr:\n{proc.stderr[-OUTPUT_LIMIT:]}")
 
 
+def answer_call(call, task, source):
+    """The code of one run_python call and what the judge reads back: its output, or why it did not run."""
+    try:
+        snippet = json.loads(call.arguments)["code"]
+    except (ValueError, KeyError, TypeError):
+        return call.arguments, "The arguments were not valid JSON."
+    # In the first tests the judge copied the class into its code. A copy can differ from the
+    # developer's code, so we do not run it.
+    if re.search(r"^\s*class\s+" + re.escape(task["class_name"]) + r"\b", snippet, flags=re.M):
+        return snippet, (f"Not run: do not redefine the class {task['class_name']}. It is "
+                         "already defined with the developer's code, so call it directly.")
+    return snippet, run_python(source, snippet)
+
+
 def judge_method(client, task, written, name, code, version="v1", effort=EFFORT, memory=None,
                  confidence=False, min_confidence=None):
     """One method with any version of the judge. v1, v6 and v7 only read the code; v2 to v5 may
@@ -269,18 +283,7 @@ def review(client, task, instructions, content, source, version, effort, text_fo
                 if len(runs) - first_run >= MAX_RUNS:
                     output = "No more runs are allowed. Give your verdict now."
                 else:
-                    try:
-                        snippet = json.loads(call.arguments)["code"]
-                    except (ValueError, KeyError, TypeError):
-                        snippet, output = call.arguments, "The arguments were not valid JSON."
-                    else:
-                        # In the first tests the judge copied the class into its code. A copy can
-                        # differ from the developer's code, so we do not run it.
-                        if re.search(r"^\s*class\s+" + re.escape(task["class_name"]) + r"\b", snippet, flags=re.M):
-                            output = (f"Not run: do not redefine the class {task['class_name']}. It is "
-                                      "already defined with the developer's code, so call it directly.")
-                        else:
-                            output = run_python(source, snippet)
+                    snippet, output = answer_call(call, task, source)
                     runs.append({"code": snippet, "output": output})
                 outputs.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
             response = ask(client, instructions, outputs, effort, tools,
