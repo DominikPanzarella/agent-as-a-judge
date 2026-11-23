@@ -133,7 +133,7 @@ def run_test_class(source, test_code, test_class):
                                   capture_output=True, text=True, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             return {"status": "timeout", "passed": False}
-    line = next((l for l in proc.stdout.splitlines() if l.startswith(MARK)), None)
+    line = next((out for out in proc.stdout.splitlines() if out.startswith(MARK)), None)
     if line is None:
         return {"status": "crash", "passed": False, "detail": proc.stderr[-300:]}
     result = json.loads(line[len(MARK):])

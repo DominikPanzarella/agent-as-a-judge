@@ -100,6 +100,7 @@ INSTRUCTIONS = {"v1": SYSTEM, "v2": SYSTEM_TOOLS, "v3": SYSTEM_TOOLS + SCOPE_NOT
                 "v4": SYSTEM_TOOLS + SEVERITY_NOTE, "v5": SYSTEM_TOOLS + PLAN_NOTE,
                 "v6": SYSTEM + SCOPE_NOTE, "v7": SYSTEM + SEVERITY_NOTE}
 
+
 # Structured output: the reply is always this JSON object. The reason comes first, so the
 # verdict follows from it.
 def verdict_format(reason, confidence=False):

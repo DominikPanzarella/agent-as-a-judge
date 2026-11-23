@@ -105,7 +105,7 @@ def check_class(task):
                                   text=True, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             return None
-    line = next((l for l in proc.stdout.splitlines() if l.startswith("@@RESULT@@")), None)
+    line = next((out for out in proc.stdout.splitlines() if out.startswith("@@RESULT@@")), None)
     return json.loads(line[len("@@RESULT@@"):]) if line else None
 
 

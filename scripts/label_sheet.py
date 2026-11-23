@@ -76,7 +76,7 @@ def failing_tests(task, source, name):
     for chunk in proc.stderr.split("=" * 70)[1:]:
         head = chunk.strip().splitlines()[0]
         body = chunk.split("-" * 70)[1] if "-" * 70 in chunk else ""
-        errors = [l.strip() for l in body.splitlines() if re.match(r"^\w*(Error|Exception)\b", l.strip())]
+        errors = [text.strip() for text in body.splitlines() if re.match(r"^\w*(Error|Exception)\b", text.strip())]
         lines.append(f"{head.split(' (')[0]}: {errors[-1][:200] if errors else 'error'}")
     return lines
 
@@ -154,8 +154,8 @@ def merge():
     print(f"{len(done)} cases labelled by both: same label {sum(x == y for x, y in zip(a, b))}, "
           f"Cohen's kappa {stats.cohen_kappa(a, b):.2f}")
     with CONSENSUS.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS[:4] + ["label_1", "label_2", "kind_1", "kind_2",
-                                                             "label", "kind", "note"])
+        fields = FIELDS[:4] + ["label_1", "label_2", "kind_1", "kind_2", "label", "kind", "note"]
+        writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for c in done:
             same = one[c]["label"] == two[c]["label"]
