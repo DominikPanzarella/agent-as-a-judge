@@ -78,8 +78,8 @@ def judge_kappa(task_ids):
             who = decided.get((m["task_id"], m["method_name"]), "tests")
             if who != "unclear":
                 corrected.append(dict(m, passed=bool(m["passed"]) != (who == "judge")))
-        rows.append((f"{version}, {effort}", judge.agreement(judged)["kappa"],
-                     judge.agreement(corrected)["kappa"]))
+        rows.append((f"{version}, {effort}", stats.agreement(judged)["kappa"],
+                     stats.agreement(corrected)["kappa"]))
 
     fig, ax = figure("Against our corrected labels the judges agree much more",
                      "Cohen's kappa of each judge on the 38 methods of the pilot; 5 unclear methods "
@@ -270,8 +270,8 @@ def full_runs():
     pilot = [m for run in ("C0-9b", "C0-9b-r2")
              for r in saved_runs.load(JUDGE_RUNS / f"{run}-v1-medium", harness.dev_class_ids()).values()
              for m in r["methods"] if not m.get("auto")]
-    rates = [("pilot classes", judge.agreement(pilot))] if pilot else []
-    rates += [(label, judge.agreement(rows)) for label, rows in judged]
+    rates = [("pilot classes", stats.agreement(pilot))] if pilot else []
+    rates += [(label, stats.agreement(rows)) for label, rows in judged]
     lower = rates[0][0] == "pilot classes" and all(a["kappa"] < rates[0][1]["kappa"] for _, a in rates[1:])
     height = 1.9 + 0.7 * len(rates)
     fig, ax = figure("On the test classes the judge agrees with the tests less than on the pilot" if lower

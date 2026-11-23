@@ -16,7 +16,6 @@ import argparse
 import csv
 
 import harness
-import judge
 import saved_runs
 import stats
 import plot_results as plot
@@ -109,7 +108,7 @@ def main():
     rows, wrong = [], []
     for name in names:
         v = verdicts(name)
-        a = judge.agreement(list(v.values()))
+        a = stats.agreement(list(v.values()))
         cost = sum(m.get("cost") or 0 for m in v.values()) / len(v)
         runs = sum(m.get("n_runs", 0) for m in v.values()) / len(v)
         common = [k for k in v if k in base]

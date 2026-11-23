@@ -22,7 +22,6 @@ from itertools import combinations
 import numpy as np
 
 import harness
-import judge
 import saved_runs
 import stats
 from paths import ROOT, RUNS, WEAK_TESTS
@@ -98,7 +97,7 @@ def describe(name, results, weak):
     rows = judge_rows(results)
     if not rows:
         return
-    a = judge.agreement(rows)
+    a = stats.agreement(rows)
     print(f"  judge on first versions ({a['n']} methods): agreement {a['accuracy']:.2f}, kappa {a['kappa']:.2f}, "
           f"TPR {a['tpr']:.2f} of {a['n_passing']} passing, TNR {a['tnr']:.2f} of {a['n_failing']} failing")
     first = first_outcomes(results)

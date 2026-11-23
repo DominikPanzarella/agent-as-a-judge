@@ -75,7 +75,7 @@ def pooled_judge(task_ids):
 
     result = {}
     for label, rows in table.items():
-        a = judge.agreement(rows)
+        a = stats.agreement(rows)
         tp = round(a["tpr"] * a["n_passing"])
         tn = round(a["tnr"] * a["n_failing"])
         result[label] = {"n_passing": a["n_passing"], "n_failing": a["n_failing"], "tpr": a["tpr"],

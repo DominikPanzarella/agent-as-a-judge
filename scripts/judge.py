@@ -37,6 +37,7 @@ import budget
 import clients
 import coder
 import harness
+import stats
 from paths import JUDGE_RUNS, ROOT, RUNS
 
 MODEL = "gpt-6-luna"
@@ -338,36 +339,6 @@ def judge_run(client, task, run, version="v1", effort=EFFORT, confidence=False, 
             "effort": effort, "methods": records}
 
 
-def agreement(rows):
-    """Judge against tests. OK is the judge's positive answer, a pass is the tests' one."""
-    rows = [r for r in rows if r["verdict"] in ("OK", "NOT OK")]
-    n = len(rows)
-    if n == 0:
-        return {"n": 0}
-    ok = [r["verdict"] == "OK" for r in rows]
-    passed = [bool(r["passed"]) for r in rows]
-    agree = sum(o == p for o, p in zip(ok, passed)) / n
-    p_ok, p_pass = sum(ok) / n, sum(passed) / n
-    chance = p_ok * p_pass + (1 - p_ok) * (1 - p_pass)
-    failing = [o for o, p in zip(ok, passed) if not p]
-    passing = [o for o, p in zip(ok, passed) if p]
-    return {
-        "n": n,
-        "accuracy": agree,
-        "kappa": (agree - chance) / (1 - chance) if chance < 1 else float("nan"),
-        "false_ok": (sum(failing) / len(failing)) if failing else float("nan"),
-        "false_not_ok": (sum(not o for o in passing) / len(passing)) if passing else float("nan"),
-        "n_failing": len(failing),
-        "n_passing": len(passing),
-        # With pass as the positive answer: TPR is the share of passing methods the judge calls
-        # OK, TNR the share of failing methods it calls NOT OK.
-        "tpr": (sum(passing) / len(passing)) if passing else float("nan"),
-        "tnr": (sum(not o for o in failing) / len(failing)) if failing else float("nan"),
-        "p_ok": p_ok,
-        "p_pass": p_pass,
-    }
-
-
 def folder(setup, version, effort, tag=""):
     """runs/judge/<setup>-<version>-<effort>, with -<tag> for a repeat of the same judge."""
     return JUDGE_RUNS / (f"{setup}-{version}-{effort}" + (f"-{tag}" if tag else ""))
@@ -377,7 +348,7 @@ def summary(setup, version="v1", effort=EFFORT, tag=""):
     rows = [r for f in sorted(folder(setup, version, effort, tag).glob("*.json"))
             for r in json.loads(f.read_text(encoding="utf-8"))["methods"]]
     judged = [r for r in rows if not r.get("auto")]
-    a = agreement(judged)
+    a = stats.agreement(judged)
     unreadable = sum(r["verdict"] is None for r in judged)
     cost = sum(r.get("cost") or 0 for r in judged)
     runs = sum(r.get("n_runs", 0) for r in judged)

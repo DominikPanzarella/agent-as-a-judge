@@ -9,6 +9,7 @@ import csv
 import harness
 import judge
 import saved_runs
+import stats
 from paths import ROOT, RUNS
 
 DISAGREEMENTS = RUNS / "pilot_disagreements.csv"
@@ -56,7 +57,7 @@ def judge_section(task_ids):
         if not judged:
             print(f"  {version}-{effort:<9} no results")
             continue
-        a = judge.agreement(judged)
+        a = stats.agreement(judged)
         cost = sum(m.get("cost") or 0 for m in judged) / len(judged)
         costs[(version, effort)] = cost
         runs = sum(m.get("n_runs", 0) for m in judged) / len(judged)
@@ -95,7 +96,7 @@ def adjudicated_section(task_ids):
                     continue
                 # When the judge is right, the tests missed a bug: the method counts as failing.
                 rows.append(dict(m, passed=bool(m["passed"]) != (who == "judge")))
-        a = judge.agreement(rows)
+        a = stats.agreement(rows)
         if a["n"]:
             print(f"  {version + '-' + effort:<12} {a['n']:>7} {a['accuracy']:>6.2f} {a['kappa']:>6.2f} "
                   f"{a['false_ok']:>5.2f} of {a['n_failing']:<3} {a['false_not_ok']:>8.2f} of {a['n_passing']:<4}")
