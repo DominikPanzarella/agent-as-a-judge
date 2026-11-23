@@ -35,19 +35,13 @@ COMPARED = [("4000 tokens, one run", {"C2": ["C2-9b"], "C3": ["C3-9b"], "Control
 
 
 def judge_kappa(task_ids):
-    with pilot_report.ADJUDICATION.open(encoding="utf-8") as f:
-        decided = {(r["task_id"], r["method_name"]): r["who_is_right"] for r in csv.DictReader(f)}
+    decided = pilot_report.adjudication()
     rows = []
     for version, effort in pilot_report.PILOT_JUDGES:
         results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
-        judged = [dict(m, task_id=t) for t, r in results.items() for m in r["methods"] if not m.get("auto")]
-        corrected = []
-        for m in judged:
-            who = decided.get((m["task_id"], m["method_name"]), "tests")
-            if who != "unclear":
-                corrected.append(dict(m, passed=bool(m["passed"]) != (who == "judge")))
+        judged = [m for r in results.values() for m in r["methods"] if not m.get("auto")]
         rows.append((f"{version}, {effort}", stats.agreement(judged)["kappa"],
-                     stats.agreement(corrected)["kappa"]))
+                     stats.agreement(pilot_report.corrected(results, decided))["kappa"]))
 
     fig, ax = figure("Against our corrected labels the judges agree much more",
                      "Cohen's kappa of each judge on the 38 methods of the pilot; 5 unclear methods "

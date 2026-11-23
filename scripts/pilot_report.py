@@ -80,24 +80,36 @@ def judge_section(task_ids):
     return costs
 
 
+def adjudication():
+    """(task_id, method_name) -> who is right where judge and tests disagree: tests, judge or unclear."""
+    with ADJUDICATION.open(encoding="utf-8") as f:
+        return {(r["task_id"], r["method_name"]): r["who_is_right"] for r in csv.DictReader(f)}
+
+
+def corrected(results, decided):
+    """The judge's verdicts in `results` against our corrected labels, without the unclear methods.
+
+    When the judge is right, the tests missed a bug: the method counts as failing.
+    """
+    rows = []
+    for t, r in results.items():
+        for m in r["methods"]:
+            who = decided.get((t, m["method_name"]), "tests")
+            if m.get("auto") or who == "unclear":
+                continue
+            rows.append(dict(m, passed=bool(m["passed"]) != (who == "judge")))
+    return rows
+
+
 def adjudicated_section(task_ids):
     if not ADJUDICATION.exists():
         return
-    with ADJUDICATION.open(encoding="utf-8") as f:
-        decided = {(r["task_id"], r["method_name"]): r["who_is_right"] for r in csv.DictReader(f)}
+    decided = adjudication()
     print("\nJUDGE on run C0 against the corrected labels (runs/pilot_adjudication.csv)")
     print(f"  {'judge':<12} {'methods':>7} {'agree':>6} {'kappa':>6} {'OK to fail':>11} {'NOT OK to pass':>15}")
     for version, effort in PILOT_JUDGES:
         results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
-        rows = []
-        for t, r in results.items():
-            for m in r["methods"]:
-                who = decided.get((t, m["method_name"]), "tests")
-                if m.get("auto") or who == "unclear":
-                    continue
-                # When the judge is right, the tests missed a bug: the method counts as failing.
-                rows.append(dict(m, passed=bool(m["passed"]) != (who == "judge")))
-        a = stats.agreement(rows)
+        a = stats.agreement(corrected(results, decided))
         if a["n"]:
             print(f"  {version + '-' + effort:<12} {a['n']:>7} {a['accuracy']:>6.2f} {a['kappa']:>6.2f} "
                   f"{a['false_ok']:>5.2f} of {a['n_failing']:<3} {a['false_not_ok']:>8.2f} of {a['n_passing']:<4}")
