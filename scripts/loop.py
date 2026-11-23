@@ -22,17 +22,14 @@ effort. The runs of 12 November (C2-9b, C3-9b) had 4000 tokens: --max-tokens 400
 """
 import argparse
 import json
-import os
 import sys
 
-from dotenv import load_dotenv
-from openai import OpenAI
-
 import budget
+import clients
 import coder
 import harness
 import judge
-from paths import ROOT, RUNS
+from paths import RUNS
 
 SETUPS = ["C2", "C3"]
 # The study's settings, decided with the instructors on 11 and 12 November.
@@ -226,9 +223,7 @@ def main():
                                f"<the first version of {second}>", memory))
         return
 
-    load_dotenv(ROOT / ".env")
-    run = Run(OpenAI(api_key=os.environ["OPENROUTER_API_KEY"], base_url="https://openrouter.ai/api/v1", max_retries=5),
-              OpenAI(api_key=os.environ["OPENAI_API_KEY"], max_retries=5),
+    run = Run(clients.openrouter(), clients.openai(),
               args.setup, name, args.model, args.judge, args.effort,
               args.confidence or args.min_confidence is not None, args.min_confidence, args.reuse,
               args.max_tokens, not args.no_reason)

@@ -27,17 +27,14 @@ The defaults are the study's: judge v1 with medium effort.
 """
 import argparse
 import json
-import os
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import OpenAI
-
 import budget
+import clients
 import coder
 import harness
 from paths import JUDGE_RUNS, ROOT, RUNS
@@ -430,8 +427,7 @@ def main():
             print("\nANSWER:\n" + json.dumps(VERDICT_FORMAT_CONFIDENCE["format"]["schema"], indent=2))
         return
 
-    load_dotenv(ROOT / ".env")
-    client = OpenAI(api_key=os.environ["OPENAI_API_KEY"], max_retries=5)
+    client = clients.openai()
     out_dir = folder(args.setup, args.version, args.effort, args.tag)
     out_dir.mkdir(parents=True, exist_ok=True)
     for task_id in chosen:

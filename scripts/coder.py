@@ -15,17 +15,14 @@ import argparse
 import ast
 import csv
 import json
-import os
 import re
 import sys
 import textwrap
 
-from dotenv import load_dotenv
-from openai import OpenAI
-
 import budget
+import clients
 import harness
-from paths import METHOD_ORDER, ROOT, RUNS
+from paths import METHOD_ORDER, RUNS
 SETUP = "C0-9b"  # the 9B alone; C0 and C0-r2 hold the 27B of the first pilot
 
 MODEL = "qwen/qwen3.5-9b"  # the coder of the study, as in loop.py
@@ -163,9 +160,7 @@ def main():
         print("SYSTEM:\n" + SYSTEM + "\n\nUSER:\n" + prompt(task, {}, order[task["task_id"]][0]))
         return
 
-    load_dotenv(ROOT / ".env")
-    client = OpenAI(api_key=os.environ["OPENROUTER_API_KEY"], base_url="https://openrouter.ai/api/v1",
-                    max_retries=5)
+    client = clients.openrouter()
     runs = RUNS / args.name
     runs.mkdir(parents=True, exist_ok=True)
     for task_id in chosen:
