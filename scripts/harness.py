@@ -17,12 +17,7 @@ import tempfile
 import textwrap
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CLASSEVAL = ROOT / "data/raw/classeval/ClassEval_data.json"
-CLASSES = ROOT / "data/selection/classes.csv"
-REFERENCE_CHECK = ROOT / "data/selection/reference_check.csv"
-WEAK_TESTS = ROOT / "data/selection/weak_tests.csv"
-DEV_CLASSES = ROOT / "data/selection/dev_classes.csv"
+from paths import CLASSES, CLASSEVAL, DEV_CLASSES, REFERENCE_CHECK, ROOT, WEAK_TESTS
 
 TIMEOUT = 10  # seconds for one test class
 MARK = "@@RESULT@@"
