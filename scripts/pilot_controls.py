@@ -17,13 +17,13 @@ import numpy as np
 import analyze
 import harness
 import judge
+import pilot_report
 import saved_runs
 import stats
 from paths import ROOT, RUNS
 
 # (run whose NOT OK methods are replaced, independent run with the same coder)
 PAIRS = [("C0", "C0-r2"), ("C0-9b", "C0-9b-r2"), ("C0-9b-r2", "C0-9b")]
-JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 
 
 def methods(folder, task_ids):
@@ -36,7 +36,7 @@ def resampling(task_ids):
     rows = []
     for run, other in PAIRS:
         first, second = methods(RUNS / run, task_ids), methods(RUNS / other, task_ids)
-        for version, effort in JUDGES:
+        for version, effort in pilot_report.PILOT_JUDGES:
             folder = judge.folder(run, version, effort)
             if not folder.exists():
                 continue

@@ -26,7 +26,6 @@ import stats
 from paths import JUDGE_RUNS, RUNS
 from plot_style import AQUA, BLUE, GRID, INK, INK_2, ORANGE, OUT, SURFACE, figure, panels, save, save_panels
 
-JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 # The full runs under the two limits of output tokens for the coder. The control is C2 where the
 # coder gets the verdict without the judge's reason.
 COMPARED = [("4000 tokens, one run", {"C2": ["C2-9b"], "C3": ["C3-9b"], "Control": ["C2n-9b"]}),
@@ -39,7 +38,7 @@ def judge_kappa(task_ids):
     with pilot_report.ADJUDICATION.open(encoding="utf-8") as f:
         decided = {(r["task_id"], r["method_name"]): r["who_is_right"] for r in csv.DictReader(f)}
     rows = []
-    for version, effort in JUDGES:
+    for version, effort in pilot_report.PILOT_JUDGES:
         results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
         judged = [dict(m, task_id=t) for t, r in results.items() for m in r["methods"] if not m.get("auto")]
         corrected = []
@@ -77,7 +76,7 @@ def judge_claims():
     with (RUNS / "pilot_claims.csv").open(encoding="utf-8") as f:
         claims = list(csv.DictReader(f))
     rows = []
-    for version, effort in JUDGES:
+    for version, effort in pilot_report.PILOT_JUDGES:
         mine = [c for c in claims if f"{version}-{effort}" in c["judges"].split()]
         true = sum(c["true"] == "True" for c in mine)
         rows.append((f"{version}, {effort}", true, len(mine) - true))

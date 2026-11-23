@@ -15,7 +15,8 @@ from paths import ROOT, RUNS
 DISAGREEMENTS = RUNS / "pilot_disagreements.csv"
 ADJUDICATION = RUNS / "pilot_adjudication.csv"
 N_METHODS = 289  # all kept methods, for the cost projection
-CONFIGS = [(v, e) for v in ("v1", "v2") for e in judge.EFFORTS]  # the judges tried on run C0
+# The four judges of the pilot of 7 and 8 November, tried on run C0: (version, effort).
+PILOT_JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 
 
 def coder_section(task_ids):
@@ -51,7 +52,7 @@ def judge_section(task_ids):
     print(f"  {'judge':<12} {'methods':>7} {'agree':>6} {'kappa':>6} {'OK to fail':>11} "
           f"{'NOT OK to pass':>15} {'runs/method':>12} {'$/method':>9}")
     rows, costs = [], {}
-    for version, effort in CONFIGS:
+    for version, effort in PILOT_JUDGES:
         results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
         judged = [dict(m, task_id=t) for t, r in results.items() for m in r["methods"] if not m.get("auto")]
         if not judged:
@@ -86,7 +87,7 @@ def adjudicated_section(task_ids):
         decided = {(r["task_id"], r["method_name"]): r["who_is_right"] for r in csv.DictReader(f)}
     print("\nJUDGE on run C0 against the corrected labels (runs/pilot_adjudication.csv)")
     print(f"  {'judge':<12} {'methods':>7} {'agree':>6} {'kappa':>6} {'OK to fail':>11} {'NOT OK to pass':>15}")
-    for version, effort in CONFIGS:
+    for version, effort in PILOT_JUDGES:
         results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
         rows = []
         for t, r in results.items():
