@@ -39,3 +39,19 @@ def save(fig, name, top, left=0.2):
     fig.savefig(OUT / name)
     plt.close(fig)
     print(f"docs/figures/{name}")
+
+
+def panels(title, subtitle, height, n, title_size=14):
+    """A chart of n panels side by side that share both axes, with its title block."""
+    fig, axes = plt.subplots(1, n, figsize=(8, height), dpi=200, sharey=True, sharex=True)
+    fig.text(0.02, 0.97, title, fontsize=title_size, fontweight="bold", va="top")
+    fig.text(0.02, 0.97 - 0.42 / height, subtitle, fontsize=10.5, color=INK_2, va="top")
+    return fig, axes
+
+
+def save_panels(fig, name, top, bottom):
+    """Fit a chart of panels under its title block and write it to docs/figures/<name>."""
+    fig.subplots_adjust(left=0.1, right=0.985, top=top, bottom=bottom, wspace=0.07)
+    fig.savefig(OUT / name)
+    plt.close(fig)
+    print(f"docs/figures/{name}")

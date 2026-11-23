@@ -24,7 +24,7 @@ import pilot_report
 import saved_runs
 import stats
 from paths import JUDGE_RUNS, RUNS
-from plot_style import AQUA, BLUE, GRID, INK, INK_2, ORANGE, OUT, SURFACE, figure, plt, save
+from plot_style import AQUA, BLUE, GRID, INK, INK_2, ORANGE, OUT, SURFACE, figure, panels, save, save_panels
 
 JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 # The full runs under the two limits of output tokens for the coder. The control is C2 where the
@@ -199,11 +199,9 @@ def full_runs():
     task_ids = harness.class_ids("test")
     setups = list(COMPARED[0][1])
     height = 1.75 + 0.42 * len(setups)
-    fig, axes = plt.subplots(1, len(COMPARED), figsize=(8, height), dpi=200, sharey=True, sharex=True)
-    fig.text(0.02, 0.97, "The gain after the feedback, with 4000 and with 8000 tokens", fontsize=14,
-             fontweight="bold", va="top")
-    fig.text(0.02, 0.97 - 0.42 / height, "Methods passing after the feedback minus before it, in points of "
-             "251 methods, with 95% interval", fontsize=10.5, color=INK_2, va="top")
+    fig, axes = panels("The gain after the feedback, with 4000 and with 8000 tokens",
+                       "Methods passing after the feedback minus before it, in points of 251 methods, "
+                       "with 95% interval", height, len(COMPARED))
     ys = dict(zip(setups, range(len(setups))[::-1]))
     judged = []  # the judge's verdicts on first versions in C2, one entry per token limit
     for ax, (title, runs) in zip(axes, COMPARED):
@@ -230,10 +228,7 @@ def full_runs():
     axes[0].set_yticks(list(ys.values()), list(ys))
     axes[0].set_ylim(-0.6, len(setups) - 0.4)
     axes[0].set_xlim(-6, 17)
-    fig.subplots_adjust(left=0.1, right=0.985, top=1 - 1.1 / height, bottom=0.42 / height + 0.06, wspace=0.07)
-    fig.savefig(OUT / "full_differences.png")
-    plt.close(fig)
-    print("docs/figures/full_differences.png")
+    save_panels(fig, "full_differences.png", 1 - 1.1 / height, 0.42 / height + 0.06)
 
     # The judge against the tests, on the first versions; the pilot is the 9B's two pilot runs.
     pilot = [m for run in ("C0-9b", "C0-9b-r2")
@@ -272,11 +267,9 @@ def runs_compared():
     task_ids = harness.class_ids("test")
     setups = list(COMPARED[0][1])
     height = 3.7
-    fig, axes = plt.subplots(1, len(COMPARED), figsize=(8, height), dpi=200, sharey=True, sharex=True)
-    fig.text(0.02, 0.97, "Methods passing before and after the feedback, with 4000 and with 8000 tokens",
-             fontsize=13.5, fontweight="bold", va="top")
-    fig.text(0.02, 0.97 - 0.42 / height, "Of 251 methods. Each row is one run; the three repetitions of a setup "
-             "are stacked", fontsize=10.5, color=INK_2, va="top")
+    fig, axes = panels("Methods passing before and after the feedback, with 4000 and with 8000 tokens",
+                       "Of 251 methods. Each row is one run; the three repetitions of a setup are stacked",
+                       height, len(COMPARED), title_size=13.5)
     ys = dict(zip(setups, range(len(setups))[::-1]))
     for ax, (title, runs) in zip(axes, COMPARED):
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left", pad=6)
@@ -311,10 +304,7 @@ def runs_compared():
     order = [labels.index(x) for x in ("before the feedback", "after the feedback", "95% interval of the count after")]
     fig.legend([handles[k] for k in order], [labels[k] for k in order], loc="lower center", fontsize=9, ncol=3,
                bbox_to_anchor=(0.54, -0.01), handletextpad=0.4, columnspacing=1.4)
-    fig.subplots_adjust(left=0.1, right=0.985, top=1 - 0.95 / height, bottom=0.82 / height, wspace=0.07)
-    fig.savefig(OUT / "full_runs_compared.png")
-    plt.close(fig)
-    print("docs/figures/full_runs_compared.png")
+    save_panels(fig, "full_runs_compared.png", 1 - 0.95 / height, 0.82 / height)
 
 
 def after_rejection():
@@ -323,11 +313,9 @@ def after_rejection():
     task_ids = harness.class_ids("test")
     setups = list(COMPARED[0][1])
     height = 3.5
-    fig, axes = plt.subplots(1, len(COMPARED), figsize=(8, height), dpi=200, sharey=True, sharex=True)
-    fig.text(0.02, 0.97, "After a NOT OK: methods fixed and methods broken by the rewrite", fontsize=13.5,
-             fontweight="bold", va="top")
-    fig.text(0.02, 0.97 - 0.42 / height, "Share of the rejected methods, with 95% Wilson intervals",
-             fontsize=10.5, color=INK_2, va="top")
+    fig, axes = panels("After a NOT OK: methods fixed and methods broken by the rewrite",
+                       "Share of the rejected methods, with 95% Wilson intervals", height, len(COMPARED),
+                       title_size=13.5)
     ys = dict(zip(setups, range(len(setups))[::-1]))
     for ax, (title, runs) in zip(axes, COMPARED):
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left", pad=6)
@@ -352,10 +340,7 @@ def after_rejection():
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles[:2], labels[:2], loc="lower center", fontsize=9, ncol=2, bbox_to_anchor=(0.54, -0.01),
                handletextpad=0.4, columnspacing=1.4)
-    fig.subplots_adjust(left=0.1, right=0.985, top=1 - 0.95 / height, bottom=0.82 / height, wspace=0.07)
-    fig.savefig(OUT / "full_after_rejection.png")
-    plt.close(fig)
-    print("docs/figures/full_after_rejection.png")
+    save_panels(fig, "full_after_rejection.png", 1 - 0.95 / height, 0.82 / height)
 
 
 def main():
