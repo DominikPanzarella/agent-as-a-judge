@@ -8,10 +8,10 @@ import json
 import os
 import time
 import urllib.request
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-LOG = ROOT / "runs/cost_log.csv"
+from paths import ROOT, RUNS
+
+LOG = RUNS / "cost_log.csv"
 BUDGET = {"openrouter": 10.0, "openai": 10.0}  # dollars, set by the course
 STOP_AT = 0.7
 FIELDS = ["time", "setup", "task_id", "method_name", "role", "service", "model", "provider",

@@ -40,8 +40,8 @@ from openai import OpenAI
 import budget
 import coder
 import harness
+from paths import JUDGE_RUNS, ROOT, RUNS
 
-ROOT = harness.ROOT
 MODEL = "gpt-6-luna"
 VERSIONS = ["v1", "v2", "v3", "v4", "v5", "v6", "v7"]
 READ_ONLY = ("v1", "v6", "v7")  # these judges get no tool: they only read the code
@@ -373,7 +373,7 @@ def agreement(rows):
 
 def folder(setup, version, effort, tag=""):
     """runs/judge/<setup>-<version>-<effort>, with -<tag> for a repeat of the same judge."""
-    return ROOT / "runs/judge" / (f"{setup}-{version}-{effort}" + (f"-{tag}" if tag else ""))
+    return JUDGE_RUNS / (f"{setup}-{version}-{effort}" + (f"-{tag}" if tag else ""))
 
 
 def summary(setup, version="v1", effort=EFFORT, tag=""):
@@ -412,7 +412,7 @@ def main():
     if args.summary:
         summary(args.setup, args.version, args.effort, args.tag)
         return
-    runs = ROOT / "runs" / args.setup
+    runs = RUNS / args.setup
     chosen = sorted(f.stem for f in runs.glob("*.json")) if args.all else args.tasks
     missing = [t for t in chosen if not (runs / f"{t}.json").exists()]
     if not chosen or missing:

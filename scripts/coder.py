@@ -25,9 +25,7 @@ from openai import OpenAI
 
 import budget
 import harness
-
-ROOT = harness.ROOT
-METHOD_ORDER = ROOT / "data/selection/method_order.csv"
+from paths import METHOD_ORDER, ROOT, RUNS
 SETUP = "C0-9b"  # the 9B alone; C0 and C0-r2 hold the 27B of the first pilot
 
 MODEL = "qwen/qwen3.5-9b"  # the coder of the study, as in loop.py
@@ -168,7 +166,7 @@ def main():
     load_dotenv(ROOT / ".env")
     client = OpenAI(api_key=os.environ["OPENROUTER_API_KEY"], base_url="https://openrouter.ai/api/v1",
                     max_retries=5)
-    runs = ROOT / "runs" / args.name
+    runs = RUNS / args.name
     runs.mkdir(parents=True, exist_ok=True)
     for task_id in chosen:
         out = runs / f"{task_id}.json"

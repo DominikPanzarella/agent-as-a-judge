@@ -32,8 +32,8 @@ import budget
 import coder
 import harness
 import judge
+from paths import ROOT, RUNS
 
-ROOT = harness.ROOT
 SETUPS = ["C2", "C3"]
 # The study's settings, decided with the instructors on 11 and 12 November.
 CODER = "qwen/qwen3.5-9b"
@@ -82,7 +82,7 @@ class Run:
 
     def earlier(self, task, written, name):
         """The record of this method in the reused run, if it was written after the same methods."""
-        f = ROOT / "runs" / (self.reuse or "") / f"{task['task_id']}.json"
+        f = RUNS / (self.reuse or "") / f"{task['task_id']}.json"
         if not self.reuse or not f.exists():
             return None
         old = json.loads(f.read_text(encoding="utf-8"))
@@ -232,7 +232,7 @@ def main():
               args.setup, name, args.model, args.judge, args.effort,
               args.confidence or args.min_confidence is not None, args.min_confidence, args.reuse,
               args.max_tokens, not args.no_reason)
-    out_dir = ROOT / "runs" / name
+    out_dir = RUNS / name
     out_dir.mkdir(parents=True, exist_ok=True)
     for task_id in chosen:
         out = out_dir / f"{task_id}.json"
