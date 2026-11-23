@@ -157,6 +157,7 @@ def class_passed(results):
 
 
 def check_references():
+    """Every reference method must pass its tests; the ones that fail go to reference_check.csv."""
     rows, n_methods, n_classes = [], 0, 0
     tasks = load_tasks()
     for t in tasks:
@@ -184,8 +185,11 @@ def check_references():
         writer.writerows(rows)
     print(f"{len(rows)} failing test classes -> {REFERENCE_CHECK.relative_to(ROOT)}")
 
+
+def check_stubs():
+    """Methods whose tests pass even with a stub that returns None: their tests are weak."""
     weak = []
-    for t in tasks:
+    for t in load_tasks():
         results = run_tests(t, build_class(t, {}))
         weak += [{"task_id": t["task_id"], "method_name": n}
                  for n, ok in method_passed(t, results).items() if ok]
@@ -198,3 +202,4 @@ def check_references():
 
 if __name__ == "__main__":
     check_references()
+    check_stubs()
