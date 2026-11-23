@@ -6,14 +6,13 @@ the cost of a full run. Disagreements go to runs/pilot_disagreements.csv.
 """
 import csv
 import json
-from pathlib import Path
 
 import judge
+from paths import ROOT, RUNS
+from paths import DEV_CLASSES as DEV
 
-ROOT = Path(__file__).resolve().parent.parent
-DEV = ROOT / "data/selection/dev_classes.csv"
-DISAGREEMENTS = ROOT / "runs/pilot_disagreements.csv"
-ADJUDICATION = ROOT / "runs/pilot_adjudication.csv"
+DISAGREEMENTS = RUNS / "pilot_disagreements.csv"
+ADJUDICATION = RUNS / "pilot_adjudication.csv"
 N_METHODS = 289  # all kept methods, for the cost projection
 CONFIGS = [(v, e) for v in ("v1", "v2") for e in judge.EFFORTS]  # the judges tried on run C0
 
@@ -33,7 +32,7 @@ def load(folder, task_ids):
 
 
 def coder_section(task_ids):
-    runs = {name: load(ROOT / "runs" / name, task_ids) for name in ("C0", "C0-r2")}
+    runs = {name: load(RUNS / name, task_ids) for name in ("C0", "C0-r2")}
     print("CODER (setup C0)")
     for name, results in runs.items():
         methods = [m for r in results.values() for m in r["methods"]]

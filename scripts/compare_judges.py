@@ -17,21 +17,20 @@ import csv
 
 from scipy.stats import binomtest
 
-import harness
 import judge
 import pilot_report
 import plot_results as plot
+from paths import JUDGE_RUNS, METHOD_ORDER, ROOT, RUNS
 
-ROOT = harness.ROOT
 PILOT_RUNS = ["C0-9b", "C0-9b-r2"]
 BASE = "v1-medium"  # the judge of the study
-DISAGREEMENTS = ROOT / "runs/judge_variants_disagreements.csv"
+DISAGREEMENTS = RUNS / "judge_variants_disagreements.csv"
 
 
 def test_methods():
     """Methods of the 61 test classes, for the cost of one pass of the judge in the study."""
     dev = set(pilot_report.dev_classes())
-    with (ROOT / "data/selection/method_order.csv").open(encoding="utf-8") as f:
+    with METHOD_ORDER.open(encoding="utf-8") as f:
         return sum(r["task_id"] not in dev for r in csv.DictReader(f))
 
 
@@ -39,7 +38,7 @@ def judges():
     """Names such as v2-medium or v2-medium-r2 that have verdicts for both runs."""
     found = {}
     for run in PILOT_RUNS:
-        for d in (ROOT / "runs/judge").glob(f"{run}-v*"):
+        for d in JUDGE_RUNS.glob(f"{run}-v*"):
             found.setdefault(d.name[len(run) + 1:], set()).add(run)
     return sorted(name for name, runs in found.items() if runs == set(PILOT_RUNS))
 
@@ -47,7 +46,7 @@ def judges():
 def verdicts(name):
     out = {}
     for run in PILOT_RUNS:
-        for t, r in pilot_report.load(ROOT / "runs/judge" / f"{run}-{name}", pilot_report.dev_classes()).items():
+        for t, r in pilot_report.load(JUDGE_RUNS / f"{run}-{name}", pilot_report.dev_classes()).items():
             for m in r["methods"]:
                 if not m.get("auto") and m["verdict"] in ("OK", "NOT OK"):
                     out[(run, t, m["method_name"])] = m

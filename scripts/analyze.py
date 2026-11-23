@@ -25,21 +25,21 @@ from scipy.stats import binomtest
 
 import harness
 import judge
+from paths import ROOT, RUNS, WEAK_TESTS
 
-ROOT = harness.ROOT
 SEED = 2026
 N_BOOT = 10000
 
 
 def weak_methods():
-    with (ROOT / "data/selection/weak_tests.csv").open(encoding="utf-8") as f:
+    with WEAK_TESTS.open(encoding="utf-8") as f:
         return {(r["task_id"], r["method_name"]) for r in csv.DictReader(f)}
 
 
 def load_run(name, task_ids):
     results = {}
     for t in task_ids:
-        f = ROOT / "runs" / name / f"{t}.json"
+        f = RUNS / name / f"{t}.json"
         if f.exists():
             results[t] = json.loads(f.read_text(encoding="utf-8"))
     return results
@@ -155,7 +155,7 @@ def paired(name_a, oa, name_b, ob):
 def sample_disagreements(name, results, n):
     rows = [r for r in judge_rows(results) if (r["verdict"] == "OK") != bool(r["passed"])]
     chosen = random.Random(SEED).sample(rows, min(n, len(rows)))
-    out = ROOT / "runs" / f"error_analysis_{name}.csv"
+    out = RUNS / f"error_analysis_{name}.csv"
     fields = ["task_id", "method_name", "verdict", "tests_first", "reason", "revised", "tests_final",
               "type", "who_is_right"]
     with out.open("w", newline="", encoding="utf-8") as f:
@@ -171,7 +171,7 @@ def sample_disagreements(name, results, n):
 
 def repetitions(prefix):
     """The runs of one setup that differ only in the repetition: <prefix>-r1, <prefix>-r2, ..."""
-    return sorted(f.name for f in (ROOT / "runs").glob(f"{prefix}-r[0-9]*") if f.is_dir())
+    return sorted(f.name for f in RUNS.glob(f"{prefix}-r[0-9]*") if f.is_dir())
 
 
 def pooled(names, task_ids):

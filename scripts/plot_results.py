@@ -27,9 +27,9 @@ import harness  # noqa: E402
 import judge  # noqa: E402
 import pilot_controls  # noqa: E402
 import pilot_report  # noqa: E402
+from paths import FIGURES, JUDGE_RUNS, RUNS  # noqa: E402
 
-ROOT = harness.ROOT
-OUT = ROOT / "docs/figures"
+OUT = FIGURES
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#ffffff"
 JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
@@ -104,7 +104,7 @@ def judge_kappa(task_ids):
 
 
 def judge_claims():
-    with (ROOT / "runs/pilot_claims.csv").open(encoding="utf-8") as f:
+    with (RUNS / "pilot_claims.csv").open(encoding="utf-8") as f:
         claims = list(csv.DictReader(f))
     rows = []
     for version, effort in JUDGES:
@@ -168,7 +168,7 @@ def setups_first_final(task_ids):
     runs = [("C0, run 1", "C0"), ("C0, run 2", "C0-r2"), ("C2", "C2-v2-medium")]
     rows = []
     for label, name in runs:
-        results = pilot_report.load(ROOT / "runs" / name, task_ids)
+        results = pilot_report.load(RUNS / name, task_ids)
         methods = [m for r in results.values() for m in r["methods"]]
         first = sum(m.get("passed_first", m["passed"]) for m in methods)
         rows.append((label, first, sum(m["passed"] for m in methods), len(methods)))
@@ -194,7 +194,7 @@ def setups_first_final(task_ids):
 
 
 def judge_rates():
-    path = ROOT / "runs/pilot_controls.json"
+    path = RUNS / "pilot_controls.json"
     if not path.exists():
         print("runs/pilot_controls.json is missing: run scripts/pilot_controls.py first")
         return
@@ -267,7 +267,7 @@ def full_runs():
 
     # The judge against the tests, on the first versions; the pilot is the 9B's two pilot runs.
     pilot = [m for run in ("C0-9b", "C0-9b-r2")
-             for r in pilot_report.load(ROOT / "runs/judge" / f"{run}-v1-medium", pilot_report.dev_classes()).values()
+             for r in pilot_report.load(JUDGE_RUNS / f"{run}-v1-medium", pilot_report.dev_classes()).values()
              for m in r["methods"] if not m.get("auto")]
     rates = [("pilot classes", judge.agreement(pilot))] if pilot else []
     rates += [(label, judge.agreement(rows)) for label, rows in judged]

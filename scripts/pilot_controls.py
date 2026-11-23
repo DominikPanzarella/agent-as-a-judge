@@ -17,11 +17,10 @@ import numpy as np
 from scipy.stats import binomtest
 
 import analyze
-import harness
 import judge
 import pilot_report
+from paths import ROOT, RUNS
 
-ROOT = harness.ROOT
 # (run whose NOT OK methods are replaced, independent run with the same coder)
 PAIRS = [("C0", "C0-r2"), ("C0-9b", "C0-9b-r2"), ("C0-9b-r2", "C0-9b")]
 JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
@@ -45,7 +44,7 @@ def resampling(task_ids):
     print("RESAMPLING: the judge's NOT OK methods replaced by an independent run, without feedback")
     rows = []
     for run, other in PAIRS:
-        first, second = methods(ROOT / "runs" / run, task_ids), methods(ROOT / "runs" / other, task_ids)
+        first, second = methods(RUNS / run, task_ids), methods(RUNS / other, task_ids)
         for version, effort in JUDGES:
             folder = judge.folder(run, version, effort)
             if not folder.exists():
@@ -126,7 +125,7 @@ def main():
     task_ids = pilot_report.dev_classes()
     out = {"resampling": resampling(task_ids), "judge_v2_medium": pooled_judge(task_ids),
            "power": power()}
-    path = ROOT / "runs/pilot_controls.json"
+    path = RUNS / "pilot_controls.json"
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"\n-> {path.relative_to(ROOT)}")
 

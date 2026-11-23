@@ -12,8 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "runs/pilot_claims.csv"
+from paths import ROOT, RUNS
+
+OUT = RUNS / "pilot_claims.csv"
 JUDGES = ["v1-low", "v2-low", "v1-medium", "v2-medium"]
 
 OUT_OF_STOCK = ("import io, contextlib\nvm = VendingMachine()\n"
@@ -113,7 +114,7 @@ def run(source, snippet):
 def main():
     rows = []
     for cid, task_id, method, judges, claim, snippet, claimed in CLAIMS:
-        source = json.loads((ROOT / "runs/C0" / f"{task_id}.json").read_text(encoding="utf-8"))["source"]
+        source = json.loads((RUNS / "C0" / f"{task_id}.json").read_text(encoding="utf-8"))["source"]
         observed = run(source, snippet)
         rows.append({"claim_id": cid, "task_id": task_id, "method_name": method,
                      "judges": " ".join(judges), "claim": claim, "snippet": snippet,

@@ -22,9 +22,9 @@ from pathlib import Path
 
 import compare_judges
 import harness
+from paths import ROOT, RUNS
 
-ROOT = harness.ROOT
-OUT = ROOT / "runs/labels"
+OUT = RUNS / "labels"
 CASES = OUT / "pilot_9b_cases.md"
 RATERS = [OUT / "pilot_9b_rater1.csv", OUT / "pilot_9b_rater2.csv"]
 CONSENSUS = OUT / "pilot_9b_consensus.csv"
@@ -101,7 +101,7 @@ def write_cases():
     rows = []
     for case, (run, task_id, name), judged in cases():
         task = tasks[task_id]
-        result = json.loads((ROOT / "runs" / run / f"{task_id}.json").read_text(encoding="utf-8"))
+        result = json.loads((RUNS / run / f"{task_id}.json").read_text(encoding="utf-8"))
         methods = {m["method_name"]: m for m in result["methods"]}
         code = {n: m["code"] for n, m in methods.items() if m["valid"]}
         source = harness.build_class(task, code)
