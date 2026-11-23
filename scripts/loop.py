@@ -118,7 +118,7 @@ class Run:
         old = self.earlier(task, written, name)
         if old and not memory and old["review"] and old["first"]["code"] == code:
             return {**old["review"], "cost": 0.0, "reused": self.reuse}
-        return self.logged(task, name, judge.judge_any(
+        return self.logged(task, name, judge.judge_method(
             self.judge_client, task, written, name, code, self.version, self.effort,
             memory if self.setup == "C3" else None, self.confidence, self.min_confidence))
 

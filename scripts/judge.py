@@ -236,8 +236,8 @@ def run_python(source, code):
             f"\nstderr:\n{proc.stderr[-OUTPUT_LIMIT:]}")
 
 
-def judge_any(client, task, written, name, code, version="v1", effort=EFFORT, memory=None,
-              confidence=False, min_confidence=None):
+def judge_method(client, task, written, name, code, version="v1", effort=EFFORT, memory=None,
+                 confidence=False, min_confidence=None):
     """One method with any version of the judge. v1, v6 and v7 only read the code; v2 to v5 may
     also run code on the class written so far, with the new method in it."""
     source = None if version in READ_ONLY else harness.build_class(task, {**written, name: code})
@@ -310,8 +310,8 @@ def judge_run(client, task, run, version="v1", effort=EFFORT, confidence=False, 
                             "reason": "The reply did not contain a method that compiles.",
                             "passed": m["passed"]})
             continue
-        r = judge_any(client, task, written, name, m["code"], version, effort, confidence=confidence,
-                      min_confidence=min_confidence)
+        r = judge_method(client, task, written, name, m["code"], version, effort, confidence=confidence,
+                         min_confidence=min_confidence)
         for request in r["requests"]:
             budget.log(setup=run["setup"], task_id=task["task_id"], method_name=name,
                        role=f"judge-{version}", service="openai", model=MODEL, **request)
