@@ -46,10 +46,6 @@ def verdict_feedback(name):
             f"Write the method `{name}` again, taking the review into account.")
 
 
-def usable(code):
-    return code is not None and harness.as_class_member(code) is not None
-
-
 class Run:
     """The two clients and the settings of one run, plus the calls that log their cost."""
 
@@ -110,7 +106,7 @@ class Run:
             return messages, {**old["first"], "cost": 0.0, "reused": self.reuse}
         r = self.write(task, messages, name, "coder")
         code = coder.extract_method(r["reply"], name)
-        return messages, {"code": code, "valid": usable(code), **r}
+        return messages, {"code": code, "valid": coder.usable(code), **r}
 
     def review(self, task, written, name, code, memory):
         """The judge on one method. Without a memory the judge's input is the one of C2, so an
@@ -138,8 +134,8 @@ def write_class(run, task, steps):
                              {"role": "user", "content": run.feedback(name, review["reason"])}]
                 r = run.write(task, messages, name, "coder-revision")
                 code = coder.extract_method(r["reply"], name)
-                record["revision"] = {"code": code, "valid": usable(code), **r}
-                if usable(code):
+                record["revision"] = {"code": code, "valid": coder.usable(code), **r}
+                if coder.usable(code):
                     record["final_code"] = code  # an unusable revision keeps the first version
             if run.setup == "C3" and review["verdict"] in ("OK", "NOT OK"):
                 memory.append(judge.memory_line(name, review, record["final_code"] != first["code"]))

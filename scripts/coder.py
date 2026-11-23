@@ -94,6 +94,11 @@ def extract_method(reply, name):
     return None
 
 
+def usable(code):
+    """Whether extracted code is a method the harness can put in the class."""
+    return code is not None and harness.as_class_member(code) is not None
+
+
 def ask(client, messages, model=MODEL, max_tokens=MAX_TOKENS):
     reply = client.chat.completions.create(model=model, messages=messages,
                                            max_tokens=max_tokens, extra_body=EXTRA_BODY)
@@ -119,7 +124,7 @@ def run_class(client, task, steps, setup=SETUP, model=MODEL):
                     {"role": "user", "content": prompt(task, written, name)}]
         r = ask(client, messages, model)
         code = extract_method(r["reply"], name)
-        valid = code is not None and harness.as_class_member(code) is not None
+        valid = usable(code)
         if valid:
             written[name] = code
         budget.log(setup=setup, task_id=task["task_id"], method_name=name, role="coder",
