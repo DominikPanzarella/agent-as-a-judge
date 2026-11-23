@@ -223,13 +223,6 @@ def look_again(tools):
             + (", running code if it helps," if tools else "") + " and answer again.")
 
 
-def judge_method(client, task, written, name, code, effort=EFFORT, memory=None, confidence=False,
-                 min_confidence=None, version="v1"):
-    """Judge v1 (or v6, v7) on one method: one request, the judge only reads the code."""
-    return review(client, task, INSTRUCTIONS[version], prompt(task, written, name, code, memory), None,
-                  version, effort, method_format(confidence or min_confidence is not None), min_confidence)
-
-
 def run_python(source, code):
     """Run the judge's code after the class, the way the harness runs generated code."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -243,24 +236,13 @@ def run_python(source, code):
             f"\nstderr:\n{proc.stderr[-OUTPUT_LIMIT:]}")
 
 
-def judge_method_with_tools(client, task, written, name, code, effort=EFFORT, version="v2",
-                            memory=None, confidence=False, min_confidence=None):
-    """Judge v2 (or a variant of it) on one method: it may run code on the class written so far,
-    then answers."""
-    source = harness.build_class(task, {**written, name: code})
-    return review(client, task, INSTRUCTIONS[version], prompt(task, written, name, code, memory),
-                  source, version, effort, method_format(confidence or min_confidence is not None),
-                  min_confidence)
-
-
 def judge_any(client, task, written, name, code, version="v1", effort=EFFORT, memory=None,
               confidence=False, min_confidence=None):
-    """One method with any version of the judge."""
-    if version in READ_ONLY:
-        return judge_method(client, task, written, name, code, effort, memory, confidence, min_confidence,
-                            version)
-    return judge_method_with_tools(client, task, written, name, code, effort, version, memory,
-                                   confidence, min_confidence)
+    """One method with any version of the judge. v1, v6 and v7 only read the code; v2 to v5 may
+    also run code on the class written so far, with the new method in it."""
+    source = None if version in READ_ONLY else harness.build_class(task, {**written, name: code})
+    return review(client, task, INSTRUCTIONS[version], prompt(task, written, name, code, memory), source,
+                  version, effort, method_format(confidence or min_confidence is not None), min_confidence)
 
 
 def review(client, task, instructions, content, source, version, effort, text_format=VERDICT_FORMAT,
