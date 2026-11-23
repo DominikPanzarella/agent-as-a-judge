@@ -32,9 +32,6 @@ import judge
 from paths import RUNS
 
 SETUPS = ["C2", "C3"]
-# The study's settings, decided with the instructors on 11 and 12 November.
-CODER = "qwen/qwen3.5-9b"
-EFFORT = "medium"
 # What a run file says when it does not record a setting: the runs before 16 November.
 OLD_SETTINGS = {"max_tokens": 4000}
 
@@ -188,8 +185,8 @@ def main():
     parser.add_argument("--all", action="store_true", help="every kept class, development ones included")
     parser.add_argument("--judge", choices=judge.VERSIONS, default="v1",
                         help="v1 only reads the code (the judge of the study), as v6 and v7; v2 to v5 can run it")
-    parser.add_argument("--effort", choices=judge.EFFORTS, default=EFFORT, help="reasoning effort of the judge")
-    parser.add_argument("--model", default=CODER, help="OpenRouter model of the coder")
+    parser.add_argument("--effort", choices=judge.EFFORTS, default=judge.EFFORT, help="reasoning effort of the judge")
+    parser.add_argument("--model", default=coder.MODEL, help="OpenRouter model of the coder")
     parser.add_argument("--name", help="name of the run and of its folder in runs/ (default: setup-judge-effort)")
     parser.add_argument("--confidence", action="store_true", help="the judge also says how sure it is, 0 to 100")
     parser.add_argument("--min-confidence", type=int, help="below this confidence the judge looks again")

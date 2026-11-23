@@ -9,8 +9,11 @@ import sys
 from dotenv import load_dotenv
 from openai import OpenAI
 
-JUDGE_MODEL = "gpt-6-luna"           # OpenAI project
-CODER_MODEL = "qwen/qwen3.5-9b"      # OpenRouter; the coder of the study
+import coder
+import judge
+
+JUDGE_MODEL = judge.MODEL   # OpenAI project
+CODER_MODEL = coder.MODEL   # OpenRouter; the coder of the study
 PROMPT = "Answer with one word: what is the capital of Switzerland?"
 
 load_dotenv()
@@ -43,11 +46,7 @@ def check_openrouter():
     reply = client.chat.completions.create(
         model=CODER_MODEL,
         messages=[{"role": "user", "content": PROMPT}],
-        extra_body={
-            "reasoning": {"effort": "low"},
-            "provider": {"sort": "price", "quantizations": ["bf16", "fp16", "fp32"]},
-            "usage": {"include": True},
-        },
+        extra_body=coder.EXTRA_BODY,
     )
     u = reply.usage
     cost = getattr(u, "cost", None)

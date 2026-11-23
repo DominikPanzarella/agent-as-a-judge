@@ -25,7 +25,7 @@ import harness
 from paths import METHOD_ORDER, RUNS
 SETUP = "C0-9b"  # the 9B alone; C0 and C0-r2 hold the 27B of the first pilot
 
-MODEL = "qwen/qwen3.5-9b"  # the coder of the study, as in loop.py
+MODEL = "qwen/qwen3.5-9b"  # the coder of the study (11 November), also the default of loop.py
 # The reasoning tokens count against this limit too. It was 4000 until the runs of 12 November,
 # where 8% of the first replies ended before the method; doubled with the instructors (16 November).
 MAX_TOKENS = 8000
