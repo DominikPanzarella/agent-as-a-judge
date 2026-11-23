@@ -4,9 +4,9 @@ We keep the skeleton order and move a method only so that the methods it calls c
 in a dependency cycle are flagged. Output: data/selection/method_order.csv.
 """
 import csv
-import json
 
-from paths import CLASSES, CLASSEVAL, ROOT
+import harness
+from paths import ROOT
 from paths import METHOD_ORDER as OUT
 
 # Dependencies in ClassEval that the reference solution does not have, found by reading the code.
@@ -36,8 +36,7 @@ def order(names, deps):
     return done, sorted(set(cycle), key=names.index)
 
 
-kept = {r["task_id"] for r in csv.DictReader(CLASSES.open(encoding="utf-8")) if r["kept"] == "1"}
-tasks = [t for t in json.loads(CLASSEVAL.read_text(encoding="utf-8")) if t["task_id"] in kept]
+tasks = harness.load_tasks()
 
 rows, moved_classes, cycle_classes = [], [], []
 for t in tasks:
