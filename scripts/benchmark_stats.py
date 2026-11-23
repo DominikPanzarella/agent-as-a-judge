@@ -1,11 +1,8 @@
 """Summarise ClassEval as annotated by benchmarks+ (trivial / problematic methods) and its method dependencies."""
 import collections
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-AUGMENTED = ROOT / "data/raw/benchmarks_plus/benchmarks+/classeval_augmented.jsonl"
-CLASSEVAL = ROOT / "data/raw/classeval/ClassEval_data.json"
+from paths import AUGMENTED, CLASSEVAL
 
 methods = [json.loads(line) for line in AUGMENTED.open(encoding="utf-8") if line.strip()]
 by_class = collections.defaultdict(list)

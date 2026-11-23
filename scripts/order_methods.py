@@ -5,12 +5,9 @@ in a dependency cycle are flagged. Output: data/selection/method_order.csv.
 """
 import csv
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CLASSEVAL = ROOT / "data/raw/classeval/ClassEval_data.json"
-CLASSES = ROOT / "data/selection/classes.csv"
-OUT = ROOT / "data/selection/method_order.csv"
+from paths import CLASSES, CLASSEVAL, ROOT
+from paths import METHOD_ORDER as OUT
 
 # Dependencies in ClassEval that the reference solution does not have, found by reading the code.
 # ClassEval_63: process_data never calls process, so the annotation creates a false cycle.

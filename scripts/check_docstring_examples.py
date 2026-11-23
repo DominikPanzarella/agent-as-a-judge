@@ -14,10 +14,10 @@ import tempfile
 from pathlib import Path
 
 import harness
+from paths import DEV_CLASSES as DEV
+from paths import ROOT, SELECTION
 
-ROOT = harness.ROOT
-OUT = ROOT / "data/selection/docstring_examples.csv"
-DEV = ROOT / "data/selection/dev_classes.csv"
+OUT = SELECTION / "docstring_examples.csv"
 TIMEOUT = 30
 
 RUNNER = r'''

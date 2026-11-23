@@ -5,11 +5,9 @@ data/selection/dev_classes.csv.
 """
 import csv
 import random
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CLASSES = ROOT / "data/selection/classes.csv"
-DEV = ROOT / "data/selection/dev_classes.csv"
+from paths import CLASSES, ROOT
+from paths import DEV_CLASSES as DEV
 SEED = 2026
 FIRST_TRIAL = ["ClassEval_19", "ClassEval_55"]
 N_PILOT = 8

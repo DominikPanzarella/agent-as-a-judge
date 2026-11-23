@@ -7,11 +7,9 @@ with the reason for each drop.
 import collections
 import csv
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-AUGMENTED = ROOT / "data/raw/benchmarks_plus/benchmarks+/classeval_augmented.jsonl"
-OUT = ROOT / "data/selection/classes.csv"
+from paths import AUGMENTED, ROOT
+from paths import CLASSES as OUT
 
 HARNESS_EXCLUSIONS = {
     "ClassEval_49": "helper matches_requirements has its own tests but is not a method to write",

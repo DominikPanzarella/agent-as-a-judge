@@ -11,8 +11,9 @@ import csv
 
 import coder
 import harness
+from paths import ROOT, SELECTION
 
-OUT = harness.ROOT / "data/selection/field_order_check.csv"
+OUT = SELECTION / "field_order_check.csv"
 MUTATING = {"append", "extend", "insert", "remove", "pop", "clear", "update", "add", "setdefault",
             "discard", "popitem", "appendleft", "sort", "reverse"}
 
@@ -65,7 +66,7 @@ def main():
         writer.writerows(rows)
     new = [r for r in rows if r["kind"] == "new field"]
     print(f"{len(rows)} pairs in {len({r['task_id'] for r in rows})} classes, {len(new)} with a field "
-          f"that __init__ does not set -> {OUT.relative_to(harness.ROOT)}")
+          f"that __init__ does not set -> {OUT.relative_to(ROOT)}")
     for r in new:
         print(f"  {r['task_id']}: {r['reader']} reads {r['field']}, which only {r['writer']} creates")
 
