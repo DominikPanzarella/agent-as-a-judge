@@ -11,7 +11,6 @@
     .venv/bin/python scripts/pilot_controls.py
 """
 import json
-import math
 
 import numpy as np
 from scipy.stats import binomtest
@@ -20,6 +19,7 @@ import analyze
 import harness
 import judge
 import saved_runs
+import stats
 from paths import ROOT, RUNS
 
 # (run whose NOT OK methods are replaced, independent run with the same coder)
@@ -30,15 +30,6 @@ JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 def methods(folder, task_ids):
     return {(t, m["method_name"]): m for t, r in saved_runs.load(folder, task_ids).items()
             for m in r["methods"]}
-
-
-def wilson(k, n, z=1.96):
-    if n == 0:
-        return float("nan"), float("nan")
-    p = k / n
-    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return centre - half, centre + half
 
 
 def resampling(task_ids):
@@ -89,8 +80,8 @@ def pooled_judge(task_ids):
         tp = round(a["tpr"] * a["n_passing"])
         tn = round(a["tnr"] * a["n_failing"])
         result[label] = {"n_passing": a["n_passing"], "n_failing": a["n_failing"], "tpr": a["tpr"],
-                         "tpr_ci": wilson(tp, a["n_passing"]), "tnr": a["tnr"],
-                         "tnr_ci": wilson(tn, a["n_failing"]), "kappa": a["kappa"]}
+                         "tpr_ci": stats.wilson(tp, a["n_passing"]), "tnr": a["tnr"],
+                         "tnr_ci": stats.wilson(tn, a["n_failing"]), "kappa": a["kappa"]}
         r = result[label]
         print(f"  {label:<24} TPR {r['tpr']:.2f} [{r['tpr_ci'][0]:.2f}, {r['tpr_ci'][1]:.2f}] of "
               f"{r['n_passing']:>3} passing   TNR {r['tnr']:.2f} [{r['tnr_ci'][0]:.2f}, "

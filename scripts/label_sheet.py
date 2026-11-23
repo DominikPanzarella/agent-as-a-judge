@@ -22,6 +22,7 @@ from pathlib import Path
 
 import compare_judges
 import harness
+import stats
 from paths import ROOT, RUNS
 
 OUT = RUNS / "labels"
@@ -139,14 +140,6 @@ def write_cases():
         print(f"-> {path.relative_to(ROOT)}")
 
 
-def kappa(a, b):
-    """Cohen's kappa of two raters over the same cases."""
-    n = len(a)
-    observed = sum(x == y for x, y in zip(a, b)) / n
-    chance = sum((a.count(c) / n) * (b.count(c) / n) for c in set(a) | set(b))
-    return (observed - chance) / (1 - chance) if chance < 1 else float("nan")
-
-
 def merge():
     filled = []
     for path in RATERS:
@@ -159,7 +152,7 @@ def merge():
         return
     a, b = [one[c]["label"] for c in done], [two[c]["label"] for c in done]
     print(f"{len(done)} cases labelled by both: same label {sum(x == y for x, y in zip(a, b))}, "
-          f"Cohen's kappa {kappa(a, b):.2f}")
+          f"Cohen's kappa {stats.cohen_kappa(a, b):.2f}")
     with CONSENSUS.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS[:4] + ["label_1", "label_2", "kind_1", "kind_2",
                                                              "label", "kind", "note"])

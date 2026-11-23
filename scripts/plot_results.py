@@ -25,9 +25,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import analyze  # noqa: E402
 import harness  # noqa: E402
 import judge  # noqa: E402
-import pilot_controls  # noqa: E402
 import pilot_report  # noqa: E402
 import saved_runs  # noqa: E402
+import stats  # noqa: E402
 from paths import FIGURES, JUDGE_RUNS, RUNS  # noqa: E402
 
 OUT = FIGURES
@@ -282,7 +282,7 @@ def full_runs():
                 ("tpr", round(a["tpr"] * a["n_passing"]), a["n_passing"], BLUE, 0.14, "TPR: passing methods called OK"),
                 ("tnr", round(a["tnr"] * a["n_failing"]), a["n_failing"], ORANGE, -0.14,
                  "TNR: failing methods called NOT OK")]:
-            lo, hi = pilot_controls.wilson(k, total)
+            lo, hi = stats.wilson(k, total)
             ax.plot([lo, hi], [y + dy, y + dy], color=color, linewidth=2, alpha=0.5, zorder=2)
             ax.scatter([a[key]], [y + dy], s=60, color=color, edgecolor=SURFACE, linewidth=1.5, zorder=3,
                        label=name if y == 0 else None)
@@ -369,7 +369,7 @@ def after_rejection():
             c = analyze.rejections(loaded)
             for k, n, color, dy, name in [(c["fixed"], c["failing"], AQUA, 0.16, "failing methods that get fixed"),
                                           (c["broken"], c["passing"], ORANGE, -0.16, "passing methods that get broken")]:
-                lo, hi = pilot_controls.wilson(k, n)
+                lo, hi = stats.wilson(k, n)
                 y = ys[setup] + dy
                 ax.plot([100 * lo, 100 * hi], [y, y], color=color, linewidth=2, alpha=0.5, zorder=2)
                 ax.scatter([100 * k / n], [y], s=60, color=color, edgecolor=SURFACE, linewidth=1.5, zorder=3, label=name)
