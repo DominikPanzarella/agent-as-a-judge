@@ -36,39 +36,45 @@ def order(names, deps):
     return done, sorted(set(cycle), key=names.index)
 
 
-tasks = harness.load_tasks()
+def main():
+    """Write the order of the methods of every kept class to method_order.csv."""
+    tasks = harness.load_tasks()
 
-rows, moved_classes, cycle_classes = [], [], []
-for t in tasks:
-    names = [m["method_name"] for m in t["methods_info"]]
-    deps = {
-        m["method_name"]: [
-            d for d in m["dependencies"]["method_dependencies"]
-            if d != m["method_name"] and (t["task_id"], m["method_name"], d) not in FALSE_DEPENDENCIES
-        ]
-        for m in t["methods_info"]
-    }
-    sequence, cycle = order(names, deps)
-    if sequence != names:
-        moved_classes.append(t["task_id"])
-    if cycle:
-        cycle_classes.append(t["task_id"])
-    for step, n in enumerate(sequence, start=1):
-        rows.append({
-            "task_id": t["task_id"],
-            "class_name": t["class_name"],
-            "step": step,
-            "method_name": n,
-            "skeleton_position": names.index(n) + 1,
-            "depends_on": " ".join(deps[n]),
-            "in_cycle": int(n in cycle),
-        })
+    rows, moved_classes, cycle_classes = [], [], []
+    for t in tasks:
+        names = [m["method_name"] for m in t["methods_info"]]
+        deps = {
+            m["method_name"]: [
+                d for d in m["dependencies"]["method_dependencies"]
+                if d != m["method_name"] and (t["task_id"], m["method_name"], d) not in FALSE_DEPENDENCIES
+            ]
+            for m in t["methods_info"]
+        }
+        sequence, cycle = order(names, deps)
+        if sequence != names:
+            moved_classes.append(t["task_id"])
+        if cycle:
+            cycle_classes.append(t["task_id"])
+        for step, n in enumerate(sequence, start=1):
+            rows.append({
+                "task_id": t["task_id"],
+                "class_name": t["class_name"],
+                "step": step,
+                "method_name": n,
+                "skeleton_position": names.index(n) + 1,
+                "depends_on": " ".join(deps[n]),
+                "in_cycle": int(n in cycle),
+            })
 
-with OUT.open("w", newline="", encoding="utf-8") as f:
-    writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-    writer.writeheader()
-    writer.writerows(rows)
+    with OUT.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
 
-print(f"{len(tasks)} classes, {len(rows)} methods -> {OUT.relative_to(ROOT)}")
-print(f"order differs from the skeleton in {len(moved_classes)} classes: {' '.join(moved_classes)}")
-print(f"classes with a dependency cycle: {len(cycle_classes)} {' '.join(cycle_classes)}")
+    print(f"{len(tasks)} classes, {len(rows)} methods -> {OUT.relative_to(ROOT)}")
+    print(f"order differs from the skeleton in {len(moved_classes)} classes: {' '.join(moved_classes)}")
+    print(f"classes with a dependency cycle: {len(cycle_classes)} {' '.join(cycle_classes)}")
+
+
+if __name__ == "__main__":
+    main()
