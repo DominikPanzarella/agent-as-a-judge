@@ -20,11 +20,11 @@ from collections import Counter
 from itertools import combinations
 
 import numpy as np
-from scipy.stats import binomtest
 
 import harness
 import judge
 import saved_runs
+import stats
 from paths import ROOT, RUNS, WEAK_TESTS
 
 SEED = 2026
@@ -122,7 +122,7 @@ def difference(oa, ob):
     common = sorted({k[0] for k in keys})
     only_a = sum(oa[k] and not ob[k] for k in keys)
     only_b = sum(ob[k] and not oa[k] for k in keys)
-    p = binomtest(min(only_a, only_b), only_a + only_b).pvalue if only_a + only_b else 1.0
+    p = stats.mcnemar_p(only_a, only_b)
     # Cluster bootstrap over classes of the difference in the share of passing methods (b - a).
     per_class = np.array([[sum(ob[k] for k in keys if k[0] == t) - sum(oa[k] for k in keys if k[0] == t),
                            sum(k[0] == t for k in keys)] for t in common], dtype=float)

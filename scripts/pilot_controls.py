@@ -13,7 +13,6 @@
 import json
 
 import numpy as np
-from scipy.stats import binomtest
 
 import analyze
 import harness
@@ -106,7 +105,7 @@ def power(n_methods=251, reps=4000):
                 u = rng.random(n)
                 b = int((u < fixed / 38).sum())
                 c = int(((u >= fixed / 38) & (u < (fixed + broken) / 38)).sum())
-                hits += b > c and binomtest(b, b + c, 0.5).pvalue < 0.05
+                hits += b > c and stats.mcnemar_p(b, c) < 0.05
             row[f"{runs}_runs"] = hits / reps
         result.append(row)
         print(f"  {label:<46} one run {row['1_runs']:.2f}, three runs {row['3_runs']:.2f}")

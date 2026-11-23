@@ -15,11 +15,10 @@ docs/figures/judge_variants.png.
 import argparse
 import csv
 
-from scipy.stats import binomtest
-
 import harness
 import judge
 import saved_runs
+import stats
 import plot_results as plot
 from paths import JUDGE_RUNS, METHOD_ORDER, ROOT, RUNS
 
@@ -116,7 +115,7 @@ def main():
         common = [k for k in v if k in base]
         only_it = sum(right(v[k]) and not right(base[k]) for k in common)
         only_base = sum(right(base[k]) and not right(v[k]) for k in common)
-        p = binomtest(min(only_it, only_base), only_it + only_base).pvalue if only_it + only_base else 1.0
+        p = stats.mcnemar_p(only_it, only_base)
         versus = "" if name == base_name else f"{only_it:>3} / {only_base:<3} p = {p:.2f}"
         print(f"  {name:<14} {a['n']:>7} {a['tpr']:>5.2f} {a['tnr']:>5.2f} {a['kappa']:>6.2f} {runs:>7.1f} "
               f"{cost:>9.5f} {cost * n_test:>10.3f}   {versus}")
