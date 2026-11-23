@@ -164,16 +164,24 @@ the prompt, send nothing) and skip classes already done unless you pass `--force
 rewrite does after a NOT OK, McNemar tests and bootstrap intervals between runs; `--sample 20`
 draws disagreements for the error analysis.
 
+The helpers that need neither the data nor a key have unit tests:
+
+```bash
+.venv/bin/python -m unittest discover tests
+```
+
 ## 5. Project layout
 
 ```
 docs/          diagrams, charts (figures/) and the roadmap
 scripts/
+  paths.py, clients.py, saved_runs.py, stats.py, plot_style.py                 shared modules
   download_data.sh, select_classes.py, order_methods.py, pick_dev_classes.py   data
   harness.py, check_docstring_examples.py, check_field_order.py               checks
   coder.py, judge.py, loop.py, budget.py, check_api.py                         runs
   pilot_report.py, pilot_controls.py, check_claims.py, compare_judges.py,
   label_sheet.py, plot_results.py, analyze.py                                  results
+tests/           unit tests of the helpers, with unittest
 data/selection/  the kept classes, method order, development classes, weak tests
 runs/            one folder per run with a JSON file per class, plus cost_log.csv
 ```
