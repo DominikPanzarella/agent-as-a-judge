@@ -19,6 +19,7 @@ from scipy.stats import binomtest
 import analyze
 import judge
 import pilot_report
+import saved_runs
 from paths import ROOT, RUNS
 
 # (run whose NOT OK methods are replaced, independent run with the same coder)
@@ -27,7 +28,7 @@ JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 
 
 def methods(folder, task_ids):
-    return {(t, m["method_name"]): m for t, r in pilot_report.load(folder, task_ids).items()
+    return {(t, m["method_name"]): m for t, r in saved_runs.load(folder, task_ids).items()
             for m in r["methods"]}
 
 
@@ -56,7 +57,7 @@ def resampling(task_ids):
             rows.append({"run": run, "judge": f"{version}-{effort}", "not_ok": len(flagged),
                          "fixed": fixed, "broken": broken})
             print(f"  {run:<9} judge {version}-{effort:<7} {len(flagged):>2} NOT OK -> fixed {fixed}, broken {broken}")
-    c2 = [m for r in analyze.load_run("C2-v2-medium", task_ids).values() for m in r["methods"]]
+    c2 = [m for r in saved_runs.load_run("C2-v2-medium", task_ids).values() for m in r["methods"]]
     print(f"  for comparison, C2 with judge v2-medium: {sum(m['revision'] is not None for m in c2)} "
           f"revisions -> fixed {sum(not m['passed_first'] and m['passed'] for m in c2)}, broken "
           f"{sum(m['passed_first'] and not m['passed'] for m in c2)} (all methods, as in analyze.py)")
@@ -71,7 +72,7 @@ def pooled_judge(task_ids):
     pooled, table = [], {}
     for label, run in sources.items():
         if run is None:
-            rows = analyze.judge_rows(analyze.load_run("C2-v2-medium", task_ids))
+            rows = analyze.judge_rows(saved_runs.load_run("C2-v2-medium", task_ids))
         elif judge.folder(run, "v2", "medium").exists():
             rows = [m for m in methods(judge.folder(run, "v2", "medium"), task_ids).values()
                     if not m.get("auto")]

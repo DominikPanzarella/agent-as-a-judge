@@ -19,6 +19,7 @@ from scipy.stats import binomtest
 
 import judge
 import pilot_report
+import saved_runs
 import plot_results as plot
 from paths import JUDGE_RUNS, METHOD_ORDER, ROOT, RUNS
 
@@ -46,7 +47,7 @@ def judges():
 def verdicts(name):
     out = {}
     for run in PILOT_RUNS:
-        for t, r in pilot_report.load(JUDGE_RUNS / f"{run}-{name}", pilot_report.dev_classes()).items():
+        for t, r in saved_runs.load(JUDGE_RUNS / f"{run}-{name}", pilot_report.dev_classes()).items():
             for m in r["methods"]:
                 if not m.get("auto") and m["verdict"] in ("OK", "NOT OK"):
                     out[(run, t, m["method_name"])] = m

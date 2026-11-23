@@ -5,9 +5,9 @@ judges: agreement with the tests and with our corrected labels (runs/pilot_adjud
 the cost of a full run. Disagreements go to runs/pilot_disagreements.csv.
 """
 import csv
-import json
 
 import judge
+import saved_runs
 from paths import ROOT, RUNS
 from paths import DEV_CLASSES as DEV
 
@@ -22,17 +22,8 @@ def dev_classes():
         return [r["task_id"] for r in csv.DictReader(f)]
 
 
-def load(folder, task_ids):
-    out = {}
-    for t in task_ids:
-        f = folder / f"{t}.json"
-        if f.exists():
-            out[t] = json.loads(f.read_text(encoding="utf-8"))
-    return out
-
-
 def coder_section(task_ids):
-    runs = {name: load(RUNS / name, task_ids) for name in ("C0", "C0-r2")}
+    runs = {name: saved_runs.load(RUNS / name, task_ids) for name in ("C0", "C0-r2")}
     print("CODER (setup C0)")
     for name, results in runs.items():
         methods = [m for r in results.values() for m in r["methods"]]
@@ -65,7 +56,7 @@ def judge_section(task_ids):
           f"{'NOT OK to pass':>15} {'runs/method':>12} {'$/method':>9}")
     rows, costs = [], {}
     for version, effort in CONFIGS:
-        results = load(judge.folder("C0", version, effort), task_ids)
+        results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
         judged = [dict(m, task_id=t) for t, r in results.items() for m in r["methods"] if not m.get("auto")]
         if not judged:
             print(f"  {version}-{effort:<9} no results")
@@ -100,7 +91,7 @@ def adjudicated_section(task_ids):
     print("\nJUDGE on run C0 against the corrected labels (runs/pilot_adjudication.csv)")
     print(f"  {'judge':<12} {'methods':>7} {'agree':>6} {'kappa':>6} {'OK to fail':>11} {'NOT OK to pass':>15}")
     for version, effort in CONFIGS:
-        results = load(judge.folder("C0", version, effort), task_ids)
+        results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
         rows = []
         for t, r in results.items():
             for m in r["methods"]:

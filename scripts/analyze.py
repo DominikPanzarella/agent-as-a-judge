@@ -15,7 +15,6 @@ rewrite does after a NOT OK: failing methods fixed, passing methods broken.
 """
 import argparse
 import csv
-import json
 import random
 from collections import Counter
 from itertools import combinations
@@ -25,6 +24,7 @@ from scipy.stats import binomtest
 
 import harness
 import judge
+import saved_runs
 from paths import ROOT, RUNS, WEAK_TESTS
 
 SEED = 2026
@@ -34,15 +34,6 @@ N_BOOT = 10000
 def weak_methods():
     with WEAK_TESTS.open(encoding="utf-8") as f:
         return {(r["task_id"], r["method_name"]) for r in csv.DictReader(f)}
-
-
-def load_run(name, task_ids):
-    results = {}
-    for t in task_ids:
-        f = RUNS / name / f"{t}.json"
-        if f.exists():
-            results[t] = json.loads(f.read_text(encoding="utf-8"))
-    return results
 
 
 def outcomes(results):
@@ -179,7 +170,7 @@ def pooled(names, task_ids):
     bootstrap, so the repetition goes into the method name."""
     first, final, runs = {}, {}, []
     for i, name in enumerate(names, start=1):
-        results = load_run(name, task_ids)
+        results = saved_runs.load_run(name, task_ids)
         runs.append(results)
         first.update({(t, f"{m}#{i}"): v for (t, m), v in first_outcomes(results).items()})
         final.update({(t, f"{m}#{i}"): v for (t, m), v in outcomes(results).items()})
@@ -255,7 +246,7 @@ def main():
     args = parser.parse_args()
 
     task_ids, weak = harness.class_ids(args.classes), weak_methods()
-    runs = {name: load_run(name, task_ids) for name in args.runs}
+    runs = {name: saved_runs.load_run(name, task_ids) for name in args.runs}
     print(f"{args.classes} classes: {len(task_ids)}")
     for name, results in runs.items():
         if not results:

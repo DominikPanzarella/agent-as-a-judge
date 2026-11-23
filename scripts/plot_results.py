@@ -27,6 +27,7 @@ import harness  # noqa: E402
 import judge  # noqa: E402
 import pilot_controls  # noqa: E402
 import pilot_report  # noqa: E402
+import saved_runs  # noqa: E402
 from paths import FIGURES, JUDGE_RUNS, RUNS  # noqa: E402
 
 OUT = FIGURES
@@ -70,7 +71,7 @@ def judge_kappa(task_ids):
         decided = {(r["task_id"], r["method_name"]): r["who_is_right"] for r in csv.DictReader(f)}
     rows = []
     for version, effort in JUDGES:
-        results = pilot_report.load(judge.folder("C0", version, effort), task_ids)
+        results = saved_runs.load(judge.folder("C0", version, effort), task_ids)
         judged = [dict(m, task_id=t) for t, r in results.items() for m in r["methods"] if not m.get("auto")]
         corrected = []
         for m in judged:
@@ -168,7 +169,7 @@ def setups_first_final(task_ids):
     runs = [("C0, run 1", "C0"), ("C0, run 2", "C0-r2"), ("C2", "C2-v2-medium")]
     rows = []
     for label, name in runs:
-        results = pilot_report.load(RUNS / name, task_ids)
+        results = saved_runs.load(RUNS / name, task_ids)
         methods = [m for r in results.values() for m in r["methods"]]
         first = sum(m.get("passed_first", m["passed"]) for m in methods)
         rows.append((label, first, sum(m["passed"] for m in methods), len(methods)))
@@ -240,7 +241,7 @@ def full_runs():
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left", pad=6)
         ax.axvline(0, color=INK_2, linewidth=1, zorder=1)
         for setup, names in runs.items():
-            loaded = [analyze.load_run(name, task_ids) for name in names]
+            loaded = [saved_runs.load_run(name, task_ids) for name in names]
             if any(len(results) != len(task_ids) for results in loaded):
                 continue
             if setup == "C2":
@@ -267,7 +268,7 @@ def full_runs():
 
     # The judge against the tests, on the first versions; the pilot is the 9B's two pilot runs.
     pilot = [m for run in ("C0-9b", "C0-9b-r2")
-             for r in pilot_report.load(JUDGE_RUNS / f"{run}-v1-medium", pilot_report.dev_classes()).values()
+             for r in saved_runs.load(JUDGE_RUNS / f"{run}-v1-medium", pilot_report.dev_classes()).values()
              for m in r["methods"] if not m.get("auto")]
     rates = [("pilot classes", judge.agreement(pilot))] if pilot else []
     rates += [(label, judge.agreement(rows)) for label, rows in judged]
@@ -313,7 +314,7 @@ def runs_compared():
         for setup, names in runs.items():
             offsets = [0] if len(names) == 1 else [0.27 * (1 - i) for i in range(len(names))]
             for name, dy in zip(names, offsets):
-                results = analyze.load_run(name, task_ids)
+                results = saved_runs.load_run(name, task_ids)
                 if len(results) != len(task_ids):
                     continue
                 first, final = analyze.first_outcomes(results), analyze.outcomes(results)
@@ -362,7 +363,7 @@ def after_rejection():
     for ax, (title, runs) in zip(axes, COMPARED):
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left", pad=6)
         for setup, names in runs.items():
-            loaded = [analyze.load_run(name, task_ids) for name in names]
+            loaded = [saved_runs.load_run(name, task_ids) for name in names]
             if any(len(results) != len(task_ids) for results in loaded):
                 continue
             c = analyze.rejections(loaded)
