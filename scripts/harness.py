@@ -51,11 +51,16 @@ def load_tasks(kept_only=True):
     return [t for t in tasks if t["task_id"] in kept]
 
 
+def dev_class_ids():
+    """The 10 development classes, in the order of dev_classes.csv: the first trial, then the pilot."""
+    with DEV_CLASSES.open(encoding="utf-8") as f:
+        return [r["task_id"] for r in csv.DictReader(f)]
+
+
 def class_ids(which):
     """Kept task ids: the 10 development classes ("dev"), the other 61 ("test") or all 71 ("all")."""
     kept = [t["task_id"] for t in load_tasks()]
-    with DEV_CLASSES.open(encoding="utf-8") as f:
-        dev = {r["task_id"] for r in csv.DictReader(f)}
+    dev = set(dev_class_ids())
     return {"dev": [t for t in kept if t in dev], "test": [t for t in kept if t not in dev],
             "all": kept}[which]
 

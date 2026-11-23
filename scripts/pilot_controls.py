@@ -17,8 +17,8 @@ import numpy as np
 from scipy.stats import binomtest
 
 import analyze
+import harness
 import judge
-import pilot_report
 import saved_runs
 from paths import ROOT, RUNS
 
@@ -123,7 +123,7 @@ def power(n_methods=251, reps=4000):
 
 
 def main():
-    task_ids = pilot_report.dev_classes()
+    task_ids = harness.dev_class_ids()
     out = {"resampling": resampling(task_ids), "judge_v2_medium": pooled_judge(task_ids),
            "power": power()}
     path = RUNS / "pilot_controls.json"

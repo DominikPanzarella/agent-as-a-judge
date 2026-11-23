@@ -17,8 +17,8 @@ import csv
 
 from scipy.stats import binomtest
 
+import harness
 import judge
-import pilot_report
 import saved_runs
 import plot_results as plot
 from paths import JUDGE_RUNS, METHOD_ORDER, ROOT, RUNS
@@ -30,7 +30,7 @@ DISAGREEMENTS = RUNS / "judge_variants_disagreements.csv"
 
 def test_methods():
     """Methods of the 61 test classes, for the cost of one pass of the judge in the study."""
-    dev = set(pilot_report.dev_classes())
+    dev = set(harness.dev_class_ids())
     with METHOD_ORDER.open(encoding="utf-8") as f:
         return sum(r["task_id"] not in dev for r in csv.DictReader(f))
 
@@ -47,7 +47,7 @@ def judges():
 def verdicts(name):
     out = {}
     for run in PILOT_RUNS:
-        for t, r in saved_runs.load(JUDGE_RUNS / f"{run}-{name}", pilot_report.dev_classes()).items():
+        for t, r in saved_runs.load(JUDGE_RUNS / f"{run}-{name}", harness.dev_class_ids()).items():
             for m in r["methods"]:
                 if not m.get("auto") and m["verdict"] in ("OK", "NOT OK"):
                     out[(run, t, m["method_name"])] = m

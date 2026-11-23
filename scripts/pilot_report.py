@@ -6,20 +6,15 @@ the cost of a full run. Disagreements go to runs/pilot_disagreements.csv.
 """
 import csv
 
+import harness
 import judge
 import saved_runs
 from paths import ROOT, RUNS
-from paths import DEV_CLASSES as DEV
 
 DISAGREEMENTS = RUNS / "pilot_disagreements.csv"
 ADJUDICATION = RUNS / "pilot_adjudication.csv"
 N_METHODS = 289  # all kept methods, for the cost projection
 CONFIGS = [(v, e) for v in ("v1", "v2") for e in judge.EFFORTS]  # the judges tried on run C0
-
-
-def dev_classes():
-    with DEV.open(encoding="utf-8") as f:
-        return [r["task_id"] for r in csv.DictReader(f)]
 
 
 def coder_section(task_ids):
@@ -108,7 +103,7 @@ def adjudicated_section(task_ids):
 
 
 def main():
-    task_ids = dev_classes()
+    task_ids = harness.dev_class_ids()
     print(f"{len(task_ids)} development classes\n")
     coder_cost = coder_section(task_ids)
     judge_costs = judge_section(task_ids)

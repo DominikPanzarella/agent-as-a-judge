@@ -14,7 +14,6 @@ import tempfile
 from pathlib import Path
 
 import harness
-from paths import DEV_CLASSES as DEV
 from paths import ROOT, SELECTION
 
 OUT = SELECTION / "docstring_examples.csv"
@@ -111,8 +110,7 @@ def check_class(task):
 
 
 def main():
-    with DEV.open(encoding="utf-8") as f:
-        dev = {r["task_id"] for r in csv.DictReader(f)}
+    dev = set(harness.dev_class_ids())
     rows = []
     for task in harness.load_tasks():
         results = check_class(task)

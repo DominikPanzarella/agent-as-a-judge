@@ -268,7 +268,7 @@ def full_runs():
 
     # The judge against the tests, on the first versions; the pilot is the 9B's two pilot runs.
     pilot = [m for run in ("C0-9b", "C0-9b-r2")
-             for r in saved_runs.load(JUDGE_RUNS / f"{run}-v1-medium", pilot_report.dev_classes()).values()
+             for r in saved_runs.load(JUDGE_RUNS / f"{run}-v1-medium", harness.dev_class_ids()).values()
              for m in r["methods"] if not m.get("auto")]
     rates = [("pilot classes", judge.agreement(pilot))] if pilot else []
     rates += [(label, judge.agreement(rows)) for label, rows in judged]
@@ -391,7 +391,7 @@ def after_rejection():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    task_ids = pilot_report.dev_classes()
+    task_ids = harness.dev_class_ids()
     judge_kappa(task_ids)
     judge_claims()
     disagreements()
