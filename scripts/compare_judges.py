@@ -23,7 +23,7 @@ import pilot_report
 import plot_results as plot
 
 ROOT = harness.ROOT
-RUNS = ["C0-9b", "C0-9b-r2"]
+PILOT_RUNS = ["C0-9b", "C0-9b-r2"]
 BASE = "v1-medium"  # the judge of the study
 DISAGREEMENTS = ROOT / "runs/judge_variants_disagreements.csv"
 
@@ -38,15 +38,15 @@ def test_methods():
 def judges():
     """Names such as v2-medium or v2-medium-r2 that have verdicts for both runs."""
     found = {}
-    for run in RUNS:
+    for run in PILOT_RUNS:
         for d in (ROOT / "runs/judge").glob(f"{run}-v*"):
             found.setdefault(d.name[len(run) + 1:], set()).add(run)
-    return sorted(name for name, runs in found.items() if runs == set(RUNS))
+    return sorted(name for name, runs in found.items() if runs == set(PILOT_RUNS))
 
 
 def verdicts(name):
     out = {}
-    for run in RUNS:
+    for run in PILOT_RUNS:
         for t, r in pilot_report.load(ROOT / "runs/judge" / f"{run}-{name}", pilot_report.dev_classes()).items():
             for m in r["methods"]:
                 if not m.get("auto") and m["verdict"] in ("OK", "NOT OK"):
@@ -101,10 +101,10 @@ def main():
     base_name = parser.parse_args().base
     names = judges()
     if base_name not in names:
-        print(f"no verdicts of {base_name} for {', '.join(RUNS)}")
+        print(f"no verdicts of {base_name} for {', '.join(PILOT_RUNS)}")
         return
     base, n_test = verdicts(base_name), test_methods()
-    print(f"Judges on the 9B's methods of {' and '.join(RUNS)}, against the tests")
+    print(f"Judges on the 9B's methods of {' and '.join(PILOT_RUNS)}, against the tests")
     print(f"  {'judge':<14} {'methods':>7} {'TPR':>5} {'TNR':>5} {'kappa':>6} {'runs/m':>7} {'$/method':>9} "
           f"{f'$ for {n_test}':>10}   vs {base_name}: only it right / only {base_name} right, McNemar p")
     rows, wrong = [], []
