@@ -8,8 +8,8 @@ intervals (judge_rates.png, from pilot_controls.py). For the full runs on the 61
 with 4000 and with 8000 tokens for the coder: the methods passing before and after the feedback
 in every run (full_runs_compared.png), the gain of each setup with its 95% interval
 (full_differences.png), what a rewrite does after a NOT OK (full_after_rejection.png) and the
-judge against the tests (full_judge.png). The colors are checked
-for color blindness, and every mark carries its value.
+judge against the tests (full_judge.png). Every mark carries its value; the colors and fonts
+are in plot_style.py.
 
     .venv/bin/python scripts/plot_results.py
 """
@@ -17,22 +17,15 @@ import csv
 import json
 from collections import Counter
 
-import matplotlib
+import analyze
+import harness
+import judge
+import pilot_report
+import saved_runs
+import stats
+from paths import JUDGE_RUNS, RUNS
+from plot_style import AQUA, BLUE, GRID, INK, INK_2, ORANGE, OUT, SURFACE, figure, plt, save
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-
-import analyze  # noqa: E402
-import harness  # noqa: E402
-import judge  # noqa: E402
-import pilot_report  # noqa: E402
-import saved_runs  # noqa: E402
-import stats  # noqa: E402
-from paths import FIGURES, JUDGE_RUNS, RUNS  # noqa: E402
-
-OUT = FIGURES
-BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
-INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#ffffff"
 JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 # The full runs under the two limits of output tokens for the coder. The control is C2 where the
 # coder gets the verdict without the judge's reason.
@@ -40,30 +33,6 @@ COMPARED = [("4000 tokens, one run", {"C2": ["C2-9b"], "C3": ["C3-9b"], "Control
             ("8000 tokens, three repetitions", {"C2": [f"C2-9b-8k-r{i}" for i in (1, 2, 3)],
                                                 "C3": [f"C3-9b-8k-r{i}" for i in (1, 2, 3)],
                                                 "Control": [f"C2n-9b-8k-r{i}" for i in (1, 2, 3)]})]
-
-plt.rcParams.update({
-    "font.family": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 11,
-    "text.color": INK, "axes.labelcolor": INK_2, "xtick.color": INK_2, "ytick.color": INK,
-    "axes.edgecolor": GRID, "axes.facecolor": SURFACE, "figure.facecolor": SURFACE,
-    "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
-    "axes.grid": True, "axes.grid.axis": "x", "grid.color": GRID, "grid.linewidth": 0.8,
-    "axes.axisbelow": True, "legend.frameon": False,
-})
-
-
-def figure(title, subtitle, height):
-    fig, ax = plt.subplots(figsize=(8, height), dpi=200)
-    fig.text(0.02, 0.97, title, fontsize=14, fontweight="bold", va="top")
-    fig.text(0.02, 0.97 - 0.42 / height, subtitle, fontsize=10.5, color=INK_2, va="top")
-    ax.tick_params(axis="y", length=0)
-    return fig, ax
-
-
-def save(fig, name, top, left=0.2):
-    fig.subplots_adjust(left=left, right=0.95, top=top, bottom=0.14)
-    fig.savefig(OUT / name)
-    plt.close(fig)
-    print(f"docs/figures/{name}")
 
 
 def judge_kappa(task_ids):

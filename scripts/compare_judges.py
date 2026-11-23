@@ -18,7 +18,7 @@ import csv
 import harness
 import saved_runs
 import stats
-import plot_results as plot
+import plot_style as plot
 from paths import JUDGE_RUNS, METHOD_ORDER, ROOT, RUNS
 
 PILOT_RUNS = ["C0-9b", "C0-9b-r2"]
