@@ -1,0 +1,340 @@
+{
+  "task_id": "ClassEval_28",
+  "class_name": "DatabaseProcessor",
+  "setup": "C3",
+  "name": "C3-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "create_table",
+      "first": {
+        "code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n        conn.commit()\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 654,
+        "cached_tokens": 0,
+        "completion_tokens": 680,
+        "reasoning_tokens": 535,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The table and column names are interpolated directly into SQL, so crafted names can alter the query and valid names containing spaces or reserved words can fail. Validate or safely quote these identifiers before constructing the statement.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The table and column names are interpolated directly into SQL, so crafted names can alter the query and valid names containing spaces or reserved words can fail. Validate or safely quote these identifiers before constructing the statement.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 924,
+            "cached_tokens": 0,
+            "completion_tokens": 226,
+            "reasoning_tokens": 166,
+            "cost": 0.0002054
+          }
+        ],
+        "prompt_tokens": 924,
+        "cached_tokens": 0,
+        "completion_tokens": 226,
+        "reasoning_tokens": 166,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate all identifiers\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n    if not safe_identifier_pattern.match(key1):\n        raise ValueError(f\"Invalid key1 name: {key1}\")\n    if not safe_identifier_pattern.match(key2):\n        raise ValueError(f\"Invalid key2 name: {key2}\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "\n\n```python\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        import re\n        \n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n        \n        # Validate all identifiers\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n        if not safe_identifier_pattern.match(key1):\n            raise ValueError(f\"Invalid key1 name: {key1}\")\n        if not safe_identifier_pattern.match(key2):\n            raise ValueError(f\"Invalid key2 name: {key2}\")\n        \n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n        conn.commit()\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 929,
+        "cached_tokens": 0,
+        "completion_tokens": 1033,
+        "reasoning_tokens": 803,
+        "cost": 0.00024785
+      },
+      "final_code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate all identifiers\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n    if not safe_identifier_pattern.match(key1):\n        raise ValueError(f\"Invalid key1 name: {key1}\")\n    if not safe_identifier_pattern.match(key2):\n        raise ValueError(f\"Invalid key2 name: {key2}\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n    conn.commit()\n    conn.close()",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "insert_into_database",
+      "first": {
+        "code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    if not data:\n        return\n\n    # Get all column names from the in data list\n    first_row_dict = data[0]\n    columns = list(first_row_dict.keys())\n\n    # Build column placeholders for SQL INSERT\n    placeholders = ', '.join(['?' for _ in columns])\n    column_names = ', '.join(columns)\n\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n        # Insert each row from data\n        for row in data:\n            values = tuple(row[col] for col in columns)\n            cursor.execute(insert_query, values)\n\n        conn.commit()\n    finally:\n        conn.close()",
+        "valid": true,
+        "reply": "\n\n```python\ndef insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    if not data:\n        return\n\n    # Get all column names from the in data list\n    first_row_dict = data[0]\n    columns = list(first_row_dict.keys())\n    \n    # Build column placeholders for SQL INSERT\n    placeholders = ', '.join(['?' for _ in columns])\n    column_names = ', '.join(columns)\n\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n        # Insert each row from data\n        for row in data:\n            values = tuple(row[col] for col in columns)\n            cursor.execute(insert_query, values)\n\n        conn.commit()\n    finally:\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 979,
+        "cached_tokens": 0,
+        "completion_tokens": 1090,
+        "reasoning_tokens": 785,
+        "cost": 0.0002614
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: `column_names` is interpolated directly into the SQL, so untrusted or invalid dictionary keys can alter the query or make it fail; validate or safely quote each column identifier before building the statement. Also, if `sqlite3.connect` raises, the `finally` block references `conn` before it is assigned; initialize it before the `try` or close it only after a successful connection.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: `column_names` is interpolated directly into the SQL, so untrusted or invalid dictionary keys can alter the query or make it fail; validate or safely quote each column identifier before building the statement. Also, if `sqlite3.connect` raises, the `finally` block references `conn` before it is assigned; initialize it before the `try` or close it only after a successful connection.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1461,
+            "cached_tokens": 0,
+            "completion_tokens": 278,
+            "reasoning_tokens": 176,
+            "cost": 0.00028510000000000005
+          }
+        ],
+        "prompt_tokens": 1461,
+        "cached_tokens": 0,
+        "completion_tokens": 278,
+        "reasoning_tokens": 176,
+        "cost": 0.00028510000000000005
+      },
+      "revision": {
+        "code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    if not data:\n        return\n\n    # Get all column names from the first row in data\n    first_row_dict = data[0]\n    columns = list(first_row_dict.keys())\n\n    # Validate each column name as safe identifier\n    for col in columns:\n        if not safe_identifier_pattern.match(col):\n            raise ValueError(f\"Invalid column name: {col}\")\n\n    # Build column placeholders for SQL INSERT\n    placeholders = ', '.join(['?' for _ in columns])\n    column_names = ', '.join(columns)\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n        # Insert each row from data\n        for row in data:\n            values = tuple(row[col] for col in columns)\n            cursor.execute(insert_query, values)\n\n        conn.commit()\n    finally:\n        if conn:\n            conn.close()",
+        "valid": true,
+        "reply": "```python\ndef insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    if not data:\n        return\n\n    # Get all column names from the first row in data\n    first_row_dict = data[0]\n    columns = list(first_row_dict.keys())\n\n    # Validate each column name as safe identifier\n    for col in columns:\n        if not safe_identifier_pattern.match(col):\n            raise ValueError(f\"Invalid column name: {col}\")\n\n    # Build column placeholders for SQL INSERT\n    placeholders = ', '.join(['?' for _ in columns])\n    column_names = ', '.join(columns)\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n        # Insert each row from data\n        for row in data:\n            values = tuple(row[col] for col in columns)\n            cursor.execute(insert_query, values)\n\n        conn.commit()\n    finally:\n        if conn:\n            conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1461,
+        "cached_tokens": 0,
+        "completion_tokens": 1205,
+        "reasoning_tokens": 908,
+        "cost": 0.00027481
+      },
+      "final_code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    if not data:\n        return\n\n    # Get all column names from the first row in data\n    first_row_dict = data[0]\n    columns = list(first_row_dict.keys())\n\n    # Validate each column name as safe identifier\n    for col in columns:\n        if not safe_identifier_pattern.match(col):\n            raise ValueError(f\"Invalid column name: {col}\")\n\n    # Build column placeholders for SQL INSERT\n    placeholders = ', '.join(['?' for _ in columns])\n    column_names = ', '.join(columns)\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n        # Insert each row from data\n        for row in data:\n            values = tuple(row[col] for col in columns)\n            cursor.execute(insert_query, values)\n\n        conn.commit()\n    finally:\n        if conn:\n            conn.close()",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "search_database",
+      "first": {
+        "code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        # Search by the key1 column (TEXT, represents name)\n        # Using parameterized query to prevent SQL injection\n        cursor.execute(f'SELECT * FROM {table_name} WHERE {cursor.execute(\"PRAGMA table_info({table_name})\").fetchall()[2][1]} = ?', (name,))\n        rows = cursor.fetchall()\n\n        if len(rows) == 0:\n            return None\n        return rows\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()",
+        "valid": true,
+        "reply": "```python\ndef search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        # Search by the key1 column (TEXT, represents name)\n        # Using parameterized query to prevent SQL injection\n        cursor.execute(f'SELECT * FROM {table_name} WHERE {cursor.execute(\"PRAGMA table_info({table_name})\").fetchall()[2][1]} = ?', (name,))\n        rows = cursor.fetchall()\n        \n        if len(rows) == 0:\n            return None\n        return rows\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1382,
+        "cached_tokens": 0,
+        "completion_tokens": 2218,
+        "reasoning_tokens": 2006,
+        "cost": 0.00039472
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The PRAGMA uses a literal `{table_name}` rather than the table name, so it errors; even if corrected, `[2][1]` selects the third column (`key2`), not the name column. Use the validated table name to inspect the schema and select the actual `key1` column.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The PRAGMA uses a literal `{table_name}` rather than the table name, so it errors; even if corrected, `[2][1]` selects the third column (`key2`), not the name column. Use the validated table name to inspect the schema and select the actual `key1` column.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1932,
+            "cached_tokens": 0,
+            "completion_tokens": 280,
+            "reasoning_tokens": 198,
+            "cost": 0.0003332
+          }
+        ],
+        "prompt_tokens": 1932,
+        "cached_tokens": 0,
+        "completion_tokens": 280,
+        "reasoning_tokens": 198,
+        "cost": 0.0003332
+      },
+      "revision": {
+        "code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info({table_name})')\n        schema = cursor.fetchall()\n\n        # Schema format: (cid, name, type, notnull, dflt_value, pk)\n        # Column order: id (cid=0), key1 (cid=1), key2 (cid=2)\n        # Find the column at index 1 (key1 - TEXT column for name)\n        key1_column = None\n        for col in schema:\n            if col[4] == 0 and col[5]:  # Check for PRIMARY KEY or non-null constraint\n                continue\n            # The second column (after id) is key1\n            if col[0] == 1:  # cid=1 is key1\n                key1_column = col[1]\n                break\n\n        if not key1_column:\n            # Fallback: if we can't determine key1 by cid, assume second column after id\n            key1_column = schema[1][1] if len(schema) > 1 else None\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Build safe search query\n        cursor.execute(\n            f'SELECT * FROM {table_name} WHERE {key1_column} = ?', \n            (name,)\n        )\n        rows = cursor.fetchall()\n\n        if not rows:\n            return None\n        return rows\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()",
+        "valid": true,
+        "reply": "```python\ndef search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        \n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info({table_name})')\n        schema = cursor.fetchall()\n        \n        # Schema format: (cid, name, type, notnull, dflt_value, pk)\n        # Column order: id (cid=0), key1 (cid=1), key2 (cid=2)\n        # Find the column at index 1 (key1 - TEXT column for name)\n        key1_column = None\n        for col in schema:\n            if col[4] == 0 and col[5]:  # Check for PRIMARY KEY or non-null constraint\n                continue\n            # The second column (after id) is key1\n            if col[0] == 1:  # cid=1 is key1\n                key1_column = col[1]\n                break\n        \n        if not key1_column:\n            # Fallback: if we can't determine key1 by cid, assume second column after id\n            key1_column = schema[1][1] if len(schema) > 1 else None\n        \n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n        \n        # Build safe search query\n        cursor.execute(\n            f'SELECT * FROM {table_name} WHERE {key1_column} = ?', \n            (name,)\n        )\n        rows = cursor.fetchall()\n        \n        if not rows:\n            return None\n        return rows\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1830,
+        "cached_tokens": 1344,
+        "completion_tokens": 1520,
+        "reasoning_tokens": 1039,
+        "cost": 0.000334126
+      },
+      "final_code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info({table_name})')\n        schema = cursor.fetchall()\n\n        # Schema format: (cid, name, type, notnull, dflt_value, pk)\n        # Column order: id (cid=0), key1 (cid=1), key2 (cid=2)\n        # Find the column at index 1 (key1 - TEXT column for name)\n        key1_column = None\n        for col in schema:\n            if col[4] == 0 and col[5]:  # Check for PRIMARY KEY or non-null constraint\n                continue\n            # The second column (after id) is key1\n            if col[0] == 1:  # cid=1 is key1\n                key1_column = col[1]\n                break\n\n        if not key1_column:\n            # Fallback: if we can't determine key1 by cid, assume second column after id\n            key1_column = schema[1][1] if len(schema) > 1 else None\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Build safe search query\n        cursor.execute(\n            f'SELECT * FROM {table_name} WHERE {key1_column} = ?', \n            (name,)\n        )\n        rows = cursor.fetchall()\n\n        if not rows:\n            return None\n        return rows\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()",
+      "passed_first": false,
+      "passed": true
+    },
+    {
+      "method_name": "delete_from_database",
+      "first": {
+        "code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info({table_name})')\n        schema = cursor.fetchall()\n\n        # Schema format: (cid, name, type, notnull, dflt_value, pk)\n        # Find the column at index 1 (key1 - TEXT column for name)\n        key1_column = None\n        for col in schema:\n            if col[0] == 1:  # cid=1 is key1\n                key1_column = col[1]\n                break\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Build safe delete query\n        cursor.execute(\n            f'DELETE FROM {table_name} WHERE {key1_column} = ?', \n            (name,)\n        )\n\n        conn.commit()\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()",
+        "valid": true,
+        "reply": "```python\ndef delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    import re\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info({table_name})')\n        schema = cursor.fetchall()\n\n        # Schema format: (cid, name, type, notnull, dflt_value, pk)\n        # Find the column at index 1 (key1 - TEXT column for name)\n        key1_column = None\n        for col in schema:\n            if col[0] == 1:  # cid=1 is key1\n                key1_column = col[1]\n                break\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Build safe delete query\n        cursor.execute(\n            f'DELETE FROM {table_name} WHERE {key1_column} = ?', \n            (name,)\n        )\n\n        conn.commit()\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1956,
+        "cached_tokens": 0,
+        "completion_tokens": 1105,
+        "reasoning_tokens": 740,
+        "cost": 0.000304385
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The regex allows reserved words such as `order`, but the table name is interpolated unquoted into both the PRAGMA and DELETE statements, which can cause SQL syntax errors. Safely quote the identifier (or reject reserved words) before building those statements.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The regex allows reserved words such as `order`, but the table name is interpolated unquoted into both the PRAGMA and DELETE statements, which can cause SQL syntax errors. Safely quote the identifier (or reject reserved words) before building those statements.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2623,
+            "cached_tokens": 0,
+            "completion_tokens": 603,
+            "reasoning_tokens": 533,
+            "cost": 0.0005637999999999999
+          }
+        ],
+        "prompt_tokens": 2623,
+        "cached_tokens": 0,
+        "completion_tokens": 603,
+        "reasoning_tokens": 533,
+        "cost": 0.0005637999999999999
+      },
+      "revision": {
+        "code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    import sqlite3\n    import re\n\n    # Set of commonly used SQL reserved words (SQLite)\n    reserved_words = {\n        'SELECT', 'DELETE', 'INSERT', 'UPDATE', 'CREATE', 'DROP', 'ALTER',\n        'TABLE', 'INDEX', 'VIEW', 'FROM', 'WHERE', 'AND', 'OR', 'NOT',\n        'IN', 'LIKE', 'BETWEEN', 'ORDER', 'GROUP', 'HAVING', 'LIMIT',\n        'AS', 'BY', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON',\n        'NULL', 'KEY', 'DEFINED', 'PRIMARY', 'FOREIGN', 'REFERENCES',\n        'CHECK', 'DEFAULT', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',\n        'CURSOR', 'INTEGER', 'TEXT', 'REAL', 'BLOB', 'NUMERIC',\n        'YEAR', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'DAYOFWEEK',\n        'CAST', 'CONCAT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX'\n    }\n\n    def is_reserved(word):\n        \"\"\"Check if a word is a reserved SQL keyword\"\"\"\n        return word.upper() in reserved_words\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name identifier pattern\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    # Check against reserved words\n    if is_reserved(table_name):\n        raise ValueError(f\"Table name '{table_name}' is a reserved SQL word and cannot be used as identifier\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info(\"{table_name}\")')\n        schema = cursor.fetchall()\n\n        # Find the key1 column (cid=1 based on create_table logic)\n        key1_column = None\n        for col in schema:\n            if col[0] == 1:  # cid=1 is key1\n                column_name = col[1]\n                if is_reserved(column_name):\n                    raise ValueError(f\"Column name '{column_name}' is a reserved SQL word and cannot be used as identifier\")\n                key1_column = column_name\n                break\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Use double-quoted identifiers for safety (SQLite supports quoted identifiers)\n        quoted_table_name = f'\"{table_name}\"'\n        quoted_key1_column = f'\"{key1_column}\"'\n\n        # Build safe delete query with quoted identifiers\n        cursor.execute(\n            f'DELETE FROM {quoted_table_name} WHERE {quoted_key1_column} = ?', \n            (name,)\n        )\n\n        conn.commit()\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()",
+        "valid": true,
+        "reply": "\n\n```python\ndef delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    import sqlite3\n    import re\n\n    # Set of commonly used SQL reserved words (SQLite)\n    reserved_words = {\n        'SELECT', 'DELETE', 'INSERT', 'UPDATE', 'CREATE', 'DROP', 'ALTER',\n        'TABLE', 'INDEX', 'VIEW', 'FROM', 'WHERE', 'AND', 'OR', 'NOT',\n        'IN', 'LIKE', 'BETWEEN', 'ORDER', 'GROUP', 'HAVING', 'LIMIT',\n        'AS', 'BY', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON',\n        'NULL', 'KEY', 'DEFINED', 'PRIMARY', 'FOREIGN', 'REFERENCES',\n        'CHECK', 'DEFAULT', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',\n        'CURSOR', 'INTEGER', 'TEXT', 'REAL', 'BLOB', 'NUMERIC',\n        'YEAR', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'DAYOFWEEK',\n        'CAST', 'CONCAT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX'\n    }\n\n    def is_reserved(word):\n        \"\"\"Check if a word is a reserved SQL keyword\"\"\"\n        return word.upper() in reserved_words\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name identifier pattern\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    # Check against reserved words\n    if is_reserved(table_name):\n        raise ValueError(f\"Table name '{table_name}' is a reserved SQL word and cannot be used as identifier\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info(\"{table_name}\")')\n        schema = cursor.fetchall()\n\n        # Find the key1 column (cid=1 based on create_table logic)\n        key1_column = None\n        for col in schema:\n            if col[0] == 1:  # cid=1 is key1\n                column_name = col[1]\n                if is_reserved(column_name):\n                    raise ValueError(f\"Column name '{column_name}' is a reserved SQL word and cannot be used as identifier\")\n                key1_column = column_name\n                break\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Use double-quoted identifiers for safety (SQLite supports quoted identifiers)\n        quoted_table_name = f'\"{table_name}\"'\n        quoted_key1_column = f'\"{key1_column}\"'\n\n        # Build safe delete query with quoted identifiers\n        cursor.execute(\n            f'DELETE FROM {quoted_table_name} WHERE {quoted_key1_column} = ?', \n            (name,)\n        )\n\n        conn.commit()\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 2456,
+        "cached_tokens": 0,
+        "completion_tokens": 1800,
+        "reasoning_tokens": 1054,
+        "cost": 0.0005156
+      },
+      "final_code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    import sqlite3\n    import re\n\n    # Set of commonly used SQL reserved words (SQLite)\n    reserved_words = {\n        'SELECT', 'DELETE', 'INSERT', 'UPDATE', 'CREATE', 'DROP', 'ALTER',\n        'TABLE', 'INDEX', 'VIEW', 'FROM', 'WHERE', 'AND', 'OR', 'NOT',\n        'IN', 'LIKE', 'BETWEEN', 'ORDER', 'GROUP', 'HAVING', 'LIMIT',\n        'AS', 'BY', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON',\n        'NULL', 'KEY', 'DEFINED', 'PRIMARY', 'FOREIGN', 'REFERENCES',\n        'CHECK', 'DEFAULT', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',\n        'CURSOR', 'INTEGER', 'TEXT', 'REAL', 'BLOB', 'NUMERIC',\n        'YEAR', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'DAYOFWEEK',\n        'CAST', 'CONCAT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX'\n    }\n\n    def is_reserved(word):\n        \"\"\"Check if a word is a reserved SQL keyword\"\"\"\n        return word.upper() in reserved_words\n\n    # Define pattern for safe identifier names\n    safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n    # Validate table name identifier pattern\n    if not safe_identifier_pattern.match(table_name):\n        raise ValueError(f\"Invalid table name: {table_name}\")\n\n    # Check against reserved words\n    if is_reserved(table_name):\n        raise ValueError(f\"Table name '{table_name}' is a reserved SQL word and cannot be used as identifier\")\n\n    conn = None\n    try:\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Get table schema info to find key1 column\n        cursor.execute(f'PRAGMA table_info(\"{table_name}\")')\n        schema = cursor.fetchall()\n\n        # Find the key1 column (cid=1 based on create_table logic)\n        key1_column = None\n        for col in schema:\n            if col[0] == 1:  # cid=1 is key1\n                column_name = col[1]\n                if is_reserved(column_name):\n                    raise ValueError(f\"Column name '{column_name}' is a reserved SQL word and cannot be used as identifier\")\n                key1_column = column_name\n                break\n\n        if not key1_column:\n            raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n        # Use double-quoted identifiers for safety (SQLite supports quoted identifiers)\n        quoted_table_name = f'\"{table_name}\"'\n        quoted_key1_column = f'\"{key1_column}\"'\n\n        # Build safe delete query with quoted identifiers\n        cursor.execute(\n            f'DELETE FROM {quoted_table_name} WHERE {quoted_key1_column} = ?', \n            (name,)\n        )\n\n        conn.commit()\n    except sqlite3.Error as e:\n        raise ValueError(f\"Database error: {e}\")\n    finally:\n        if conn:\n            conn.close()",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": true,
+  "tests_first": {
+    "DatabaseProcessorTestCreateTable": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestInsertIntoDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestSearchDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestDeteleFromDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "tests": {
+    "DatabaseProcessorTestCreateTable": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestInsertIntoDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestSearchDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestDeteleFromDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "import sqlite3\nimport pandas as pd\n\nclass DatabaseProcessor: \n    def __init__(self, database_name):\n        \"\"\"\n        Initialize database name of database processor\n        \"\"\"\n        self.database_name = database_name\n\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n        conn.commit()\n        conn.close()\n\n    def insert_into_database(self, table_name, data):\n        \"\"\"\n        Insert data into the specified table in the database.\n        :param table_name: str, the name of the table to insert data into.\n        :param data: list, a list of dictionaries where each dictionary represents a row of data.\n        >>> db.insert_into_database('user', [\n                    {'name': 'John', 'age': 25},\n                    {'name': 'Alice', 'age': 30}\n                ])\n        \"\"\"\n        import re\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate table name\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n\n        if not data:\n            return\n\n        # Get all column names from the in data list\n        first_row_dict = data[0]\n        columns = list(first_row_dict.keys())\n\n        # Build column placeholders for SQL INSERT\n        placeholders = ', '.join(['?' for _ in columns])\n        column_names = ', '.join(columns)\n\n        try:\n            conn = sqlite3.connect(self.database_name)\n            cursor = conn.cursor()\n            insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n            # Insert each row from data\n            for row in data:\n                values = tuple(row[col] for col in columns)\n                cursor.execute(insert_query, values)\n\n            conn.commit()\n        finally:\n            conn.close()\n\n    def search_database(self, table_name, name):\n        \"\"\"\n        Search the specified table in the database for rows with a matching name.\n        :param table_name: str, the name of the table to search.\n        :param name: str, the name to search for.\n        :return: list, a list of tuples representing the rows with matching name, if any;\n                    otherwise, returns None.\n        >>> db.search_database('user', 'John')\n        [(1, 'John', 25)]\n        \"\"\"\n        import re\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate table name\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n\n        conn = None\n        try:\n            conn = sqlite3.connect(self.database_name)\n            cursor = conn.cursor()\n            # Search by the key1 column (TEXT, represents name)\n            # Using parameterized query to prevent SQL injection\n            cursor.execute(f'SELECT * FROM {table_name} WHERE {cursor.execute(\"PRAGMA table_info({table_name})\").fetchall()[2][1]} = ?', (name,))\n            rows = cursor.fetchall()\n\n            if len(rows) == 0:\n                return None\n            return rows\n        except sqlite3.Error as e:\n            raise ValueError(f\"Database error: {e}\")\n        finally:\n            if conn:\n                conn.close()\n\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        import re\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate table name\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n\n        conn = None\n        try:\n            conn = sqlite3.connect(self.database_name)\n            cursor = conn.cursor()\n\n            # Get table schema info to find key1 column\n            cursor.execute(f'PRAGMA table_info({table_name})')\n            schema = cursor.fetchall()\n\n            # Schema format: (cid, name, type, notnull, dflt_value, pk)\n            # Find the column at index 1 (key1 - TEXT column for name)\n            key1_column = None\n            for col in schema:\n                if col[0] == 1:  # cid=1 is key1\n                    key1_column = col[1]\n                    break\n\n            if not key1_column:\n                raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n            # Build safe delete query\n            cursor.execute(\n                f'DELETE FROM {table_name} WHERE {key1_column} = ?', \n                (name,)\n            )\n\n            conn.commit()\n        except sqlite3.Error as e:\n            raise ValueError(f\"Database error: {e}\")\n        finally:\n            if conn:\n                conn.close()\n",
+  "source": "import sqlite3\nimport pandas as pd\n\nclass DatabaseProcessor: \n    def __init__(self, database_name):\n        \"\"\"\n        Initialize database name of database processor\n        \"\"\"\n        self.database_name = database_name\n\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        import re\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate all identifiers\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n        if not safe_identifier_pattern.match(key1):\n            raise ValueError(f\"Invalid key1 name: {key1}\")\n        if not safe_identifier_pattern.match(key2):\n            raise ValueError(f\"Invalid key2 name: {key2}\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n        conn.commit()\n        conn.close()\n\n    def insert_into_database(self, table_name, data):\n        \"\"\"\n        Insert data into the specified table in the database.\n        :param table_name: str, the name of the table to insert data into.\n        :param data: list, a list of dictionaries where each dictionary represents a row of data.\n        >>> db.insert_into_database('user', [\n                    {'name': 'John', 'age': 25},\n                    {'name': 'Alice', 'age': 30}\n                ])\n        \"\"\"\n        import re\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate table name\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n\n        if not data:\n            return\n\n        # Get all column names from the first row in data\n        first_row_dict = data[0]\n        columns = list(first_row_dict.keys())\n\n        # Validate each column name as safe identifier\n        for col in columns:\n            if not safe_identifier_pattern.match(col):\n                raise ValueError(f\"Invalid column name: {col}\")\n\n        # Build column placeholders for SQL INSERT\n        placeholders = ', '.join(['?' for _ in columns])\n        column_names = ', '.join(columns)\n\n        conn = None\n        try:\n            conn = sqlite3.connect(self.database_name)\n            cursor = conn.cursor()\n            insert_query = f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})'\n\n            # Insert each row from data\n            for row in data:\n                values = tuple(row[col] for col in columns)\n                cursor.execute(insert_query, values)\n\n            conn.commit()\n        finally:\n            if conn:\n                conn.close()\n\n    def search_database(self, table_name, name):\n        \"\"\"\n        Search the specified table in the database for rows with a matching name.\n        :param table_name: str, the name of the table to search.\n        :param name: str, the name to search for.\n        :return: list, a list of tuples representing the rows with matching name, if any;\n                    otherwise, returns None.\n        >>> db.search_database('user', 'John')\n        [(1, 'John', 25)]\n        \"\"\"\n        import re\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate table name\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n\n        conn = None\n        try:\n            conn = sqlite3.connect(self.database_name)\n            cursor = conn.cursor()\n\n            # Get table schema info to find key1 column\n            cursor.execute(f'PRAGMA table_info({table_name})')\n            schema = cursor.fetchall()\n\n            # Schema format: (cid, name, type, notnull, dflt_value, pk)\n            # Column order: id (cid=0), key1 (cid=1), key2 (cid=2)\n            # Find the column at index 1 (key1 - TEXT column for name)\n            key1_column = None\n            for col in schema:\n                if col[4] == 0 and col[5]:  # Check for PRIMARY KEY or non-null constraint\n                    continue\n                # The second column (after id) is key1\n                if col[0] == 1:  # cid=1 is key1\n                    key1_column = col[1]\n                    break\n\n            if not key1_column:\n                # Fallback: if we can't determine key1 by cid, assume second column after id\n                key1_column = schema[1][1] if len(schema) > 1 else None\n\n            if not key1_column:\n                raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n            # Build safe search query\n            cursor.execute(\n                f'SELECT * FROM {table_name} WHERE {key1_column} = ?', \n                (name,)\n            )\n            rows = cursor.fetchall()\n\n            if not rows:\n                return None\n            return rows\n        except sqlite3.Error as e:\n            raise ValueError(f\"Database error: {e}\")\n        finally:\n            if conn:\n                conn.close()\n\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        import sqlite3\n        import re\n\n        # Set of commonly used SQL reserved words (SQLite)\n        reserved_words = {\n            'SELECT', 'DELETE', 'INSERT', 'UPDATE', 'CREATE', 'DROP', 'ALTER',\n            'TABLE', 'INDEX', 'VIEW', 'FROM', 'WHERE', 'AND', 'OR', 'NOT',\n            'IN', 'LIKE', 'BETWEEN', 'ORDER', 'GROUP', 'HAVING', 'LIMIT',\n            'AS', 'BY', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON',\n            'NULL', 'KEY', 'DEFINED', 'PRIMARY', 'FOREIGN', 'REFERENCES',\n            'CHECK', 'DEFAULT', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',\n            'CURSOR', 'INTEGER', 'TEXT', 'REAL', 'BLOB', 'NUMERIC',\n            'YEAR', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'DAYOFWEEK',\n            'CAST', 'CONCAT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX'\n        }\n\n        def is_reserved(word):\n            \"\"\"Check if a word is a reserved SQL keyword\"\"\"\n            return word.upper() in reserved_words\n\n        # Define pattern for safe identifier names\n        safe_identifier_pattern = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')\n\n        # Validate table name identifier pattern\n        if not safe_identifier_pattern.match(table_name):\n            raise ValueError(f\"Invalid table name: {table_name}\")\n\n        # Check against reserved words\n        if is_reserved(table_name):\n            raise ValueError(f\"Table name '{table_name}' is a reserved SQL word and cannot be used as identifier\")\n\n        conn = None\n        try:\n            conn = sqlite3.connect(self.database_name)\n            cursor = conn.cursor()\n\n            # Get table schema info to find key1 column\n            cursor.execute(f'PRAGMA table_info(\"{table_name}\")')\n            schema = cursor.fetchall()\n\n            # Find the key1 column (cid=1 based on create_table logic)\n            key1_column = None\n            for col in schema:\n                if col[0] == 1:  # cid=1 is key1\n                    column_name = col[1]\n                    if is_reserved(column_name):\n                        raise ValueError(f\"Column name '{column_name}' is a reserved SQL word and cannot be used as identifier\")\n                    key1_column = column_name\n                    break\n\n            if not key1_column:\n                raise ValueError(f\"Could not find key1 column in table {table_name}\")\n\n            # Use double-quoted identifiers for safety (SQLite supports quoted identifiers)\n            quoted_table_name = f'\"{table_name}\"'\n            quoted_key1_column = f'\"{key1_column}\"'\n\n            # Build safe delete query with quoted identifiers\n            cursor.execute(\n                f'DELETE FROM {quoted_table_name} WHERE {quoted_key1_column} = ?', \n                (name,)\n            )\n\n            conn.commit()\n        except sqlite3.Error as e:\n            raise ValueError(f\"Database error: {e}\")\n        finally:\n            if conn:\n                conn.close()\n"
+}

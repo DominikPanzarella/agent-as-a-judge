@@ -1,0 +1,380 @@
+{
+  "task_id": "ClassEval_73",
+  "class_name": "RPGCharacter",
+  "setup": "C3",
+  "name": "C3-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "attack",
+      "first": {
+        "code": "def attack(self, other_character):\n    \"\"\"\n    Attack another character. The damage caused needs to offset the defense value.\n    :param other_character: RPGCharacter, The character being attacked.\n    \"\"\"\n    damage = self.attack_power - other_character.defense\n    if damage > 0:\n        other_character.hp -= damage\n    if other_character.hp < 0:\n        other_character.hp = 0",
+        "valid": true,
+        "reply": "```python\ndef attack(self, other_character):\n    \"\"\"\n    Attack another character. The damage caused needs to offset the defense value.\n    :param other_character: RPGCharacter, The character being attacked.\n    \"\"\"\n    damage = self.attack_power - other_character.defense\n    if damage > 0:\n        other_character.hp -= damage\n    if other_character.hp < 0:\n        other_character.hp = 0\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 883,
+        "cached_tokens": 0,
+        "completion_tokens": 540,
+        "reasoning_tokens": 412,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method subtracts the target\u2019s defense from the attacker\u2019s power, applies only positive damage, and clamps the target\u2019s HP at zero. This matches the documented behavior and example.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method subtracts the target\u2019s defense from the attacker\u2019s power, applies only positive damage, and clamps the target\u2019s HP at zero. This matches the documented behavior and example.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1020,
+            "cached_tokens": 0,
+            "completion_tokens": 129,
+            "reasoning_tokens": 75,
+            "cost": 0.0001665
+          }
+        ],
+        "prompt_tokens": 1020,
+        "cached_tokens": 0,
+        "completion_tokens": 129,
+        "reasoning_tokens": 75,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": null,
+      "final_code": "def attack(self, other_character):\n    \"\"\"\n    Attack another character. The damage caused needs to offset the defense value.\n    :param other_character: RPGCharacter, The character being attacked.\n    \"\"\"\n    damage = self.attack_power - other_character.defense\n    if damage > 0:\n        other_character.hp -= damage\n    if other_character.hp < 0:\n        other_character.hp = 0",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "heal",
+      "first": {
+        "code": "def heal(self):\n    \"\"\"\n    Heal the character with 10 hp and the max hp is 100.\n    :return: int, the current health points after healing.\n    \"\"\"\n    self.hp = min(self.hp + 10, 100)\n    return self.hp",
+        "valid": true,
+        "reply": "\n\n```python\ndef heal(self):\n    \"\"\"\n    Heal the character with 10 hp and the max hp is 100.\n    :return: int, the current health points after healing.\n    \"\"\"\n    self.hp = min(self.hp + 10, 100)\n    return self.hp\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 986,
+        "cached_tokens": 0,
+        "completion_tokens": 478,
+        "reasoning_tokens": 313,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "If the character has more than 100 HP\u2014possible after the documented level-up that raises HP to 120\u2014this method reduces their HP to 100 when they heal. Ensure healing never lowers existing HP, and reconcile the 100-HP cap with the level-up behavior.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "If the character has more than 100 HP\u2014possible after the documented level-up that raises HP to 120\u2014this method reduces their HP to 100 when they heal. Ensure healing never lowers existing HP, and reconcile the 100-HP cap with the level-up behavior.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1141,
+            "cached_tokens": 0,
+            "completion_tokens": 512,
+            "reasoning_tokens": 437,
+            "cost": 0.0003701
+          }
+        ],
+        "prompt_tokens": 1141,
+        "cached_tokens": 0,
+        "completion_tokens": 512,
+        "reasoning_tokens": 437,
+        "cost": 0.0003701
+      },
+      "revision": {
+        "code": "def heal(self):\n    \"\"\"\n    Heal the character with 10 hp and the max hp is 100.\n    :return: int, the current health points after healing.\n    \"\"\"\n    if self.hp < 100:\n        self.hp += 10\n        self.hp = min(self.hp, 100)\n    return self.hp",
+        "valid": true,
+        "reply": "```python\ndef heal(self):\n    \"\"\"\n    Heal the character with 10 hp and the max hp is 100.\n    :return: int, the current health points after healing.\n    \"\"\"\n    if self.hp < 100:\n        self.hp += 10\n        self.hp = min(self.hp, 100)\n    return self.hp\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1162,
+        "cached_tokens": 0,
+        "completion_tokens": 576,
+        "reasoning_tokens": 396,
+        "cost": 0.00017077
+      },
+      "final_code": "def heal(self):\n    \"\"\"\n    Heal the character with 10 hp and the max hp is 100.\n    :return: int, the current health points after healing.\n    \"\"\"\n    if self.hp < 100:\n        self.hp += 10\n        self.hp = min(self.hp, 100)\n    return self.hp",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "level_up",
+      "first": {
+        "code": "def level_up(self):\n    \"\"\"\n    Level up the character and return to zero experience points, increase hp by 20 points, attack power and defense points by 5 points.\n    max level is 100\n    :return: tuple[int, int, int, int], the new level, health points, attack power, and defense points after leveling up.\n    >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n    >>> player_1.level_up()\n    (2, 120, 15, 8)\n    \"\"\"\n    old_level = self.level\n    self.exp = 0\n\n    if self.level < 100:\n        self.level += 1\n        self.hp += 20\n        self.attack_power += 5\n        self.defense += 5\n    else:\n        # At max level, no changes but reset exp anyway\n        pass\n\n    return self.level, self.hp, self.attack_power, self.defense",
+        "valid": true,
+        "reply": "```python\ndef level_up(self):\n    \"\"\"\n    Level up the character and return to zero experience points, increase hp by 20 points, attack power and defense points by 5 points.\n    max level is 100\n    :return: tuple[int, int, int, int], the new level, health points, attack power, and defense points after leveling up.\n    >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n    >>> player_1.level_up()\n    (2, 120, 15, 8)\n    \"\"\"\n    old_level = self.level\n    self.exp = 0\n    \n    if self.level < 100:\n        self.level += 1\n        self.hp += 20\n        self.attack_power += 5\n        self.defense += 5\n    else:\n        # At max level, no changes but reset exp anyway\n        pass\n    \n    return self.level, self.hp, self.attack_power, self.defense\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1069,
+        "cached_tokens": 0,
+        "completion_tokens": 696,
+        "reasoning_tokens": 394,
+        "cost": 0.000177865
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method resets experience, increases the level and stats below level 100, and returns the documented tuple; at level 100 it leaves level and stats unchanged, consistent with the maximum-level limit. The unused `old_level` variable is harmless.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method resets experience, increases the level and stats below level 100, and returns the documented tuple; at level 100 it leaves level and stats unchanged, consistent with the maximum-level limit. The unused `old_level` variable is harmless.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1439,
+            "cached_tokens": 0,
+            "completion_tokens": 274,
+            "reasoning_tokens": 207,
+            "cost": 0.0002809
+          }
+        ],
+        "prompt_tokens": 1439,
+        "cached_tokens": 0,
+        "completion_tokens": 274,
+        "reasoning_tokens": 207,
+        "cost": 0.0002809
+      },
+      "revision": null,
+      "final_code": "def level_up(self):\n    \"\"\"\n    Level up the character and return to zero experience points, increase hp by 20 points, attack power and defense points by 5 points.\n    max level is 100\n    :return: tuple[int, int, int, int], the new level, health points, attack power, and defense points after leveling up.\n    >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n    >>> player_1.level_up()\n    (2, 120, 15, 8)\n    \"\"\"\n    old_level = self.level\n    self.exp = 0\n\n    if self.level < 100:\n        self.level += 1\n        self.hp += 20\n        self.attack_power += 5\n        self.defense += 5\n    else:\n        # At max level, no changes but reset exp anyway\n        pass\n\n    return self.level, self.hp, self.attack_power, self.defense",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "gain_exp",
+      "first": {
+        "code": "def gain_exp(self, amount):\n    \"\"\"\n    Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n    The experience that overflows should be used to calculate the next leve up untill exhausts\n    :param amount: int, the amount of experience points to gain.\n    \"\"\"\n    self.exp += amount\n\n    while self.exp >= self.level * 100 and self.level < 100:\n        remaining_exp = self.exp - self.level * 100\n        if remaining_exp > 0:\n            self.level_up()\n            self.exp = remaining_exp\n            if self.exp >= self.level * 100:\n                continue\n            break\n\n    self.exp = min(self.exp, self.level * 99 + 100)",
+        "valid": true,
+        "reply": "```python\ndef gain_exp(self, amount):\n    \"\"\"\n    Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n    The experience that overflows should be used to calculate the next leve up untill exhausts\n    :param amount: int, the amount of experience points to gain.\n    \"\"\"\n    self.exp += amount\n    \n    while self.exp >= self.level * 100 and self.level < 100:\n        remaining_exp = self.exp - self.level * 100\n        if remaining_exp > 0:\n            self.level_up()\n            self.exp = remaining_exp\n            if self.exp >= self.level * 100:\n                continue\n            break\n    \n    self.exp = min(self.exp, self.level * 99 + 100)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1296,
+        "cached_tokens": 0,
+        "completion_tokens": 670,
+        "reasoning_tokens": 376,
+        "cost": 0.00019391
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "When `self.exp` exactly meets the current level\u2019s threshold, `remaining_exp` is zero, so the method never calls `level_up()`; for example, gaining 100 XP at level 1 leaves the character at level 1. Level up whenever the threshold is reached, including when the remainder is zero, and avoid the arbitrary final cap that can discard accumulated XP.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "When `self.exp` exactly meets the current level\u2019s threshold, `remaining_exp` is zero, so the method never calls `level_up()`; for example, gaining 100 XP at level 1 leaves the character at level 1. Level up whenever the threshold is reached, including when the remainder is zero, and avoid the arbitrary final cap that can discard accumulated XP.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1657,
+            "cached_tokens": 0,
+            "completion_tokens": 676,
+            "reasoning_tokens": 581,
+            "cost": 0.0005037
+          }
+        ],
+        "prompt_tokens": 1657,
+        "cached_tokens": 0,
+        "completion_tokens": 676,
+        "reasoning_tokens": 581,
+        "cost": 0.0005037
+      },
+      "revision": {
+        "code": "def gain_exp(self, amount):\n    \"\"\"\n    Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n    The experience that overflows should be used to calculate the next leve up untill exhausts\n    :param amount: int, the amount of experience points to gain.\n    \"\"\"\n    self.exp += amount\n\n    while self.exp >= self.level * 100 and self.level < 100:\n        self.level_up()\n\n    if self.level == 100:\n        self.exp = 0",
+        "valid": true,
+        "reply": "```python\ndef gain_exp(self, amount):\n    \"\"\"\n    Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n    The experience that overflows should be used to calculate the next leve up untill exhausts\n    :param amount: int, the amount of experience points to gain.\n    \"\"\"\n    self.exp += amount\n    \n    while self.exp >= self.level * 100 and self.level < 100:\n        self.level_up()\n    \n    if self.level == 100:\n        self.exp = 0\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1602,
+        "cached_tokens": 1280,
+        "completion_tokens": 3949,
+        "reasoning_tokens": 3213,
+        "cost": 0.000618915
+      },
+      "final_code": "def gain_exp(self, amount):\n    \"\"\"\n    Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n    The experience that overflows should be used to calculate the next leve up untill exhausts\n    :param amount: int, the amount of experience points to gain.\n    \"\"\"\n    self.exp += amount\n\n    while self.exp >= self.level * 100 and self.level < 100:\n        self.level_up()\n\n    if self.level == 100:\n        self.exp = 0",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "is_alive",
+      "first": {
+        "code": "def is_alive(self):\n    \"\"\"\n    Check if player is alive.\n    :return: True if the hp is larger than 0, or False otherwise.\n    >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n    >>> player_1.is_alive()\n    True\n    \"\"\"\n    return self.hp > 0",
+        "valid": true,
+        "reply": "```python\ndef is_alive(self):\n    \"\"\"\n    Check if player is alive.\n    :return: True if the hp is larger than 0, or False otherwise.\n    >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n    >>> player_1.is_alive()\n    True\n    \"\"\"\n    return self.hp > 0\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1426,
+        "cached_tokens": 0,
+        "completion_tokens": 2533,
+        "reasoning_tokens": 2430,
+        "cost": 0.000437835
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns `True` exactly when `self.hp` is greater than 0 and `False` otherwise, matching the documented behavior.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns `True` exactly when `self.hp` is greater than 0 and `False` otherwise, matching the documented behavior.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1785,
+            "cached_tokens": 0,
+            "completion_tokens": 81,
+            "reasoning_tokens": 35,
+            "cost": 0.000219
+          }
+        ],
+        "prompt_tokens": 1785,
+        "cached_tokens": 0,
+        "completion_tokens": 81,
+        "reasoning_tokens": 35,
+        "cost": 0.000219
+      },
+      "revision": null,
+      "final_code": "def is_alive(self):\n    \"\"\"\n    Check if player is alive.\n    :return: True if the hp is larger than 0, or False otherwise.\n    >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n    >>> player_1.is_alive()\n    True\n    \"\"\"\n    return self.hp > 0",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "RPGCharacterTestAttack": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestHeal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestGainExp": {
+      "status": "timeout",
+      "passed": false
+    },
+    "RPGCharacterTestLevelUp": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestIsAlive": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "RPGCharacterTestAttack": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestHeal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestGainExp": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 4,
+      "errors": 0,
+      "passed": false
+    },
+    "RPGCharacterTestLevelUp": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestIsAlive": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "RPGCharacterTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass RPGCharacter: \n    def __init__(self, name, hp, attack_power, defense, level=1):\n        \"\"\"\n        Initialize an RPG character object.\n        :param name: strm, the name of the character.\n        :param hp: int, The health points of the character.\n        :param attack_power: int, the attack power of the character.\n        :param defense: int, the defense points of the character.\n        :param level: int, the level of the character. Default is 1.\n        \"\"\"\n        self.name = name\n        self.hp = hp\n        self.attack_power = attack_power\n        self.defense = defense\n        self.level = level\n        self.exp = 0\n\n    def attack(self, other_character):\n        \"\"\"\n        Attack another character. The damage caused needs to offset the defense value.\n        :param other_character: RPGCharacter, The character being attacked.\n        \"\"\"\n        damage = self.attack_power - other_character.defense\n        if damage > 0:\n            other_character.hp -= damage\n        if other_character.hp < 0:\n            other_character.hp = 0\n\n    def heal(self):\n        \"\"\"\n        Heal the character with 10 hp and the max hp is 100.\n        :return: int, the current health points after healing.\n        \"\"\"\n        self.hp = min(self.hp + 10, 100)\n        return self.hp\n\n    def gain_exp(self, amount):\n        \"\"\"\n        Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n        The experience that overflows should be used to calculate the next leve up untill exhausts\n        :param amount: int, the amount of experience points to gain.\n        \"\"\"\n        self.exp += amount\n\n        while self.exp >= self.level * 100 and self.level < 100:\n            remaining_exp = self.exp - self.level * 100\n            if remaining_exp > 0:\n                self.level_up()\n                self.exp = remaining_exp\n                if self.exp >= self.level * 100:\n                    continue\n                break\n\n        self.exp = min(self.exp, self.level * 99 + 100)\n\n    def level_up(self):\n        \"\"\"\n        Level up the character and return to zero experience points, increase hp by 20 points, attack power and defense points by 5 points.\n        max level is 100\n        :return: tuple[int, int, int, int], the new level, health points, attack power, and defense points after leveling up.\n        >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n        >>> player_1.level_up()\n        (2, 120, 15, 8)\n        \"\"\"\n        old_level = self.level\n        self.exp = 0\n\n        if self.level < 100:\n            self.level += 1\n            self.hp += 20\n            self.attack_power += 5\n            self.defense += 5\n        else:\n            # At max level, no changes but reset exp anyway\n            pass\n\n        return self.level, self.hp, self.attack_power, self.defense\n\n    def is_alive(self):\n        \"\"\"\n        Check if player is alive.\n        :return: True if the hp is larger than 0, or False otherwise.\n        >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n        >>> player_1.is_alive()\n        True\n        \"\"\"\n        return self.hp > 0\n",
+  "source": "\n\nclass RPGCharacter: \n    def __init__(self, name, hp, attack_power, defense, level=1):\n        \"\"\"\n        Initialize an RPG character object.\n        :param name: strm, the name of the character.\n        :param hp: int, The health points of the character.\n        :param attack_power: int, the attack power of the character.\n        :param defense: int, the defense points of the character.\n        :param level: int, the level of the character. Default is 1.\n        \"\"\"\n        self.name = name\n        self.hp = hp\n        self.attack_power = attack_power\n        self.defense = defense\n        self.level = level\n        self.exp = 0\n\n    def attack(self, other_character):\n        \"\"\"\n        Attack another character. The damage caused needs to offset the defense value.\n        :param other_character: RPGCharacter, The character being attacked.\n        \"\"\"\n        damage = self.attack_power - other_character.defense\n        if damage > 0:\n            other_character.hp -= damage\n        if other_character.hp < 0:\n            other_character.hp = 0\n\n    def heal(self):\n        \"\"\"\n        Heal the character with 10 hp and the max hp is 100.\n        :return: int, the current health points after healing.\n        \"\"\"\n        if self.hp < 100:\n            self.hp += 10\n            self.hp = min(self.hp, 100)\n        return self.hp\n\n    def gain_exp(self, amount):\n        \"\"\"\n        Gain experience points for the character and level_up when the exp has reached the values that is 100 times the current level\n        The experience that overflows should be used to calculate the next leve up untill exhausts\n        :param amount: int, the amount of experience points to gain.\n        \"\"\"\n        self.exp += amount\n\n        while self.exp >= self.level * 100 and self.level < 100:\n            self.level_up()\n\n        if self.level == 100:\n            self.exp = 0\n\n    def level_up(self):\n        \"\"\"\n        Level up the character and return to zero experience points, increase hp by 20 points, attack power and defense points by 5 points.\n        max level is 100\n        :return: tuple[int, int, int, int], the new level, health points, attack power, and defense points after leveling up.\n        >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n        >>> player_1.level_up()\n        (2, 120, 15, 8)\n        \"\"\"\n        old_level = self.level\n        self.exp = 0\n\n        if self.level < 100:\n            self.level += 1\n            self.hp += 20\n            self.attack_power += 5\n            self.defense += 5\n        else:\n            # At max level, no changes but reset exp anyway\n            pass\n\n        return self.level, self.hp, self.attack_power, self.defense\n\n    def is_alive(self):\n        \"\"\"\n        Check if player is alive.\n        :return: True if the hp is larger than 0, or False otherwise.\n        >>> player_1 = RPGCharacter('player 1', 100, 10, 3)\n        >>> player_1.is_alive()\n        True\n        \"\"\"\n        return self.hp > 0\n"
+}

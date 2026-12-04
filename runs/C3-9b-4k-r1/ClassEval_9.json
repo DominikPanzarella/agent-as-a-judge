@@ -1,0 +1,224 @@
+{
+  "task_id": "ClassEval_9",
+  "class_name": "BigNumCalculator",
+  "setup": "C3",
+  "name": "C3-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "add",
+      "first": {
+        "code": "@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    sign1 = 1 if num1.startswith('-') else -1 if not num1.lstrip('-').isdigit() else 1\n    sign2 = 1 if num2.startswith('-') else -1 if not num2.lstrip('-').isdigit() else 1\n\n    # Handle the case where input is '-'\n    if num1 == '-':\n        num1 = '0'\n    if num2 == '-':\n        num2 = '0'\n\n    abs_num1 = abs(int(num1))\n    abs_num2 = abs(int(num2))\n\n    return str(abs_num1 + abs_num2)",
+        "valid": true,
+        "reply": "\n\n```python\n@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    sign1 = 1 if num1.startswith('-') else -1 if not num1.lstrip('-').isdigit() else 1\n    sign2 = 1 if num2.startswith('-') else -1 if not num2.lstrip('-').isdigit() else 1\n    \n    # Handle the case where input is '-'\n    if num1 == '-':\n        num1 = '0'\n    if num2 == '-':\n        num2 = '0'\n    \n    abs_num1 = abs(int(num1))\n    abs_num2 = abs(int(num2))\n    \n    return str(abs_num1 + abs_num2)\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 633,
+        "cached_tokens": 0,
+        "completion_tokens": 1060,
+        "reasoning_tokens": 703,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method adds the absolute values and ignores the signs, so inputs such as `\"-2\"` and `\"3\"` return `\"5\"` instead of `\"1\"`. It should account for each input\u2019s sign when computing the sum.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method adds the absolute values and ignores the signs, so inputs such as `\"-2\"` and `\"3\"` return `\"5\"` instead of `\"1\"`. It should account for each input\u2019s sign when computing the sum.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 834,
+            "cached_tokens": 0,
+            "completion_tokens": 162,
+            "reasoning_tokens": 90,
+            "cost": 0.0001644
+          }
+        ],
+        "prompt_tokens": 834,
+        "cached_tokens": 0,
+        "completion_tokens": 162,
+        "reasoning_tokens": 90,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    def sub_abs_strings(a, b):\n        # Ensure a >= b by length then lexicographically\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        for i in range(len(b)):\n            d1 = int(a[-(i+1)])\n            d2 = int(b[-(i+1)]) - borrow\n            if d1 >= d2:\n                result.append(str(d1 - d2))\n                borrow = 0\n            else:\n                result.append(str(d1 - d2 + 10))\n                borrow = 1\n\n        result.append(str(int(a[0]) - borrow))\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    # Handle special case where string representation is invalid\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    if sign1 > 0 and sign2 > 0:\n        result = add_abs_strings(abs1, abs2)\n        return result if result != '' else '0'\n    elif sign1 < 0 and sign2 < 0:\n        result = add_abs_strings(abs1, abs2)\n        return '-' + result if result != '0' else '0'\n    else:\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            result = sub_abs_strings(abs1, abs2)\n            sign = sign1\n        else:\n            result = sub_abs_strings(abs2, abs1)\n            sign = sign2\n\n        if result == '0':\n            return '0'\n        return str(sign) + result if sign < 0 else result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n    \n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n        \n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n        \n        return ''.join(reversed(result)).lstrip('0') or '0'\n    \n    def sub_abs_strings(a, b):\n        # Ensure a >= b by length then lexicographically\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n        \n        result = []\n        borrow = 0\n        \n        for i in range(len(b)):\n            d1 = int(a[-(i+1)])\n            d2 = int(b[-(i+1)]) - borrow\n            if d1 >= d2:\n                result.append(str(d1 - d2))\n                borrow = 0\n            else:\n                result.append(str(d1 - d2 + 10))\n                borrow = 1\n        \n        result.append(str(int(a[0]) - borrow))\n        \n        return ''.join(reversed(result)).lstrip('0') or '0'\n    \n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n    \n    # Handle special case where string representation is invalid\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n    \n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n    \n    if sign1 > 0 and sign2 > 0:\n        result = add_abs_strings(abs1, abs2)\n        return result if result != '' else '0'\n    elif sign1 < 0 and sign2 < 0:\n        result = add_abs_strings(abs1, abs2)\n        return '-' + result if result != '0' else '0'\n    else:\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            result = sub_abs_strings(abs1, abs2)\n            sign = sign1\n        else:\n            result = sub_abs_strings(abs2, abs1)\n            sign = sign2\n        \n        if result == '0':\n            return '0'\n        return str(sign) + result if sign < 0 else result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1008,
+        "cached_tokens": 0,
+        "completion_tokens": 2056,
+        "reasoning_tokens": 1189,
+        "cost": 0.00034268
+      },
+      "final_code": "@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    def sub_abs_strings(a, b):\n        # Ensure a >= b by length then lexicographically\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        for i in range(len(b)):\n            d1 = int(a[-(i+1)])\n            d2 = int(b[-(i+1)]) - borrow\n            if d1 >= d2:\n                result.append(str(d1 - d2))\n                borrow = 0\n            else:\n                result.append(str(d1 - d2 + 10))\n                borrow = 1\n\n        result.append(str(int(a[0]) - borrow))\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    # Handle special case where string representation is invalid\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    if sign1 > 0 and sign2 > 0:\n        result = add_abs_strings(abs1, abs2)\n        return result if result != '' else '0'\n    elif sign1 < 0 and sign2 < 0:\n        result = add_abs_strings(abs1, abs2)\n        return '-' + result if result != '0' else '0'\n    else:\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            result = sub_abs_strings(abs1, abs2)\n            sign = sign1\n        else:\n            result = sub_abs_strings(abs2, abs1)\n            sign = sign2\n\n        if result == '0':\n            return '0'\n        return str(sign) + result if sign < 0 else result",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "subtract",
+      "first": {
+        "code": "@staticmethod\ndef subtract(num1, num2):\n    \"\"\"\n    Subtracts two big numbers.\n    :param num1: The first number to subtract,str.\n    :param num2: The second number to subtract,str.\n    :return: The difference of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n    '-86419753208641975320'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def sub_abs_strings(a, b):\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        for i in range(len(b)):\n            d1 = int(a[-(i+1)])\n            d2 = int(b[-(i+1)]) - borrow\n            if d1 >= d2:\n                result.append(str(d1 - d2))\n                borrow = 0\n            else:\n                result.append(str(d1 - d2 + 10))\n                borrow = 1\n\n        if a:\n            result.append(str(int(a[0]) - borrow))\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    # Normalize: treat subtraction as adding the negated second operand\n    if sign1 == sign2:\n        # Same signs: subtract absolute values, result sign depends on which magnitude is larger\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            diff = sub_abs_strings(abs1, abs2)\n            sign_result = sign1\n        elif len(abs2) > len(abs1) or (len(abs2) == len(abs1) and abs2 > abs1):\n            diff = sub_abs_strings(abs2, abs1)\n            sign_result = sign2\n        else:\n            return '0'\n\n        if sign_result == 1:\n            return diff\n        else:\n            return '-' + diff if diff != '' else '0'\n    else:\n        # Different signs: add absolute values, sign follows num1\n        sum_abs = add_abs_strings(abs1, abs2)\n        if sum_abs == '0':\n            return '0'\n        return str(sign1) + sum_abs",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef subtract(num1, num2):\n    \"\"\"\n    Subtracts two big numbers.\n    :param num1: The first number to subtract,str.\n    :param num2: The second number to subtract,str.\n    :return: The difference of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n    '-86419753208641975320'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def sub_abs_strings(a, b):\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        for i in range(len(b)):\n            d1 = int(a[-(i+1)])\n            d2 = int(b[-(i+1)]) - borrow\n            if d1 >= d2:\n                result.append(str(d1 - d2))\n                borrow = 0\n            else:\n                result.append(str(d1 - d2 + 10))\n                borrow = 1\n\n        if a:\n            result.append(str(int(a[0]) - borrow))\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    # Normalize: treat subtraction as adding the negated second operand\n    if sign1 == sign2:\n        # Same signs: subtract absolute values, result sign depends on which magnitude is larger\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            diff = sub_abs_strings(abs1, abs2)\n            sign_result = sign1\n        elif len(abs2) > len(abs1) or (len(abs2) == len(abs1) and abs2 > abs1):\n            diff = sub_abs_strings(abs2, abs1)\n            sign_result = sign2\n        else:\n            return '0'\n\n        if sign_result == 1:\n            return diff\n        else:\n            return '-' + diff if diff != '' else '0'\n    else:\n        # Different signs: add absolute values, sign follows num1\n        sum_abs = add_abs_strings(abs1, abs2)\n        if sum_abs == '0':\n            return '0'\n        return str(sign1) + sum_abs\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1462,
+        "cached_tokens": 0,
+        "completion_tokens": 3328,
+        "reasoning_tokens": 1875,
+        "cost": 0.00054027
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The magnitude-subtraction helper produces incorrect results: it processes all digits of `a` when lengths match, then appends `a[0]` again (for example, `23 - 12` yields `211`). Also, when both inputs are negative, the result sign should be opposite the sign of the larger magnitude; fix the digit-by-digit subtraction and account for that sign reversal.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The magnitude-subtraction helper produces incorrect results: it processes all digits of `a` when lengths match, then appends `a[0]` again (for example, `23 - 12` yields `211`). Also, when both inputs are negative, the result sign should be opposite the sign of the larger magnitude; fix the digit-by-digit subtraction and account for that sign reversal.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2171,
+            "cached_tokens": 0,
+            "completion_tokens": 557,
+            "reasoning_tokens": 459,
+            "cost": 0.0004956
+          }
+        ],
+        "prompt_tokens": 2171,
+        "cached_tokens": 0,
+        "completion_tokens": 557,
+        "reasoning_tokens": 459,
+        "cost": 0.0004956
+      },
+      "revision": {
+        "code": "@staticmethod\ndef subtract(num1, num2):\n    \"\"\"\n    Subtracts two big numbers.\n    :param num1: The first number to subtract,str.\n    :param num2: The second number to subtract,str.\n    :return: The difference of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n    '-86419753208641975320'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def sub_abs_strings(a, b):\n        # Ensure a >= b by length then lexicographically\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        # Process all digits from right to left\n        for i in range(len(a)):\n            idx_a = len(a) - 1 - i\n            idx_b = len(b) - 1 - i if i < len(b) else len(b)\n\n            d1 = int(a[idx_a])\n            d2 = int(b[idx_b]) if idx_b < len(b) else 0\n\n            diff = d1 - d2 - borrow\n            if diff < 0:\n                diff += 10\n                borrow = 1\n            else:\n                borrow = 0\n\n            result.append(str(diff))\n\n        # Remove leading zeros and reverse\n        result_str = ''.join(reversed(result)).lstrip('0')\n        return result_str if result_str else '0'\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    # Calculate result based on sign combination\n    if sign1 == sign2:\n        # Same signs: |num1 - num2| = ||num1| - |num2||\n        # Sign follows the number with larger magnitude\n        abs1_num = abs1\n        abs2_num = abs2\n        sign1_orig = sign1\n\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            diff = sub_abs_strings(abs1, abs2)\n            result_sign = sign1_orig\n        else:\n            diff = sub_abs_strings(abs2, abs1)\n            result_sign = sign2\n\n        if diff == '0':\n            return '0'\n\n        if result_sign < 0:\n            return '-' + diff\n        else:\n            return diff\n    else:\n        # Different signs: result = |num1| + |num2|, sign follows num1\n        sum_abs = add_abs_strings(abs1, abs2)\n\n        if sum_abs == '0':\n            return '0'\n\n        return str(sign1) + sum_abs",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef subtract(num1, num2):\n    \"\"\"\n    Subtracts two big numbers.\n    :param num1: The first number to subtract,str.\n    :param num2: The second number to subtract,str.\n    :return: The difference of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n    '-86419753208641975320'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def sub_abs_strings(a, b):\n        # Ensure a >= b by length then lexicographically\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        # Process all digits from right to left\n        for i in range(len(a)):\n            idx_a = len(a) - 1 - i\n            idx_b = len(b) - 1 - i if i < len(b) else len(b)\n            \n            d1 = int(a[idx_a])\n            d2 = int(b[idx_b]) if idx_b < len(b) else 0\n            \n            diff = d1 - d2 - borrow\n            if diff < 0:\n                diff += 10\n                borrow = 1\n            else:\n                borrow = 0\n            \n            result.append(str(diff))\n\n        # Remove leading zeros and reverse\n        result_str = ''.join(reversed(result)).lstrip('0')\n        return result_str if result_str else '0'\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    # Calculate result based on sign combination\n    if sign1 == sign2:\n        # Same signs: |num1 - num2| = ||num1| - |num2||\n        # Sign follows the number with larger magnitude\n        abs1_num = abs1\n        abs2_num = abs2\n        sign1_orig = sign1\n        \n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            diff = sub_abs_strings(abs1, abs2)\n            result_sign = sign1_orig\n        else:\n            diff = sub_abs_strings(abs2, abs1)\n            result_sign = sign2\n        \n        if diff == '0':\n            return '0'\n        \n        if result_sign < 0:\n            return '-' + diff\n        else:\n            return diff\n    else:\n        # Different signs: result = |num1| + |num2|, sign follows num1\n        sum_abs = add_abs_strings(abs1, abs2)\n        \n        if sum_abs == '0':\n            return '0'\n        \n        return str(sign1) + sum_abs\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2435,
+        "cached_tokens": 0,
+        "completion_tokens": 1378,
+        "reasoning_tokens": 416,
+        "cost": 0.000379225
+      },
+      "final_code": "@staticmethod\ndef subtract(num1, num2):\n    \"\"\"\n    Subtracts two big numbers.\n    :param num1: The first number to subtract,str.\n    :param num2: The second number to subtract,str.\n    :return: The difference of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n    '-86419753208641975320'\n\n    \"\"\"\n    def get_sign_and_abs(s):\n        if s.startswith('-'):\n            return -1, s[1:]\n        elif s.startswith('+'):\n            return 1, s[1:]\n        else:\n            return 1, s\n\n    def sub_abs_strings(a, b):\n        # Ensure a >= b by length then lexicographically\n        if len(a) < len(b) or (len(a) == len(b) and a < b):\n            a, b = b, a\n\n        result = []\n        borrow = 0\n\n        # Process all digits from right to left\n        for i in range(len(a)):\n            idx_a = len(a) - 1 - i\n            idx_b = len(b) - 1 - i if i < len(b) else len(b)\n\n            d1 = int(a[idx_a])\n            d2 = int(b[idx_b]) if idx_b < len(b) else 0\n\n            diff = d1 - d2 - borrow\n            if diff < 0:\n                diff += 10\n                borrow = 1\n            else:\n                borrow = 0\n\n            result.append(str(diff))\n\n        # Remove leading zeros and reverse\n        result_str = ''.join(reversed(result)).lstrip('0')\n        return result_str if result_str else '0'\n\n    def add_abs_strings(a, b):\n        i, j = len(a) - 1, len(b) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry:\n            d1 = int(a[i]) if i >= 0 else 0\n            d2 = int(b[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            result.append(str(total % 10))\n            carry = total // 10\n            i -= 1\n            j -= 1\n\n        return ''.join(reversed(result)).lstrip('0') or '0'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    try:\n        int(num1)\n    except ValueError:\n        abs1 = \"0\"\n\n    try:\n        int(num2)\n    except ValueError:\n        abs2 = \"0\"\n\n    # Calculate result based on sign combination\n    if sign1 == sign2:\n        # Same signs: |num1 - num2| = ||num1| - |num2||\n        # Sign follows the number with larger magnitude\n        abs1_num = abs1\n        abs2_num = abs2\n        sign1_orig = sign1\n\n        if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n            diff = sub_abs_strings(abs1, abs2)\n            result_sign = sign1_orig\n        else:\n            diff = sub_abs_strings(abs2, abs1)\n            result_sign = sign2\n\n        if diff == '0':\n            return '0'\n\n        if result_sign < 0:\n            return '-' + diff\n        else:\n            return diff\n    else:\n        # Different signs: result = |num1| + |num2|, sign follows num1\n        sum_abs = add_abs_strings(abs1, abs2)\n\n        if sum_abs == '0':\n            return '0'\n\n        return str(sign1) + sum_abs",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "multiply",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2382,
+        "cached_tokens": 1408,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3961,
+        "cost": 0.000690502
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "BigNumCalculatorTestAdd": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BigNumCalculatorTestSubtract": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMultiply": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "BigNumCalculatorTestAdd": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BigNumCalculatorTestSubtract": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMultiply": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass BigNumCalculator:\n\n    @staticmethod\n    def add(num1, num2):\n        \"\"\"\n        Adds two big numbers.\n        :param num1: The first number to add,str.\n        :param num2: The second number to add,str.\n        :return: The sum of the two numbers,str.\n        >>> bigNum = BigNumCalculator()\n        >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n        '111111111011111111100'\n\n        \"\"\"\n        sign1 = 1 if num1.startswith('-') else -1 if not num1.lstrip('-').isdigit() else 1\n        sign2 = 1 if num2.startswith('-') else -1 if not num2.lstrip('-').isdigit() else 1\n\n        # Handle the case where input is '-'\n        if num1 == '-':\n            num1 = '0'\n        if num2 == '-':\n            num2 = '0'\n\n        abs_num1 = abs(int(num1))\n        abs_num2 = abs(int(num2))\n\n        return str(abs_num1 + abs_num2)\n\n    @staticmethod\n    def subtract(num1, num2):\n        \"\"\"\n        Subtracts two big numbers.\n        :param num1: The first number to subtract,str.\n        :param num2: The second number to subtract,str.\n        :return: The difference of the two numbers,str.\n        >>> bigNum = BigNumCalculator()\n        >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n        '-86419753208641975320'\n\n        \"\"\"\n        def get_sign_and_abs(s):\n            if s.startswith('-'):\n                return -1, s[1:]\n            elif s.startswith('+'):\n                return 1, s[1:]\n            else:\n                return 1, s\n\n        def sub_abs_strings(a, b):\n            if len(a) < len(b) or (len(a) == len(b) and a < b):\n                a, b = b, a\n\n            result = []\n            borrow = 0\n\n            for i in range(len(b)):\n                d1 = int(a[-(i+1)])\n                d2 = int(b[-(i+1)]) - borrow\n                if d1 >= d2:\n                    result.append(str(d1 - d2))\n                    borrow = 0\n                else:\n                    result.append(str(d1 - d2 + 10))\n                    borrow = 1\n\n            if a:\n                result.append(str(int(a[0]) - borrow))\n\n            return ''.join(reversed(result)).lstrip('0') or '0'\n\n        def add_abs_strings(a, b):\n            i, j = len(a) - 1, len(b) - 1\n            carry = 0\n            result = []\n\n            while i >= 0 or j >= 0 or carry:\n                d1 = int(a[i]) if i >= 0 else 0\n                d2 = int(b[j]) if j >= 0 else 0\n                total = d1 + d2 + carry\n                result.append(str(total % 10))\n                carry = total // 10\n                i -= 1\n                j -= 1\n\n            return ''.join(reversed(result)).lstrip('0') or '0'\n\n        sign1, abs1 = get_sign_and_abs(num1)\n        sign2, abs2 = get_sign_and_abs(num2)\n\n        try:\n            int(num1)\n        except ValueError:\n            abs1 = \"0\"\n\n        try:\n            int(num2)\n        except ValueError:\n            abs2 = \"0\"\n\n        # Normalize: treat subtraction as adding the negated second operand\n        if sign1 == sign2:\n            # Same signs: subtract absolute values, result sign depends on which magnitude is larger\n            if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n                diff = sub_abs_strings(abs1, abs2)\n                sign_result = sign1\n            elif len(abs2) > len(abs1) or (len(abs2) == len(abs1) and abs2 > abs1):\n                diff = sub_abs_strings(abs2, abs1)\n                sign_result = sign2\n            else:\n                return '0'\n\n            if sign_result == 1:\n                return diff\n            else:\n                return '-' + diff if diff != '' else '0'\n        else:\n            # Different signs: add absolute values, sign follows num1\n            sum_abs = add_abs_strings(abs1, abs2)\n            if sum_abs == '0':\n                return '0'\n            return str(sign1) + sum_abs\n\n    @staticmethod\n    def multiply(num1, num2):\n        return None\n",
+  "source": "\n\nclass BigNumCalculator:\n\n    @staticmethod\n    def add(num1, num2):\n        \"\"\"\n        Adds two big numbers.\n        :param num1: The first number to add,str.\n        :param num2: The second number to add,str.\n        :return: The sum of the two numbers,str.\n        >>> bigNum = BigNumCalculator()\n        >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n        '111111111011111111100'\n\n        \"\"\"\n        def get_sign_and_abs(s):\n            if s.startswith('-'):\n                return -1, s[1:]\n            elif s.startswith('+'):\n                return 1, s[1:]\n            else:\n                return 1, s\n\n        def add_abs_strings(a, b):\n            i, j = len(a) - 1, len(b) - 1\n            carry = 0\n            result = []\n\n            while i >= 0 or j >= 0 or carry:\n                d1 = int(a[i]) if i >= 0 else 0\n                d2 = int(b[j]) if j >= 0 else 0\n                total = d1 + d2 + carry\n                result.append(str(total % 10))\n                carry = total // 10\n                i -= 1\n                j -= 1\n\n            return ''.join(reversed(result)).lstrip('0') or '0'\n\n        def sub_abs_strings(a, b):\n            # Ensure a >= b by length then lexicographically\n            if len(a) < len(b) or (len(a) == len(b) and a < b):\n                a, b = b, a\n\n            result = []\n            borrow = 0\n\n            for i in range(len(b)):\n                d1 = int(a[-(i+1)])\n                d2 = int(b[-(i+1)]) - borrow\n                if d1 >= d2:\n                    result.append(str(d1 - d2))\n                    borrow = 0\n                else:\n                    result.append(str(d1 - d2 + 10))\n                    borrow = 1\n\n            result.append(str(int(a[0]) - borrow))\n\n            return ''.join(reversed(result)).lstrip('0') or '0'\n\n        sign1, abs1 = get_sign_and_abs(num1)\n        sign2, abs2 = get_sign_and_abs(num2)\n\n        # Handle special case where string representation is invalid\n        try:\n            int(num1)\n        except ValueError:\n            abs1 = \"0\"\n\n        try:\n            int(num2)\n        except ValueError:\n            abs2 = \"0\"\n\n        if sign1 > 0 and sign2 > 0:\n            result = add_abs_strings(abs1, abs2)\n            return result if result != '' else '0'\n        elif sign1 < 0 and sign2 < 0:\n            result = add_abs_strings(abs1, abs2)\n            return '-' + result if result != '0' else '0'\n        else:\n            if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n                result = sub_abs_strings(abs1, abs2)\n                sign = sign1\n            else:\n                result = sub_abs_strings(abs2, abs1)\n                sign = sign2\n\n            if result == '0':\n                return '0'\n            return str(sign) + result if sign < 0 else result\n\n    @staticmethod\n    def subtract(num1, num2):\n        \"\"\"\n        Subtracts two big numbers.\n        :param num1: The first number to subtract,str.\n        :param num2: The second number to subtract,str.\n        :return: The difference of the two numbers,str.\n        >>> bigNum = BigNumCalculator()\n        >>> bigNum.subtract(\"12345678901234567890\", \"98765432109876543210\")\n        '-86419753208641975320'\n\n        \"\"\"\n        def get_sign_and_abs(s):\n            if s.startswith('-'):\n                return -1, s[1:]\n            elif s.startswith('+'):\n                return 1, s[1:]\n            else:\n                return 1, s\n\n        def sub_abs_strings(a, b):\n            # Ensure a >= b by length then lexicographically\n            if len(a) < len(b) or (len(a) == len(b) and a < b):\n                a, b = b, a\n\n            result = []\n            borrow = 0\n\n            # Process all digits from right to left\n            for i in range(len(a)):\n                idx_a = len(a) - 1 - i\n                idx_b = len(b) - 1 - i if i < len(b) else len(b)\n\n                d1 = int(a[idx_a])\n                d2 = int(b[idx_b]) if idx_b < len(b) else 0\n\n                diff = d1 - d2 - borrow\n                if diff < 0:\n                    diff += 10\n                    borrow = 1\n                else:\n                    borrow = 0\n\n                result.append(str(diff))\n\n            # Remove leading zeros and reverse\n            result_str = ''.join(reversed(result)).lstrip('0')\n            return result_str if result_str else '0'\n\n        def add_abs_strings(a, b):\n            i, j = len(a) - 1, len(b) - 1\n            carry = 0\n            result = []\n\n            while i >= 0 or j >= 0 or carry:\n                d1 = int(a[i]) if i >= 0 else 0\n                d2 = int(b[j]) if j >= 0 else 0\n                total = d1 + d2 + carry\n                result.append(str(total % 10))\n                carry = total // 10\n                i -= 1\n                j -= 1\n\n            return ''.join(reversed(result)).lstrip('0') or '0'\n\n        sign1, abs1 = get_sign_and_abs(num1)\n        sign2, abs2 = get_sign_and_abs(num2)\n\n        try:\n            int(num1)\n        except ValueError:\n            abs1 = \"0\"\n\n        try:\n            int(num2)\n        except ValueError:\n            abs2 = \"0\"\n\n        # Calculate result based on sign combination\n        if sign1 == sign2:\n            # Same signs: |num1 - num2| = ||num1| - |num2||\n            # Sign follows the number with larger magnitude\n            abs1_num = abs1\n            abs2_num = abs2\n            sign1_orig = sign1\n\n            if len(abs1) > len(abs2) or (len(abs1) == len(abs2) and abs1 > abs2):\n                diff = sub_abs_strings(abs1, abs2)\n                result_sign = sign1_orig\n            else:\n                diff = sub_abs_strings(abs2, abs1)\n                result_sign = sign2\n\n            if diff == '0':\n                return '0'\n\n            if result_sign < 0:\n                return '-' + diff\n            else:\n                return diff\n        else:\n            # Different signs: result = |num1| + |num2|, sign follows num1\n            sum_abs = add_abs_strings(abs1, abs2)\n\n            if sum_abs == '0':\n                return '0'\n\n            return str(sign1) + sum_abs\n\n    @staticmethod\n    def multiply(num1, num2):\n        return None\n"
+}

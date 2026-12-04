@@ -1,0 +1,245 @@
+{
+  "task_id": "ClassEval_86",
+  "class_name": "TicTacToe",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "make_move",
+      "first": {
+        "code": "def make_move(self, row, col):\n    \"\"\"\n    Place the current player's mark at the specified position on the board and switch the mark.\n    :param row: int, the row index of the position\n    :param col: int, the column index of the position\n    :return: bool, indicating whether the move was successful or not\n    >>> ttt.current_player\n    'X'\n    >>> ttt.make_move(1, 1)\n    >>> ttt.current_player\n    'O'\n    \"\"\"\n    if not (0 <= row < len(self.board) and 0 <= col < len(self.board[0])):\n        return False\n    if self.board[row][col] != ' ':\n        return False\n    self.board[row][col] = self.current_player\n    self.current_player = 'O' if self.current_player == 'X' else 'X'\n    return True",
+        "valid": true,
+        "reply": "```python\n    def make_move(self, row, col):\n        \"\"\"\n        Place the current player's mark at the specified position on the board and switch the mark.\n        :param row: int, the row index of the position\n        :param col: int, the column index of the position\n        :return: bool, indicating whether the move was successful or not\n        >>> ttt.current_player\n        'X'\n        >>> ttt.make_move(1, 1)\n        >>> ttt.current_player\n        'O'\n        \"\"\"\n        if not (0 <= row < len(self.board) and 0 <= col < len(self.board[0])):\n            return False\n        if self.board[row][col] != ' ':\n            return False\n        self.board[row][col] = self.current_player\n        self.current_player = 'O' if self.current_player == 'X' else 'X'\n        return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 548,
+        "cached_tokens": 0,
+        "completion_tokens": 686,
+        "reasoning_tokens": 492,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method checks that the position is in bounds and empty, places the current mark, switches players, and returns the success status as documented. The doctest should show `True` after the successful `make_move` call, since the method returns a boolean.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method checks that the position is in bounds and empty, places the current mark, switches players, and returns the success status as documented. The doctest should show `True` after the successful `make_move` call, since the method returns a boolean.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 844,
+            "cached_tokens": 0,
+            "completion_tokens": 573,
+            "reasoning_tokens": 503,
+            "cost": 0.00037089999999999996
+          }
+        ],
+        "prompt_tokens": 844,
+        "cached_tokens": 0,
+        "completion_tokens": 573,
+        "reasoning_tokens": 503,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": null,
+      "final_code": "def make_move(self, row, col):\n    \"\"\"\n    Place the current player's mark at the specified position on the board and switch the mark.\n    :param row: int, the row index of the position\n    :param col: int, the column index of the position\n    :return: bool, indicating whether the move was successful or not\n    >>> ttt.current_player\n    'X'\n    >>> ttt.make_move(1, 1)\n    >>> ttt.current_player\n    'O'\n    \"\"\"\n    if not (0 <= row < len(self.board) and 0 <= col < len(self.board[0])):\n        return False\n    if self.board[row][col] != ' ':\n        return False\n    self.board[row][col] = self.current_player\n    self.current_player = 'O' if self.current_player == 'X' else 'X'\n    return True",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "check_winner",
+      "first": {
+        "code": "def check_winner(self):\n    \"\"\"\n    Check if there is a winner on the board in rows, columns and diagonals three directions\n    :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n    >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n    >>> for move in moves:\n    ...     ttt.make_move(move[0], move[1])\n    >>> ttt.check_winner()\n    'X'\n    \"\"\"\n    n = len(self.board)\n\n    # Check rows\n    for row in range(n):\n        if all(self.board[row][col] == self.board[row][0] and self.board[row][0] != ' ' for col in range(n)):\n            return self.board[row][0]\n\n    # Check columns\n    for col in range(n):\n        if all(self.board[row][col] == self.board[0][col] and self.board[0][col] != ' ' for row in range(n)):\n            return self.board[0][col]\n\n    # Check main diagonal\n    if all(self.board[i][i] == self.board[0][0] and self.board[0][0] != ' ' for i in range(n)):\n        return self.board[0][0]\n\n    # Check anti-diagonal\n    if all(self.board[i][n - 1 - i] == self.board[0][n - 1] and self.board[0][n - 1] != ' ' for i in range(n)):\n        return self.board[0][n - 1]\n\n    return None",
+        "valid": true,
+        "reply": "```python\ndef check_winner(self):\n    \"\"\"\n    Check if there is a winner on the board in rows, columns and diagonals three directions\n    :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n    >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n    >>> for move in moves:\n    ...     ttt.make_move(move[0], move[1])\n    >>> ttt.check_winner()\n    'X'\n    \"\"\"\n    n = len(self.board)\n    \n    # Check rows\n    for row in range(n):\n        if all(self.board[row][col] == self.board[row][0] and self.board[row][0] != ' ' for col in range(n)):\n            return self.board[row][0]\n    \n    # Check columns\n    for col in range(n):\n        if all(self.board[row][col] == self.board[0][col] and self.board[0][col] != ' ' for row in range(n)):\n            return self.board[0][col]\n    \n    # Check main diagonal\n    if all(self.board[i][i] == self.board[0][0] and self.board[0][0] != ' ' for i in range(n)):\n        return self.board[0][0]\n    \n    # Check anti-diagonal\n    if all(self.board[i][n - 1 - i] == self.board[0][n - 1] and self.board[0][n - 1] != ' ' for i in range(n)):\n        return self.board[0][n - 1]\n    \n    return None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 759,
+        "cached_tokens": 0,
+        "completion_tokens": 1008,
+        "reasoning_tokens": 576,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1215,
+            "cached_tokens": 0,
+            "completion_tokens": 335,
+            "reasoning_tokens": 313,
+            "cost": 0.000289
+          }
+        ],
+        "prompt_tokens": 1215,
+        "cached_tokens": 0,
+        "completion_tokens": 335,
+        "reasoning_tokens": 313,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "def check_winner(self):\n    \"\"\"\n    Check if there is a winner on the board in rows, columns and diagonals three directions\n    :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n    >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n    >>> for move in moves:\n    ...     ttt.make_move(move[0], move[1])\n    >>> ttt.check_winner()\n    'X'\n    \"\"\"\n    n = len(self.board)\n\n    # Check rows\n    for row in range(n):\n        marker = self.board[row][0]\n        if marker != ' ' and all(self.board[row][col] == marker for col in range(n)):\n            return marker\n\n    # Check columns\n    for col in range(n):\n        marker = self.board[0][col]\n        if marker != ' ' and all(self.board[row][col] == marker for row in range(n)):\n            return marker\n\n    # Check main diagonal\n    marker = self.board[0][0]\n    if marker != ' ' and all(self.board[i][i] == marker for i in range(n)):\n        return marker\n\n    # Check anti-diagonal\n    marker = self.board[0][n - 1]\n    if marker != ' ' and all(self.board[i][n - 1 - i] == marker for i in range(n)):\n        return marker\n\n    return None",
+        "valid": true,
+        "reply": "```python\ndef check_winner(self):\n    \"\"\"\n    Check if there is a winner on the board in rows, columns and diagonals three directions\n    :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n    >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n    >>> for move in moves:\n    ...     ttt.make_move(move[0], move[1])\n    >>> ttt.check_winner()\n    'X'\n    \"\"\"\n    n = len(self.board)\n    \n    # Check rows\n    for row in range(n):\n        marker = self.board[row][0]\n        if marker != ' ' and all(self.board[row][col] == marker for col in range(n)):\n            return marker\n    \n    # Check columns\n    for col in range(n):\n        marker = self.board[0][col]\n        if marker != ' ' and all(self.board[row][col] == marker for row in range(n)):\n            return marker\n    \n    # Check main diagonal\n    marker = self.board[0][0]\n    if marker != ' ' and all(self.board[i][i] == marker for i in range(n)):\n        return marker\n    \n    # Check anti-diagonal\n    marker = self.board[0][n - 1]\n    if marker != ' ' and all(self.board[i][n - 1 - i] == marker for i in range(n)):\n        return marker\n    \n    return None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1183,
+        "cached_tokens": 0,
+        "completion_tokens": 2084,
+        "reasoning_tokens": 1685,
+        "cost": 0.000361055
+      },
+      "final_code": "def check_winner(self):\n    \"\"\"\n    Check if there is a winner on the board in rows, columns and diagonals three directions\n    :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n    >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n    >>> for move in moves:\n    ...     ttt.make_move(move[0], move[1])\n    >>> ttt.check_winner()\n    'X'\n    \"\"\"\n    n = len(self.board)\n\n    # Check rows\n    for row in range(n):\n        marker = self.board[row][0]\n        if marker != ' ' and all(self.board[row][col] == marker for col in range(n)):\n            return marker\n\n    # Check columns\n    for col in range(n):\n        marker = self.board[0][col]\n        if marker != ' ' and all(self.board[row][col] == marker for row in range(n)):\n            return marker\n\n    # Check main diagonal\n    marker = self.board[0][0]\n    if marker != ' ' and all(self.board[i][i] == marker for i in range(n)):\n        return marker\n\n    # Check anti-diagonal\n    marker = self.board[0][n - 1]\n    if marker != ' ' and all(self.board[i][n - 1 - i] == marker for i in range(n)):\n        return marker\n\n    return None",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "is_board_full",
+      "first": {
+        "code": "def is_board_full(self):\n    \"\"\"\n    Check if the game board is completely filled.\n    :return: bool, indicating whether the board is full or not\n    >>> ttt.is_board_full()\n    False\n    \"\"\"\n    for row in self.board:\n        for cell in row:\n            if cell == ' ':\n                return False\n    return True",
+        "valid": true,
+        "reply": "```python\ndef is_board_full(self):\n    \"\"\"\n    Check if the game board is completely filled.\n    :return: bool, indicating whether the board is full or not\n    >>> ttt.is_board_full()\n    False\n    \"\"\"\n    for row in self.board:\n        for cell in row:\n            if cell == ' ':\n                return False\n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1103,
+        "cached_tokens": 0,
+        "completion_tokens": 389,
+        "reasoning_tokens": 325,
+        "cost": 0.00014238
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method checks every cell for an empty space and returns `False` if it finds one; otherwise it returns `True`, correctly determining whether the board is full.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method checks every cell for an empty space and returns `False` if it finds one; otherwise it returns `True`, correctly determining whether the board is full.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1257,
+            "cached_tokens": 0,
+            "completion_tokens": 145,
+            "reasoning_tokens": 94,
+            "cost": 0.0001982
+          }
+        ],
+        "prompt_tokens": 1257,
+        "cached_tokens": 0,
+        "completion_tokens": 145,
+        "reasoning_tokens": 94,
+        "cost": 0.0001982
+      },
+      "revision": null,
+      "final_code": "def is_board_full(self):\n    \"\"\"\n    Check if the game board is completely filled.\n    :return: bool, indicating whether the board is full or not\n    >>> ttt.is_board_full()\n    False\n    \"\"\"\n    for row in self.board:\n        for cell in row:\n            if cell == ' ':\n                return False\n    return True",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "TicTacToeTestMakeMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "TicTacToeTestCheckWinner": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "TicTacToeTestIsBoardFull": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "TicTacToeTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "TicTacToeTestMakeMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "TicTacToeTestCheckWinner": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "TicTacToeTestIsBoardFull": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "TicTacToeTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass TicTacToe: \n    def __init__(self, N=3):\n        \"\"\"\n        Initialize a 3x3 game board with all empty spaces and current symble player, default is 'X'.\n        \"\"\"\n        self.board = [[' ' for _ in range(N)] for _ in range(3)]\n        self.current_player = 'X'\n\n    def make_move(self, row, col):\n        \"\"\"\n        Place the current player's mark at the specified position on the board and switch the mark.\n        :param row: int, the row index of the position\n        :param col: int, the column index of the position\n        :return: bool, indicating whether the move was successful or not\n        >>> ttt.current_player\n        'X'\n        >>> ttt.make_move(1, 1)\n        >>> ttt.current_player\n        'O'\n        \"\"\"\n        if not (0 <= row < len(self.board) and 0 <= col < len(self.board[0])):\n            return False\n        if self.board[row][col] != ' ':\n            return False\n        self.board[row][col] = self.current_player\n        self.current_player = 'O' if self.current_player == 'X' else 'X'\n        return True\n\n    def check_winner(self):\n        \"\"\"\n        Check if there is a winner on the board in rows, columns and diagonals three directions\n        :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n        >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n        >>> for move in moves:\n        ...     ttt.make_move(move[0], move[1])\n        >>> ttt.check_winner()\n        'X'\n        \"\"\"\n        n = len(self.board)\n\n        # Check rows\n        for row in range(n):\n            if all(self.board[row][col] == self.board[row][0] and self.board[row][0] != ' ' for col in range(n)):\n                return self.board[row][0]\n\n        # Check columns\n        for col in range(n):\n            if all(self.board[row][col] == self.board[0][col] and self.board[0][col] != ' ' for row in range(n)):\n                return self.board[0][col]\n\n        # Check main diagonal\n        if all(self.board[i][i] == self.board[0][0] and self.board[0][0] != ' ' for i in range(n)):\n            return self.board[0][0]\n\n        # Check anti-diagonal\n        if all(self.board[i][n - 1 - i] == self.board[0][n - 1] and self.board[0][n - 1] != ' ' for i in range(n)):\n            return self.board[0][n - 1]\n\n        return None\n\n    def is_board_full(self):\n        \"\"\"\n        Check if the game board is completely filled.\n        :return: bool, indicating whether the board is full or not\n        >>> ttt.is_board_full()\n        False\n        \"\"\"\n        for row in self.board:\n            for cell in row:\n                if cell == ' ':\n                    return False\n        return True\n",
+  "source": "\n\nclass TicTacToe: \n    def __init__(self, N=3):\n        \"\"\"\n        Initialize a 3x3 game board with all empty spaces and current symble player, default is 'X'.\n        \"\"\"\n        self.board = [[' ' for _ in range(N)] for _ in range(3)]\n        self.current_player = 'X'\n\n    def make_move(self, row, col):\n        \"\"\"\n        Place the current player's mark at the specified position on the board and switch the mark.\n        :param row: int, the row index of the position\n        :param col: int, the column index of the position\n        :return: bool, indicating whether the move was successful or not\n        >>> ttt.current_player\n        'X'\n        >>> ttt.make_move(1, 1)\n        >>> ttt.current_player\n        'O'\n        \"\"\"\n        if not (0 <= row < len(self.board) and 0 <= col < len(self.board[0])):\n            return False\n        if self.board[row][col] != ' ':\n            return False\n        self.board[row][col] = self.current_player\n        self.current_player = 'O' if self.current_player == 'X' else 'X'\n        return True\n\n    def check_winner(self):\n        \"\"\"\n        Check if there is a winner on the board in rows, columns and diagonals three directions\n        :return: str or None, the mark of the winner ('X' or 'O'), or None if there is no winner yet\n        >>> moves = [(1, 0), (2, 0), (1, 1), (2, 1), (1, 2)]\n        >>> for move in moves:\n        ...     ttt.make_move(move[0], move[1])\n        >>> ttt.check_winner()\n        'X'\n        \"\"\"\n        n = len(self.board)\n\n        # Check rows\n        for row in range(n):\n            marker = self.board[row][0]\n            if marker != ' ' and all(self.board[row][col] == marker for col in range(n)):\n                return marker\n\n        # Check columns\n        for col in range(n):\n            marker = self.board[0][col]\n            if marker != ' ' and all(self.board[row][col] == marker for row in range(n)):\n                return marker\n\n        # Check main diagonal\n        marker = self.board[0][0]\n        if marker != ' ' and all(self.board[i][i] == marker for i in range(n)):\n            return marker\n\n        # Check anti-diagonal\n        marker = self.board[0][n - 1]\n        if marker != ' ' and all(self.board[i][n - 1 - i] == marker for i in range(n)):\n            return marker\n\n        return None\n\n    def is_board_full(self):\n        \"\"\"\n        Check if the game board is completely filled.\n        :return: bool, indicating whether the board is full or not\n        >>> ttt.is_board_full()\n        False\n        \"\"\"\n        for row in self.board:\n            for cell in row:\n                if cell == ' ':\n                    return False\n        return True\n"
+}

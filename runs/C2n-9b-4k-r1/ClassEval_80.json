@@ -1,0 +1,307 @@
+{
+  "task_id": "ClassEval_80",
+  "class_name": "SQLQueryBuilder",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "select",
+      "first": {
+        "code": "@staticmethod\ndef select(table, columns='*', where=None):\n    \"\"\"\n    Generate the SELECT SQL statement from the given parameters.\n    :param table: str, the query table in database.\n    :param columns: list of str, ['col1', 'col2'].\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    return query: str, the SQL query statement.\n    >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n    \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n    \"\"\"\n    query = f\"SELECT {columns} FROM {table}\"\n\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            where_parts.append(f\"{key}='{value}'\")\n        query += f\" WHERE {' AND '.join(where_parts)}\"\n\n    return query",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef select(table, columns='*', where=None):\n    \"\"\"\n    Generate the SELECT SQL statement from the given parameters.\n    :param table: str, the query table in database.\n    :param columns: list of str, ['col1', 'col2'].\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    return query: str, the SQL query statement.\n    >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n    \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n    \"\"\"\n    query = f\"SELECT {columns} FROM {table}\"\n    \n    if where:\n        where_parts = []\n        for key, value in where.items():\n            where_parts.append(f\"{key}='{value}'\")\n        query += f\" WHERE {' AND '.join(where_parts)}\"\n    \n    return query\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 700,
+        "cached_tokens": 0,
+        "completion_tokens": 1042,
+        "reasoning_tokens": 798,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "When `columns` is a list, the f-string renders its Python representation (for example, `['col1', 'col2']`) instead of the documented `col1, col2`. Join list elements with `', '` before building the query.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "When `columns` is a list, the f-string renders its Python representation (for example, `['col1', 'col2']`) instead of the documented `col1, col2`. Join list elements with `', '` before building the query.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1002,
+            "cached_tokens": 0,
+            "completion_tokens": 138,
+            "reasoning_tokens": 67,
+            "cost": 0.0001692
+          }
+        ],
+        "prompt_tokens": 1002,
+        "cached_tokens": 0,
+        "completion_tokens": 138,
+        "reasoning_tokens": 67,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef select(table, columns='*', where=None):\n    \"\"\"\n    Generate the SELECT SQL statement from the given parameters.\n    :param table: str, the query table in database.\n    :param columns: list of str, ['col1', 'col2'].\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    return query: str, the SQL query statement.\n    >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n    \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n    \"\"\"\n    import sqlparse\n    query = f\"SELECT {columns} FROM {table}\"\n\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            # Handle both string and non-string values by converting to string\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        query += f\" WHERE {' AND '.join(where_parts)}\"\n\n    return query",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef select(table, columns='*', where=None):\n    \"\"\"\n    Generate the SELECT SQL statement from the given parameters.\n    :param table: str, the query table in database.\n    :param columns: list of str, ['col1', 'col2'].\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    return query: str, the SQL query statement.\n    >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n    \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n    \"\"\"\n    import sqlparse\n    query = f\"SELECT {columns} FROM {table}\"\n    \n    if where:\n        where_parts = []\n        for key, value in where.items():\n            # Handle both string and non-string values by converting to string\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        query += f\" WHERE {' AND '.join(where_parts)}\"\n    \n    return query\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 959,
+        "cached_tokens": 0,
+        "completion_tokens": 756,
+        "reasoning_tokens": 556,
+        "cost": 0.000176015
+      },
+      "final_code": "@staticmethod\ndef select(table, columns='*', where=None):\n    \"\"\"\n    Generate the SELECT SQL statement from the given parameters.\n    :param table: str, the query table in database.\n    :param columns: list of str, ['col1', 'col2'].\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    return query: str, the SQL query statement.\n    >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n    \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n    \"\"\"\n    import sqlparse\n    query = f\"SELECT {columns} FROM {table}\"\n\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            # Handle both string and non-string values by converting to string\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        query += f\" WHERE {' AND '.join(where_parts)}\"\n\n    return query",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "insert",
+      "first": {
+        "code": "@staticmethod\ndef insert(table, data):\n    \"\"\"\n    Generate the INSERT SQL statement from the given parameters.\n    :param table: str, the table to be inserted in database.\n    :param data: dict, the key and value in SQL insert statement\n    :return query: str, the SQL insert statement.\n    >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n    \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n    \"\"\"\n    columns = []\n    values = []\n\n    for key, value in data.items():\n        columns.append(key)\n\n        if isinstance(value, str):\n            formatted_value = value\n        else:\n            formatted_value = str(value)\n        values.append(f\"'{formatted_value}'\")\n\n    column_str = ', '.join(columns)\n    value_str = ', '.join(values)\n\n    return f\"INSERT INTO {table} ({column_str}) VALUES ({value_str})\"",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef insert(table, data):\n    \"\"\"\n    Generate the INSERT SQL statement from the given parameters.\n    :param table: str, the table to be inserted in database.\n    :param data: dict, the key and value in SQL insert statement\n    :return query: str, the SQL insert statement.\n    >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n    \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n    \"\"\"\n    columns = []\n    values = []\n    \n    for key, value in data.items():\n        columns.append(key)\n        \n        if isinstance(value, str):\n            formatted_value = value\n        else:\n            formatted_value = str(value)\n        values.append(f\"'{formatted_value}'\")\n    \n    column_str = ', '.join(columns)\n    value_str = ', '.join(values)\n    \n    return f\"INSERT INTO {table} ({column_str}) VALUES ({value_str})\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 973,
+        "cached_tokens": 0,
+        "completion_tokens": 708,
+        "reasoning_tokens": 502,
+        "cost": 0.000171205
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method builds the column and value lists from the supplied dictionary, converts values to strings, quotes them, and returns the INSERT statement in the format shown by the docstring. The dictionary\u2019s insertion order also keeps columns aligned with their values.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method builds the column and value lists from the supplied dictionary, converts values to strings, quotes them, and returns the INSERT statement in the format shown by the docstring. The dictionary\u2019s insertion order also keeps columns aligned with their values.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1256,
+            "cached_tokens": 0,
+            "completion_tokens": 217,
+            "reasoning_tokens": 151,
+            "cost": 0.00023410000000000003
+          }
+        ],
+        "prompt_tokens": 1256,
+        "cached_tokens": 0,
+        "completion_tokens": 217,
+        "reasoning_tokens": 151,
+        "cost": 0.00023410000000000003
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef insert(table, data):\n    \"\"\"\n    Generate the INSERT SQL statement from the given parameters.\n    :param table: str, the table to be inserted in database.\n    :param data: dict, the key and value in SQL insert statement\n    :return query: str, the SQL insert statement.\n    >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n    \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n    \"\"\"\n    columns = []\n    values = []\n\n    for key, value in data.items():\n        columns.append(key)\n\n        if isinstance(value, str):\n            formatted_value = value\n        else:\n            formatted_value = str(value)\n        values.append(f\"'{formatted_value}'\")\n\n    column_str = ', '.join(columns)\n    value_str = ', '.join(values)\n\n    return f\"INSERT INTO {table} ({column_str}) VALUES ({value_str})\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "delete",
+      "first": {
+        "code": "@staticmethod\ndef delete(table, where=None):\n    \"\"\"\n    Generate the DELETE SQL statement from the given parameters.\n    :param table: str, the table that will be excuted with DELETE operation in database\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    :return query: str, the SQL delete statement.\n    >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n    \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n    \"\"\"\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            # Handle both string and non-string values by converting to string\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n    else:\n        where_clause = \"\"\n\n    return f\"DELETE FROM {table}{where_clause}\"",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef delete(table, where=None):\n    \"\"\"\n    Generate the DELETE SQL statement from the given parameters.\n    :param table: str, the table that will be excuted with DELETE operation in database\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    :return query: str, the SQL delete statement.\n    >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n    \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n    \"\"\"\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            # Handle both string and non-string values by converting to string\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n    else:\n        where_clause = \"\"\n    \n    return f\"DELETE FROM {table}{where_clause}\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1192,
+        "cached_tokens": 0,
+        "completion_tokens": 767,
+        "reasoning_tokens": 542,
+        "cost": 0.000197195
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method generates the documented DELETE statement, joining conditions with `AND` and converting values to strings in quotes. When `where` is `None` or empty, it returns a DELETE statement without a WHERE clause, consistent with the optional parameter.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method generates the documented DELETE statement, joining conditions with `AND` and converting values to strings in quotes. When `where` is `None` or empty, it returns a DELETE statement without a WHERE clause, consistent with the optional parameter.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1479,
+            "cached_tokens": 0,
+            "completion_tokens": 135,
+            "reasoning_tokens": 68,
+            "cost": 0.0002154
+          }
+        ],
+        "prompt_tokens": 1479,
+        "cached_tokens": 0,
+        "completion_tokens": 135,
+        "reasoning_tokens": 68,
+        "cost": 0.0002154
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef delete(table, where=None):\n    \"\"\"\n    Generate the DELETE SQL statement from the given parameters.\n    :param table: str, the table that will be excuted with DELETE operation in database\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    :return query: str, the SQL delete statement.\n    >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n    \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n    \"\"\"\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            # Handle both string and non-string values by converting to string\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n    else:\n        where_clause = \"\"\n\n    return f\"DELETE FROM {table}{where_clause}\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "update",
+      "first": {
+        "code": "@staticmethod\ndef update(table, data, where=None):\n    \"\"\"\n    Generate the UPDATE SQL statement from the given parameters.\n    :param table: str, the table that will be executed with UPDATE operation in database\n    :param data: dict, the key and value in SQL update statement\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n    \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n    \"\"\"\n    set_parts = []\n\n    for key, value in data.items():\n        if isinstance(value, str):\n            formatted_value = value\n        else:\n            formatted_value = str(value)\n        set_parts.append(f\"{key}='{formatted_value}'\")\n\n    set_clause = ', '.join(set_parts)\n    where_clause = \"\"\n\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n\n    return f\"UPDATE {table} SET {set_clause}{where_clause}\"",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef update(table, data, where=None):\n    \"\"\"\n    Generate the UPDATE SQL statement from the given parameters.\n    :param table: str, the table that will be executed with UPDATE operation in database\n    :param data: dict, the key and value in SQL update statement\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n    \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n    \"\"\"\n    set_parts = []\n    \n    for key, value in data.items():\n        if isinstance(value, str):\n            formatted_value = value\n        else:\n            formatted_value = str(value)\n        set_parts.append(f\"{key}='{formatted_value}'\")\n    \n    set_clause = ', '.join(set_parts)\n    where_clause = \"\"\n    \n    if where:\n        where_parts = []\n        for key, value in where.items():\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n    \n    return f\"UPDATE {table} SET {set_clause}{where_clause}\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1435,
+        "cached_tokens": 0,
+        "completion_tokens": 867,
+        "reasoning_tokens": 575,
+        "cost": 0.00023035
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method formats each data item into the SET clause, adds an AND-joined WHERE clause when provided, and returns the documented UPDATE statement for the example. It uses only standard dictionary operations and handles an omitted or empty where clause consistently with the class\u2019s other methods.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method formats each data item into the SET clause, adds an AND-joined WHERE clause when provided, and returns the documented UPDATE statement for the example. It uses only standard dictionary operations and handles an omitted or empty where clause consistently with the class\u2019s other methods.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1766,
+            "cached_tokens": 0,
+            "completion_tokens": 159,
+            "reasoning_tokens": 88,
+            "cost": 0.00025610000000000005
+          }
+        ],
+        "prompt_tokens": 1766,
+        "cached_tokens": 0,
+        "completion_tokens": 159,
+        "reasoning_tokens": 88,
+        "cost": 0.00025610000000000005
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef update(table, data, where=None):\n    \"\"\"\n    Generate the UPDATE SQL statement from the given parameters.\n    :param table: str, the table that will be executed with UPDATE operation in database\n    :param data: dict, the key and value in SQL update statement\n    :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n    >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n    \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n    \"\"\"\n    set_parts = []\n\n    for key, value in data.items():\n        if isinstance(value, str):\n            formatted_value = value\n        else:\n            formatted_value = str(value)\n        set_parts.append(f\"{key}='{formatted_value}'\")\n\n    set_clause = ', '.join(set_parts)\n    where_clause = \"\"\n\n    if where:\n        where_parts = []\n        for key, value in where.items():\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            where_parts.append(f\"{key}='{formatted_value}'\")\n        where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n\n    return f\"UPDATE {table} SET {set_clause}{where_clause}\"",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "SQLQueryBuilderTestSelect": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "SQLQueryBuilderTestInsert": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLQueryBuilderTestDetele": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLQueryBuilderTestUpdate": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLQueryBuilderTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "SQLQueryBuilderTestSelect": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 7,
+      "passed": false
+    },
+    "SQLQueryBuilderTestInsert": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLQueryBuilderTestDetele": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLQueryBuilderTestUpdate": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLQueryBuilderTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass SQLQueryBuilder:\n\n    @staticmethod\n    def select(table, columns='*', where=None):\n        \"\"\"\n        Generate the SELECT SQL statement from the given parameters.\n        :param table: str, the query table in database.\n        :param columns: list of str, ['col1', 'col2'].\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        return query: str, the SQL query statement.\n        >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n        \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n        \"\"\"\n        query = f\"SELECT {columns} FROM {table}\"\n\n        if where:\n            where_parts = []\n            for key, value in where.items():\n                where_parts.append(f\"{key}='{value}'\")\n            query += f\" WHERE {' AND '.join(where_parts)}\"\n\n        return query\n\n    @staticmethod\n    def insert(table, data):\n        \"\"\"\n        Generate the INSERT SQL statement from the given parameters.\n        :param table: str, the table to be inserted in database.\n        :param data: dict, the key and value in SQL insert statement\n        :return query: str, the SQL insert statement.\n        >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n        \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n        \"\"\"\n        columns = []\n        values = []\n\n        for key, value in data.items():\n            columns.append(key)\n\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            values.append(f\"'{formatted_value}'\")\n\n        column_str = ', '.join(columns)\n        value_str = ', '.join(values)\n\n        return f\"INSERT INTO {table} ({column_str}) VALUES ({value_str})\"\n\n    @staticmethod\n    def delete(table, where=None):\n        \"\"\"\n        Generate the DELETE SQL statement from the given parameters.\n        :param table: str, the table that will be excuted with DELETE operation in database\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        :return query: str, the SQL delete statement.\n        >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n        \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n        \"\"\"\n        if where:\n            where_parts = []\n            for key, value in where.items():\n                # Handle both string and non-string values by converting to string\n                if isinstance(value, str):\n                    formatted_value = value\n                else:\n                    formatted_value = str(value)\n                where_parts.append(f\"{key}='{formatted_value}'\")\n            where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n        else:\n            where_clause = \"\"\n\n        return f\"DELETE FROM {table}{where_clause}\"\n\n    @staticmethod\n    def update(table, data, where=None):\n        \"\"\"\n        Generate the UPDATE SQL statement from the given parameters.\n        :param table: str, the table that will be executed with UPDATE operation in database\n        :param data: dict, the key and value in SQL update statement\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n        \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n        \"\"\"\n        set_parts = []\n\n        for key, value in data.items():\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            set_parts.append(f\"{key}='{formatted_value}'\")\n\n        set_clause = ', '.join(set_parts)\n        where_clause = \"\"\n\n        if where:\n            where_parts = []\n            for key, value in where.items():\n                if isinstance(value, str):\n                    formatted_value = value\n                else:\n                    formatted_value = str(value)\n                where_parts.append(f\"{key}='{formatted_value}'\")\n            where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n\n        return f\"UPDATE {table} SET {set_clause}{where_clause}\"\n",
+  "source": "\n\nclass SQLQueryBuilder:\n\n    @staticmethod\n    def select(table, columns='*', where=None):\n        \"\"\"\n        Generate the SELECT SQL statement from the given parameters.\n        :param table: str, the query table in database.\n        :param columns: list of str, ['col1', 'col2'].\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        return query: str, the SQL query statement.\n        >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n        \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n        \"\"\"\n        import sqlparse\n        query = f\"SELECT {columns} FROM {table}\"\n\n        if where:\n            where_parts = []\n            for key, value in where.items():\n                # Handle both string and non-string values by converting to string\n                if isinstance(value, str):\n                    formatted_value = value\n                else:\n                    formatted_value = str(value)\n                where_parts.append(f\"{key}='{formatted_value}'\")\n            query += f\" WHERE {' AND '.join(where_parts)}\"\n\n        return query\n\n    @staticmethod\n    def insert(table, data):\n        \"\"\"\n        Generate the INSERT SQL statement from the given parameters.\n        :param table: str, the table to be inserted in database.\n        :param data: dict, the key and value in SQL insert statement\n        :return query: str, the SQL insert statement.\n        >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n        \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n        \"\"\"\n        columns = []\n        values = []\n\n        for key, value in data.items():\n            columns.append(key)\n\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            values.append(f\"'{formatted_value}'\")\n\n        column_str = ', '.join(columns)\n        value_str = ', '.join(values)\n\n        return f\"INSERT INTO {table} ({column_str}) VALUES ({value_str})\"\n\n    @staticmethod\n    def delete(table, where=None):\n        \"\"\"\n        Generate the DELETE SQL statement from the given parameters.\n        :param table: str, the table that will be excuted with DELETE operation in database\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        :return query: str, the SQL delete statement.\n        >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n        \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n        \"\"\"\n        if where:\n            where_parts = []\n            for key, value in where.items():\n                # Handle both string and non-string values by converting to string\n                if isinstance(value, str):\n                    formatted_value = value\n                else:\n                    formatted_value = str(value)\n                where_parts.append(f\"{key}='{formatted_value}'\")\n            where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n        else:\n            where_clause = \"\"\n\n        return f\"DELETE FROM {table}{where_clause}\"\n\n    @staticmethod\n    def update(table, data, where=None):\n        \"\"\"\n        Generate the UPDATE SQL statement from the given parameters.\n        :param table: str, the table that will be executed with UPDATE operation in database\n        :param data: dict, the key and value in SQL update statement\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n        \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n        \"\"\"\n        set_parts = []\n\n        for key, value in data.items():\n            if isinstance(value, str):\n                formatted_value = value\n            else:\n                formatted_value = str(value)\n            set_parts.append(f\"{key}='{formatted_value}'\")\n\n        set_clause = ', '.join(set_parts)\n        where_clause = \"\"\n\n        if where:\n            where_parts = []\n            for key, value in where.items():\n                if isinstance(value, str):\n                    formatted_value = value\n                else:\n                    formatted_value = str(value)\n                where_parts.append(f\"{key}='{formatted_value}'\")\n            where_clause = f\" WHERE {' AND '.join(where_parts)}\"\n\n        return f\"UPDATE {table} SET {set_clause}{where_clause}\"\n"
+}

@@ -1,0 +1,291 @@
+{
+  "task_id": "ClassEval_35",
+  "class_name": "EightPuzzle",
+  "setup": "C2",
+  "name": "C2-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "find_blank",
+      "first": {
+        "code": "def find_blank(self, state):\n    for i in range(3):\n        for j in range(3):\n            if state[i][j] == 0:\n                return (i, j)",
+        "valid": true,
+        "reply": "```python\ndef find_blank(self, state):\n    for i in range(3):\n        for j in range(3):\n            if state[i][j] == 0:\n                return (i, j)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 947,
+        "cached_tokens": 0,
+        "completion_tokens": 426,
+        "reasoning_tokens": 353,
+        "cost": 0.000133745
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method scans every cell of the documented 3\u00d73 state and returns the coordinates of the cell containing 0, as required. For a valid puzzle state containing a blank tile, it behaves correctly.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method scans every cell of the documented 3\u00d73 state and returns the coordinates of the cell containing 0, as required. For a valid puzzle state containing a blank tile, it behaves correctly.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1069,
+            "cached_tokens": 0,
+            "completion_tokens": 94,
+            "reasoning_tokens": 35,
+            "cost": 0.0001539
+          }
+        ],
+        "prompt_tokens": 1069,
+        "cached_tokens": 0,
+        "completion_tokens": 94,
+        "reasoning_tokens": 35,
+        "cost": 0.0001539
+      },
+      "revision": null,
+      "final_code": "def find_blank(self, state):\n    for i in range(3):\n        for j in range(3):\n            if state[i][j] == 0:\n                return (i, j)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "move",
+      "first": {
+        "code": "def move(self, state, direction):\n    \"\"\"\n    Find the blank block, then makes the board moves forward the given direction.\n    :param state: a 3*3 size list of Integer, stores the state before moving.\n    :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n    :return new_state: a 3*3 size list of Integer, stores the state after moving.\n    >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n    [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n    \"\"\"\n    i, j = self.find_blank(state)\n    if direction == 'up' and i > 0:\n        state[i][j], state[i - 1][j] = state[i - 1][j], state[i][j]\n    elif direction == 'down' and i < 2:\n        state[i][j], state[i + 1][j] = state[i + 1][j], state[i][j]\n    elif direction == 'left' and j > 0:\n        state[i][j], state[i][j - 1] = state[i][j - 1], state[i][j]\n    elif direction == 'right' and j < 2:\n        state[i][j], state[i][j + 1] = state[i][j + 1], state[i][j]\n\n    return [row[:] for row in state]",
+        "valid": true,
+        "reply": "```python\ndef move(self, state, direction):\n    \"\"\"\n    Find the blank block, then makes the board moves forward the given direction.\n    :param state: a 3*3 size list of Integer, stores the state before moving.\n    :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n    :return new_state: a 3*3 size list of Integer, stores the state after moving.\n    >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n    [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n    \"\"\"\n    i, j = self.find_blank(state)\n    if direction == 'up' and i > 0:\n        state[i][j], state[i - 1][j] = state[i - 1][j], state[i][j]\n    elif direction == 'down' and i < 2:\n        state[i][j], state[i + 1][j] = state[i + 1][j], state[i][j]\n    elif direction == 'left' and j > 0:\n        state[i][j], state[i][j - 1] = state[i][j - 1], state[i][j]\n    elif direction == 'right' and j < 2:\n        state[i][j], state[i][j + 1] = state[i][j + 1], state[i][j]\n    \n    return [row[:] for row in state]\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1004,
+        "cached_tokens": 0,
+        "completion_tokens": 798,
+        "reasoning_tokens": 343,
+        "cost": 0.00018509
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`move` swaps tiles directly in `state`, so it mutates the board it was given; this can corrupt the state when the solver tries multiple moves from the same board. Copy the board first, perform the swap on the copy, and return that copy.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`move` swaps tiles directly in `state`, so it mutates the board it was given; this can corrupt the state when the solver tries multiple moves from the same board. Copy the board first, perform the swap on the copy, and return that copy.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1420,
+            "cached_tokens": 0,
+            "completion_tokens": 285,
+            "reasoning_tokens": 213,
+            "cost": 0.0002845
+          }
+        ],
+        "prompt_tokens": 1420,
+        "cached_tokens": 0,
+        "completion_tokens": 285,
+        "reasoning_tokens": 213,
+        "cost": 0.0002845
+      },
+      "revision": {
+        "code": "```python\ndef move(self, state, direction):\n    \"\"\"\n    Find the blank block, then makes the board moves forward the given direction.\n    :param state: a 3*3 size list of Integer, stores the state before moving.\n    :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n    :return new_state: a 3*3 size list of Integer, stores the state after moving.\n    >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n    [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n    \"\"\"\n    i, j = self.find_blank(state)\n    # Create a copy of the state to avoid mutating the original input\n    new_state = [row[:] for row in state]\n\n    if direction == 'up' and i > 0:\n        new_state[i][j], new_state[i - 1][j] = new_state[i - 1][j], new_state[i][j]\n    elif direction == 'down' and i < 2:\n        new_state[i][j",
+        "valid": false,
+        "reply": "```python\ndef move(self, state, direction):\n    \"\"\"\n    Find the blank block, then makes the board moves forward the given direction.\n    :param state: a 3*3 size list of Integer, stores the state before moving.\n    :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n    :return new_state: a 3*3 size list of Integer, stores the state after moving.\n    >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n    [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n    \"\"\"\n    i, j = self.find_blank(state)\n    # Create a copy of the state to avoid mutating the original input\n    new_state = [row[:] for row in state]\n    \n    if direction == 'up' and i > 0:\n        new_state[i][j], new_state[i - 1][j] = new_state[i - 1][j], new_state[i][j]\n    elif direction == 'down' and i < 2:\n        new_state[i][j",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1462,
+        "cached_tokens": 960,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3428,
+        "cost": 0.00061611
+      },
+      "final_code": "def move(self, state, direction):\n    \"\"\"\n    Find the blank block, then makes the board moves forward the given direction.\n    :param state: a 3*3 size list of Integer, stores the state before moving.\n    :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n    :return new_state: a 3*3 size list of Integer, stores the state after moving.\n    >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n    [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n    \"\"\"\n    i, j = self.find_blank(state)\n    if direction == 'up' and i > 0:\n        state[i][j], state[i - 1][j] = state[i - 1][j], state[i][j]\n    elif direction == 'down' and i < 2:\n        state[i][j], state[i + 1][j] = state[i + 1][j], state[i][j]\n    elif direction == 'left' and j > 0:\n        state[i][j], state[i][j - 1] = state[i][j - 1], state[i][j]\n    elif direction == 'right' and j < 2:\n        state[i][j], state[i][j + 1] = state[i][j + 1], state[i][j]\n\n    return [row[:] for row in state]",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "get_possible_moves",
+      "first": {
+        "code": "def get_possible_moves(self, state):\n    i, j = self.find_blank(state)\n    moves = []\n    if i > 0:\n        moves.append('up')\n    if i < 2:\n        moves.append('down')\n    if j > 0:\n        moves.append('left')\n    if j < 2:\n        moves.append('right')\n    return moves",
+        "valid": true,
+        "reply": "```python\ndef get_possible_moves(self, state):\n    i, j = self.find_blank(state)\n    moves = []\n    if i > 0:\n        moves.append('up')\n    if i < 2:\n        moves.append('down')\n    if j > 0:\n        moves.append('left')\n    if j < 2:\n        moves.append('right')\n    return moves\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1368,
+        "cached_tokens": 0,
+        "completion_tokens": 541,
+        "reasoning_tokens": 406,
+        "cost": 0.000183905
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method checks the blank tile\u2019s row and column bounds and returns exactly the legal directions in the documented order. For a valid 3\u00d73 puzzle state containing 0, it is correct.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method checks the blank tile\u2019s row and column bounds and returns exactly the legal directions in the documented order. For a valid 3\u00d73 puzzle state containing 0, it is correct.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1502,
+            "cached_tokens": 0,
+            "completion_tokens": 99,
+            "reasoning_tokens": 42,
+            "cost": 0.00019970000000000003
+          }
+        ],
+        "prompt_tokens": 1502,
+        "cached_tokens": 0,
+        "completion_tokens": 99,
+        "reasoning_tokens": 42,
+        "cost": 0.00019970000000000003
+      },
+      "revision": null,
+      "final_code": "def get_possible_moves(self, state):\n    i, j = self.find_blank(state)\n    moves = []\n    if i > 0:\n        moves.append('up')\n    if i < 2:\n        moves.append('down')\n    if j > 0:\n        moves.append('left')\n    if j < 2:\n        moves.append('right')\n    return moves",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "solve",
+      "first": {
+        "code": "def solve(self):\n    \"\"\"\n    Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n    Maintain a list as a queue, named as open_list, append the initial state.\n    Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n    Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n    redo the above steps until the open_list is empty or the state has changed to the goal state.\n    :return path: list of str, the solution to the goal state.\n    >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n    >>> eightPuzzle.solve()\n    ['right']\n    \"\"\"\n    open_list = [(self.initial_state, [])]\n    visited = {}\n    visited[tuple(tuple(row) for row in self.initial_state)] = True\n\n    while open_list:\n        current_state, path = open_list.pop(0)\n\n        if current_state == self.goal_state:\n            return path\n\n        possible_moves = self.get_possible_moves(current_state)\n\n        for direction in possible_moves:\n            # Convert current_state to mutable format for move function\n            mutable_state = [[col for col in row] for row in current_state]\n            new_state = self.move(mutable_state, direction)\n\n            visited_key = tuple(tuple(row) for row in new_state)\n\n            if visited_key not in visited:\n                visited[visited_key] = True\n                open_list.append((new_state, path + [direction]))\n\n    return []",
+        "valid": true,
+        "reply": "```python\ndef solve(self):\n    \"\"\"\n    Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n    Maintain a list as a queue, named as open_list, append the initial state.\n    Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n    Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n    redo the above steps until the open_list is empty or the state has changed to the goal state.\n    :return path: list of str, the solution to the goal state.\n    >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n    >>> eightPuzzle.solve()\n    ['right']\n    \"\"\"\n    open_list = [(self.initial_state, [])]\n    visited = {}\n    visited[tuple(tuple(row) for row in self.initial_state)] = True\n    \n    while open_list:\n        current_state, path = open_list.pop(0)\n        \n        if current_state == self.goal_state:\n            return path\n        \n        possible_moves = self.get_possible_moves(current_state)\n        \n        for direction in possible_moves:\n            # Convert current_state to mutable format for move function\n            mutable_state = [[col for col in row] for row in current_state]\n            new_state = self.move(mutable_state, direction)\n            \n            visited_key = tuple(tuple(row) for row in new_state)\n            \n            if visited_key not in visited:\n                visited[visited_key] = True\n                open_list.append((new_state, path + [direction]))\n    \n    return []\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1455,
+        "cached_tokens": 896,
+        "completion_tokens": 1212,
+        "reasoning_tokens": 919,
+        "cost": 0.000267559
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method performs breadth-first search, tracks visited board states to avoid revisiting them, and records the directions needed to reach the goal. It copies each state before calling the mutating `move` method, so queued states are not accidentally changed; it returns the path when found or an empty list if the search is exhausted.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method performs breadth-first search, tracks visited board states to avoid revisiting them, and records the directions needed to reach the goal. It copies each state before calling the mutating `move` method, so queued states are not accidentally changed; it returns the path when found or an empty list if the search is exhausted.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1834,
+            "cached_tokens": 0,
+            "completion_tokens": 245,
+            "reasoning_tokens": 162,
+            "cost": 0.00030589999999999995
+          }
+        ],
+        "prompt_tokens": 1834,
+        "cached_tokens": 0,
+        "completion_tokens": 245,
+        "reasoning_tokens": 162,
+        "cost": 0.00030589999999999995
+      },
+      "revision": null,
+      "final_code": "def solve(self):\n    \"\"\"\n    Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n    Maintain a list as a queue, named as open_list, append the initial state.\n    Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n    Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n    redo the above steps until the open_list is empty or the state has changed to the goal state.\n    :return path: list of str, the solution to the goal state.\n    >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n    >>> eightPuzzle.solve()\n    ['right']\n    \"\"\"\n    open_list = [(self.initial_state, [])]\n    visited = {}\n    visited[tuple(tuple(row) for row in self.initial_state)] = True\n\n    while open_list:\n        current_state, path = open_list.pop(0)\n\n        if current_state == self.goal_state:\n            return path\n\n        possible_moves = self.get_possible_moves(current_state)\n\n        for direction in possible_moves:\n            # Convert current_state to mutable format for move function\n            mutable_state = [[col for col in row] for row in current_state]\n            new_state = self.move(mutable_state, direction)\n\n            visited_key = tuple(tuple(row) for row in new_state)\n\n            if visited_key not in visited:\n                visited[visited_key] = True\n                open_list.append((new_state, path + [direction]))\n\n    return []",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "EightPuzzleTestFindBlank": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EightPuzzleTestMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EightPuzzleTestGetPossibleMoves": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EightPuzzleTestSolve": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "EightPuzzleTestFindBlank": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EightPuzzleTestMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EightPuzzleTestGetPossibleMoves": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EightPuzzleTestSolve": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass EightPuzzle: \n    def __init__(self, initial_state):\n        \"\"\"\n        Initializing the initial state of Eight Puzzle Game, stores in attribute self.initial_state.\n        And set the goal state of this game, stores in self.goal_state. In this case, set the size as 3*3\n        :param initial_state: a 3*3 size list of Integer, stores the initial state\n        \"\"\"\n        self.initial_state = initial_state\n        self.goal_state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]\n\n    def find_blank(self, state):\n        for i in range(3):\n            for j in range(3):\n                if state[i][j] == 0:\n                    return (i, j)\n\n    def move(self, state, direction):\n        \"\"\"\n        Find the blank block, then makes the board moves forward the given direction.\n        :param state: a 3*3 size list of Integer, stores the state before moving.\n        :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n        :return new_state: a 3*3 size list of Integer, stores the state after moving.\n        >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n        [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n        \"\"\"\n        i, j = self.find_blank(state)\n        if direction == 'up' and i > 0:\n            state[i][j], state[i - 1][j] = state[i - 1][j], state[i][j]\n        elif direction == 'down' and i < 2:\n            state[i][j], state[i + 1][j] = state[i + 1][j], state[i][j]\n        elif direction == 'left' and j > 0:\n            state[i][j], state[i][j - 1] = state[i][j - 1], state[i][j]\n        elif direction == 'right' and j < 2:\n            state[i][j], state[i][j + 1] = state[i][j + 1], state[i][j]\n\n        return [row[:] for row in state]\n\n    def get_possible_moves(self, state):\n        i, j = self.find_blank(state)\n        moves = []\n        if i > 0:\n            moves.append('up')\n        if i < 2:\n            moves.append('down')\n        if j > 0:\n            moves.append('left')\n        if j < 2:\n            moves.append('right')\n        return moves\n\n    def solve(self):\n        \"\"\"\n        Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n        Maintain a list as a queue, named as open_list, append the initial state.\n        Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n        Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n        redo the above steps until the open_list is empty or the state has changed to the goal state.\n        :return path: list of str, the solution to the goal state.\n        >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n        >>> eightPuzzle.solve()\n        ['right']\n        \"\"\"\n        open_list = [(self.initial_state, [])]\n        visited = {}\n        visited[tuple(tuple(row) for row in self.initial_state)] = True\n\n        while open_list:\n            current_state, path = open_list.pop(0)\n\n            if current_state == self.goal_state:\n                return path\n\n            possible_moves = self.get_possible_moves(current_state)\n\n            for direction in possible_moves:\n                # Convert current_state to mutable format for move function\n                mutable_state = [[col for col in row] for row in current_state]\n                new_state = self.move(mutable_state, direction)\n\n                visited_key = tuple(tuple(row) for row in new_state)\n\n                if visited_key not in visited:\n                    visited[visited_key] = True\n                    open_list.append((new_state, path + [direction]))\n\n        return []\n",
+  "source": "\n\nclass EightPuzzle: \n    def __init__(self, initial_state):\n        \"\"\"\n        Initializing the initial state of Eight Puzzle Game, stores in attribute self.initial_state.\n        And set the goal state of this game, stores in self.goal_state. In this case, set the size as 3*3\n        :param initial_state: a 3*3 size list of Integer, stores the initial state\n        \"\"\"\n        self.initial_state = initial_state\n        self.goal_state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]\n\n    def find_blank(self, state):\n        for i in range(3):\n            for j in range(3):\n                if state[i][j] == 0:\n                    return (i, j)\n\n    def move(self, state, direction):\n        \"\"\"\n        Find the blank block, then makes the board moves forward the given direction.\n        :param state: a 3*3 size list of Integer, stores the state before moving.\n        :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n        :return new_state: a 3*3 size list of Integer, stores the state after moving.\n        >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n        [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n        \"\"\"\n        i, j = self.find_blank(state)\n        if direction == 'up' and i > 0:\n            state[i][j], state[i - 1][j] = state[i - 1][j], state[i][j]\n        elif direction == 'down' and i < 2:\n            state[i][j], state[i + 1][j] = state[i + 1][j], state[i][j]\n        elif direction == 'left' and j > 0:\n            state[i][j], state[i][j - 1] = state[i][j - 1], state[i][j]\n        elif direction == 'right' and j < 2:\n            state[i][j], state[i][j + 1] = state[i][j + 1], state[i][j]\n\n        return [row[:] for row in state]\n\n    def get_possible_moves(self, state):\n        i, j = self.find_blank(state)\n        moves = []\n        if i > 0:\n            moves.append('up')\n        if i < 2:\n            moves.append('down')\n        if j > 0:\n            moves.append('left')\n        if j < 2:\n            moves.append('right')\n        return moves\n\n    def solve(self):\n        \"\"\"\n        Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n        Maintain a list as a queue, named as open_list, append the initial state.\n        Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n        Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n        redo the above steps until the open_list is empty or the state has changed to the goal state.\n        :return path: list of str, the solution to the goal state.\n        >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n        >>> eightPuzzle.solve()\n        ['right']\n        \"\"\"\n        open_list = [(self.initial_state, [])]\n        visited = {}\n        visited[tuple(tuple(row) for row in self.initial_state)] = True\n\n        while open_list:\n            current_state, path = open_list.pop(0)\n\n            if current_state == self.goal_state:\n                return path\n\n            possible_moves = self.get_possible_moves(current_state)\n\n            for direction in possible_moves:\n                # Convert current_state to mutable format for move function\n                mutable_state = [[col for col in row] for row in current_state]\n                new_state = self.move(mutable_state, direction)\n\n                visited_key = tuple(tuple(row) for row in new_state)\n\n                if visited_key not in visited:\n                    visited[visited_key] = True\n                    open_list.append((new_state, path + [direction]))\n\n        return []\n"
+}

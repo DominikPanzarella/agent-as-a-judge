@@ -1,0 +1,331 @@
+{
+  "task_id": "ClassEval_28",
+  "class_name": "DatabaseProcessor",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "create_table",
+      "first": {
+        "code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} ('\n                   f'id INTEGER PRIMARY KEY, '\n                   f'{key1} TEXT, '\n                   f'{key2} INTEGER)')\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\ndef create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n    \n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} ('\n                   f'id INTEGER PRIMARY KEY, '\n                   f'{key1} TEXT, '\n                   f'{key2} INTEGER)')\n    \n    conn.commit()\n    conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 654,
+        "cached_tokens": 0,
+        "completion_tokens": 886,
+        "reasoning_tokens": 688,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method connects to the configured SQLite database, creates the requested table only if it does not already exist, and defines the `id`, `key1`, and `key2` columns with the specified types and primary key. It commits and closes the connection.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method connects to the configured SQLite database, creates the requested table only if it does not already exist, and defines the `id`, `key1`, and `key2` columns with the specified types and primary key. It commits and closes the connection.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 937,
+            "cached_tokens": 0,
+            "completion_tokens": 250,
+            "reasoning_tokens": 180,
+            "cost": 0.00021869999999999998
+          }
+        ],
+        "prompt_tokens": 937,
+        "cached_tokens": 0,
+        "completion_tokens": 250,
+        "reasoning_tokens": 180,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": null,
+      "final_code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} ('\n                   f'id INTEGER PRIMARY KEY, '\n                   f'{key1} TEXT, '\n                   f'{key2} INTEGER)')\n\n    conn.commit()\n    conn.close()",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "insert_into_database",
+      "first": {
+        "code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not data or len(data) == 0:\n        return\n\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get column names from the first dictionary (exclude 'id')\n    first_dict = next(iter(data))\n    columns = list(first_dict.keys())\n    placeholders = ', '.join(['?' for _ in columns])\n    columns_str = ', '.join([f\"{col}\" for col in columns])\n\n    # Prepare INSERT statement\n    query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n\n    # Execute for all rows\n    for row in data:\n        values = tuple(row[col] for col in columns)\n        cursor.execute(query, values)\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\ndef insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not data or len(data) == 0:\n        return\n    \n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n    \n    # Get column names from the first dictionary (exclude 'id')\n    first_dict = next(iter(data))\n    columns = list(first_dict.keys())\n    placeholders = ', '.join(['?' for _ in columns])\n    columns_str = ', '.join([f\"{col}\" for col in columns])\n    \n    # Prepare INSERT statement\n    query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n    \n    # Execute for all rows\n    for row in data:\n        values = tuple(row[col] for col in columns)\n        cursor.execute(query, values)\n    \n    conn.commit()\n    conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 871,
+        "cached_tokens": 0,
+        "completion_tokens": 551,
+        "reasoning_tokens": 284,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method builds its INSERT columns from only the first dictionary, then indexes every later row using those keys; a row missing one raises `KeyError`, while extra fields are silently ignored. Validate that all rows have the same keys or construct an insert that handles each row\u2019s fields.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method builds its INSERT columns from only the first dictionary, then indexes every later row using those keys; a row missing one raises `KeyError`, while extra fields are silently ignored. Validate that all rows have the same keys or construct an insert that handles each row\u2019s fields.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1213,
+            "cached_tokens": 0,
+            "completion_tokens": 572,
+            "reasoning_tokens": 497,
+            "cost": 0.00040730000000000003
+          }
+        ],
+        "prompt_tokens": 1213,
+        "cached_tokens": 0,
+        "completion_tokens": 572,
+        "reasoning_tokens": 497,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not data or len(data) == 0:\n        return\n\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get column names from the first dictionary (exclude 'id')\n    first_dict = next(iter(data))\n    columns = [col for col in first_dict.keys() if col != 'id']\n    placeholders = ', '.join(['?' for _ in columns])\n    columns_str = ', '.join(columns)\n\n    # Prepare INSERT statement\n    query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n\n    # Prepare data tuples (excluding 'id')\n    values_list = []\n    for row in data:\n        row_values = tuple(row[col] for col in columns)\n        values_list.append(row_values)\n\n    # Execute using executemany for efficiency\n    cursor.executemany(query, values_list)\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\ndef insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not data or len(data) == 0:\n        return\n    \n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n    \n    # Get column names from the first dictionary (exclude 'id')\n    first_dict = next(iter(data))\n    columns = [col for col in first_dict.keys() if col != 'id']\n    placeholders = ', '.join(['?' for _ in columns])\n    columns_str = ', '.join(columns)\n    \n    # Prepare INSERT statement\n    query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n    \n    # Prepare data tuples (excluding 'id')\n    values_list = []\n    for row in data:\n        row_values = tuple(row[col] for col in columns)\n        values_list.append(row_values)\n    \n    # Execute using executemany for efficiency\n    cursor.executemany(query, values_list)\n    \n    conn.commit()\n    conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1209,
+        "cached_tokens": 0,
+        "completion_tokens": 602,
+        "reasoning_tokens": 303,
+        "cost": 0.000178015
+      },
+      "final_code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not data or len(data) == 0:\n        return\n\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get column names from the first dictionary (exclude 'id')\n    first_dict = next(iter(data))\n    columns = [col for col in first_dict.keys() if col != 'id']\n    placeholders = ', '.join(['?' for _ in columns])\n    columns_str = ', '.join(columns)\n\n    # Prepare INSERT statement\n    query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n\n    # Prepare data tuples (excluding 'id')\n    values_list = []\n    for row in data:\n        row_values = tuple(row[col] for col in columns)\n        values_list.append(row_values)\n\n    # Execute using executemany for efficiency\n    cursor.executemany(query, values_list)\n\n    conn.commit()\n    conn.close()",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "search_database",
+      "first": {
+        "code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    cursor.execute(f'SELECT * FROM {table_name} WHERE {self._search_column} = ?', (name,))\n\n    results = cursor.fetchall()\n\n    conn.close()\n\n    return results if results else None",
+        "valid": true,
+        "reply": "```python\ndef search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    cursor.execute(f'SELECT * FROM {table_name} WHERE {self._search_column} = ?', (name,))\n\n    results = cursor.fetchall()\n\n    conn.close()\n\n    return results if results else None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1193,
+        "cached_tokens": 0,
+        "completion_tokens": 1074,
+        "reasoning_tokens": 967,
+        "cost": 0.000235655
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: `self._search_column` is never initialized or defined by the class, so this method raises `AttributeError`. Use a known column name (such as `name`) or store/pass the search column when creating the table.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: `self._search_column` is never initialized or defined by the class, so this method raises `AttributeError`. Use a known column name (such as `name`) or store/pass the search column when creating the table.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1410,
+            "cached_tokens": 0,
+            "completion_tokens": 176,
+            "reasoning_tokens": 109,
+            "cost": 0.000229
+          }
+        ],
+        "prompt_tokens": 1410,
+        "cached_tokens": 0,
+        "completion_tokens": 176,
+        "reasoning_tokens": 109,
+        "cost": 0.000229
+      },
+      "revision": {
+        "code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (assumes key1 is stored as the first column after id)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not search_column:\n        conn.close()\n        return None\n\n    cursor.execute(f\"SELECT * FROM {table_name} WHERE {search_column} = ?\", (name,))\n    results = cursor.fetchall()\n\n    conn.close()\n\n    return results if results else None",
+        "valid": true,
+        "reply": "```python\ndef search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (assumes key1 is stored as the first column after id)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not search_column:\n        conn.close()\n        return None\n\n    cursor.execute(f\"SELECT * FROM {table_name} WHERE {search_column} = ?\", (name,))\n    results = cursor.fetchall()\n\n    conn.close()\n\n    return results if results else None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1421,
+        "cached_tokens": 0,
+        "completion_tokens": 2988,
+        "reasoning_tokens": 2944,
+        "cost": 0.000494285
+      },
+      "final_code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (assumes key1 is stored as the first column after id)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not search_column:\n        conn.close()\n        return None\n\n    cursor.execute(f\"SELECT * FROM {table_name} WHERE {search_column} = ?\", (name,))\n    results = cursor.fetchall()\n\n    conn.close()\n\n    return results if results else None",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "delete_from_database",
+      "first": {
+        "code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (same logic as search_database)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    delete_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not delete_column:\n        conn.close()\n        return\n\n    cursor.execute(f\"DELETE FROM {table_name} WHERE {delete_column} = ?\", (name,))\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\ndef delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (same logic as search_database)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    delete_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not delete_column:\n        conn.close()\n        return\n\n    cursor.execute(f\"DELETE FROM {table_name} WHERE {delete_column} = ?\", (name,))\n\n    conn.commit()\n    conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1462,
+        "cached_tokens": 0,
+        "completion_tokens": 777,
+        "reasoning_tokens": 614,
+        "cost": 0.000221395
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`PRAGMA table_info` returns each column\u2019s numeric index first and its name second, but this code selects the first field, so it uses `0` (the `id` column\u2019s index) as the delete column and matching rows are not deleted. Select the second field, e.g. `name` from each row, when finding the first non-`id` column.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`PRAGMA table_info` returns each column\u2019s numeric index first and its name second, but this code selects the first field, so it uses `0` (the `id` column\u2019s index) as the delete column and matching rows are not deleted. Select the second field, e.g. `name` from each row, when finding the first non-`id` column.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1685,
+            "cached_tokens": 0,
+            "completion_tokens": 216,
+            "reasoning_tokens": 119,
+            "cost": 0.0002765
+          }
+        ],
+        "prompt_tokens": 1685,
+        "cached_tokens": 0,
+        "completion_tokens": 216,
+        "reasoning_tokens": 119,
+        "cost": 0.0002765
+      },
+      "revision": {
+        "code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (same logic as search_database)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not search_column:\n        conn.close()\n        return\n\n    cursor.execute(f\"DELETE FROM {table_name} WHERE {search_column} = ?\", (name,))\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\ndef delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (same logic as search_database)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not search_column:\n        conn.close()\n        return\n\n    cursor.execute(f\"DELETE FROM {table_name} WHERE {search_column} = ?\", (name,))\n\n    conn.commit()\n    conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1722,
+        "cached_tokens": 0,
+        "completion_tokens": 1846,
+        "reasoning_tokens": 1888,
+        "cost": 0.00037712
+      },
+      "final_code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name + \".db\")\n    cursor = conn.cursor()\n\n    # Get the first non-id column name (same logic as search_database)\n    cursor.execute(f\"PRAGMA table_info({table_name})\")\n    columns_info = cursor.fetchall()\n    search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n    if not search_column:\n        conn.close()\n        return\n\n    cursor.execute(f\"DELETE FROM {table_name} WHERE {search_column} = ?\", (name,))\n\n    conn.commit()\n    conn.close()",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "DatabaseProcessorTestCreateTable": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "DatabaseProcessorTestInsertIntoDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestSearchDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestDeteleFromDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "DatabaseProcessorTestCreateTable": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "DatabaseProcessorTestInsertIntoDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestSearchDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "DatabaseProcessorTestDeteleFromDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "import sqlite3\nimport pandas as pd\n\nclass DatabaseProcessor: \n    def __init__(self, database_name):\n        \"\"\"\n        Initialize database name of database processor\n        \"\"\"\n        self.database_name = database_name\n\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} ('\n                       f'id INTEGER PRIMARY KEY, '\n                       f'{key1} TEXT, '\n                       f'{key2} INTEGER)')\n\n        conn.commit()\n        conn.close()\n\n    def insert_into_database(self, table_name, data):\n        \"\"\"\n        Insert data into the specified table in the database.\n        :param table_name: str, the name of the table to insert data into.\n        :param data: list, a list of dictionaries where each dictionary represents a row of data.\n        >>> db.insert_into_database('user', [\n                    {'name': 'John', 'age': 25},\n                    {'name': 'Alice', 'age': 30}\n                ])\n        \"\"\"\n        if not data or len(data) == 0:\n            return\n\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        # Get column names from the first dictionary (exclude 'id')\n        first_dict = next(iter(data))\n        columns = list(first_dict.keys())\n        placeholders = ', '.join(['?' for _ in columns])\n        columns_str = ', '.join([f\"{col}\" for col in columns])\n\n        # Prepare INSERT statement\n        query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n\n        # Execute for all rows\n        for row in data:\n            values = tuple(row[col] for col in columns)\n            cursor.execute(query, values)\n\n        conn.commit()\n        conn.close()\n\n    def search_database(self, table_name, name):\n        \"\"\"\n        Search the specified table in the database for rows with a matching name.\n        :param table_name: str, the name of the table to search.\n        :param name: str, the name to search for.\n        :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n        >>> db.search_database('user', 'John')\n        [(1, 'John', 25)]\n        \"\"\"\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        cursor.execute(f'SELECT * FROM {table_name} WHERE {self._search_column} = ?', (name,))\n\n        results = cursor.fetchall()\n\n        conn.close()\n\n        return results if results else None\n\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        # Get the first non-id column name (same logic as search_database)\n        cursor.execute(f\"PRAGMA table_info({table_name})\")\n        columns_info = cursor.fetchall()\n        delete_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n        if not delete_column:\n            conn.close()\n            return\n\n        cursor.execute(f\"DELETE FROM {table_name} WHERE {delete_column} = ?\", (name,))\n\n        conn.commit()\n        conn.close()\n",
+  "source": "import sqlite3\nimport pandas as pd\n\nclass DatabaseProcessor: \n    def __init__(self, database_name):\n        \"\"\"\n        Initialize database name of database processor\n        \"\"\"\n        self.database_name = database_name\n\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} ('\n                       f'id INTEGER PRIMARY KEY, '\n                       f'{key1} TEXT, '\n                       f'{key2} INTEGER)')\n\n        conn.commit()\n        conn.close()\n\n    def insert_into_database(self, table_name, data):\n        \"\"\"\n        Insert data into the specified table in the database.\n        :param table_name: str, the name of the table to insert data into.\n        :param data: list, a list of dictionaries where each dictionary represents a row of data.\n        >>> db.insert_into_database('user', [\n                    {'name': 'John', 'age': 25},\n                    {'name': 'Alice', 'age': 30}\n                ])\n        \"\"\"\n        if not data or len(data) == 0:\n            return\n\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        # Get column names from the first dictionary (exclude 'id')\n        first_dict = next(iter(data))\n        columns = [col for col in first_dict.keys() if col != 'id']\n        placeholders = ', '.join(['?' for _ in columns])\n        columns_str = ', '.join(columns)\n\n        # Prepare INSERT statement\n        query = f\"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})\"\n\n        # Prepare data tuples (excluding 'id')\n        values_list = []\n        for row in data:\n            row_values = tuple(row[col] for col in columns)\n            values_list.append(row_values)\n\n        # Execute using executemany for efficiency\n        cursor.executemany(query, values_list)\n\n        conn.commit()\n        conn.close()\n\n    def search_database(self, table_name, name):\n        \"\"\"\n        Search the specified table in the database for rows with a matching name.\n        :param table_name: str, the name of the table to search.\n        :param name: str, the name to search for.\n        :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n        >>> db.search_database('user', 'John')\n        [(1, 'John', 25)]\n        \"\"\"\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        # Get the first non-id column name (assumes key1 is stored as the first column after id)\n        cursor.execute(f\"PRAGMA table_info({table_name})\")\n        columns_info = cursor.fetchall()\n        search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n        if not search_column:\n            conn.close()\n            return None\n\n        cursor.execute(f\"SELECT * FROM {table_name} WHERE {search_column} = ?\", (name,))\n        results = cursor.fetchall()\n\n        conn.close()\n\n        return results if results else None\n\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name + \".db\")\n        cursor = conn.cursor()\n\n        # Get the first non-id column name (same logic as search_database)\n        cursor.execute(f\"PRAGMA table_info({table_name})\")\n        columns_info = cursor.fetchall()\n        search_column = next((col for col, _, *_ in columns_info if col != 'id'), None)\n\n        if not search_column:\n            conn.close()\n            return\n\n        cursor.execute(f\"DELETE FROM {table_name} WHERE {search_column} = ?\", (name,))\n\n        conn.commit()\n        conn.close()\n"
+}

@@ -1,0 +1,242 @@
+{
+  "task_id": "ClassEval_71",
+  "class_name": "PushBoxGame",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r2",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "init_game",
+      "first": {
+        "code": "def init_game(self):\n    \"\"\"\n    Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.targets\n    [(3, 3)]\n    >>> game.boxes\n    [(2, 2)]\n    >>> game.player_row\n    1\n    >>> game.player_col\n    1\n    \"\"\"\n    self.targets = []\n    self.boxes = []\n\n    for row_idx, row_str in enumerate(self.map):\n        for col_idx, char in enumerate(row_str):\n            if char == 'O':\n                self.player_row = row_idx\n                self.player_col = col_idx\n            elif char == 'X':\n                self.boxes.append((row_idx, col_idx))\n            elif char == 'G':\n                self.targets.append((row_idx, col_idx))\n\n    self.target_count = len(self.targets)",
+        "valid": true,
+        "reply": "```python\ndef init_game(self):\n    \"\"\"\n    Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.targets\n    [(3, 3)]\n    >>> game.boxes\n    [(2, 2)]\n    >>> game.player_row\n    1\n    >>> game.player_col\n    1\n    \"\"\"\n    self.targets = []\n    self.boxes = []\n    \n    for row_idx, row_str in enumerate(self.map):\n        for col_idx, char in enumerate(row_str):\n            if char == 'O':\n                self.player_row = row_idx\n                self.player_col = col_idx\n            elif char == 'X':\n                self.boxes.append((row_idx, col_idx))\n            elif char == 'G':\n                self.targets.append((row_idx, col_idx))\n    \n    self.target_count = len(self.targets)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 811,
+        "cached_tokens": 0,
+        "completion_tokens": 846,
+        "reasoning_tokens": 584,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method scans the map and records the player, box, and target positions, then sets `target_count` to the number of targets, matching the documented behavior for a map containing those elements.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method scans the map and records the player, box, and target positions, then sets `target_count` to the number of targets, matching the documented behavior for a map containing those elements.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1111,
+            "cached_tokens": 0,
+            "completion_tokens": 206,
+            "reasoning_tokens": 149,
+            "cost": 0.00021410000000000003
+          }
+        ],
+        "prompt_tokens": 1111,
+        "cached_tokens": 0,
+        "completion_tokens": 206,
+        "reasoning_tokens": 149,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "revision": null,
+      "final_code": "def init_game(self):\n    \"\"\"\n    Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.targets\n    [(3, 3)]\n    >>> game.boxes\n    [(2, 2)]\n    >>> game.player_row\n    1\n    >>> game.player_col\n    1\n    \"\"\"\n    self.targets = []\n    self.boxes = []\n\n    for row_idx, row_str in enumerate(self.map):\n        for col_idx, char in enumerate(row_str):\n            if char == 'O':\n                self.player_row = row_idx\n                self.player_col = col_idx\n            elif char == 'X':\n                self.boxes.append((row_idx, col_idx))\n            elif char == 'G':\n                self.targets.append((row_idx, col_idx))\n\n    self.target_count = len(self.targets)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "check_win",
+      "first": {
+        "code": "def check_win(self):\n    \"\"\"\n    Check if the game is won. The game is won when all the boxes are placed on target positions.\n    And update the value of self.is_game_over.\n    :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.check_win()\n    \"\"\"\n    boxes_on_targets = sum(1 for box in self.boxes if box in self.targets)\n    self.is_game_over = (len(self.boxes) == len(self.targets) and boxes_on_targets == len(self.boxes))\n    return self.is_game_over",
+        "valid": true,
+        "reply": "```python\ndef check_win(self):\n    \"\"\"\n    Check if the game is won. The game is won when all the boxes are placed on target positions.\n    And update the value of self.is_game_over.\n    :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.check_win()\n    \"\"\"\n    boxes_on_targets = sum(1 for box in self.boxes if box in self.targets)\n    self.is_game_over = (len(self.boxes) == len(self.targets) and boxes_on_targets == len(self.boxes))\n    return self.is_game_over\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1044,
+        "cached_tokens": 0,
+        "completion_tokens": 945,
+        "reasoning_tokens": 780,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method requires the number of boxes to equal the number of targets, but the docstring only says the game is won when every box is on a target; a map with extra targets should still count as a win once all boxes are on targets. Remove the length-equality condition and base the result on whether every box position is in `self.targets`.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method requires the number of boxes to equal the number of targets, but the docstring only says the game is won when every box is on a target; a map with extra targets should still count as a win once all boxes are on targets. Remove the length-equality condition and base the result on whether every box position is in `self.targets`.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1274,
+            "cached_tokens": 0,
+            "completion_tokens": 341,
+            "reasoning_tokens": 250,
+            "cost": 0.0002979
+          }
+        ],
+        "prompt_tokens": 1274,
+        "cached_tokens": 0,
+        "completion_tokens": 341,
+        "reasoning_tokens": 250,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "revision": {
+        "code": "def check_win(self):\n    \"\"\"\n    Check if the game is won. The game is won when all the boxes are placed on target positions.\n    And update the value of self.is_game_over.\n    :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.check_win()\n    \"\"\"\n    self.is_game_over = len(self.boxes) == len(self.targets) and all(box in self.targets for box in self.boxes)\n    return self.is_game_over",
+        "valid": true,
+        "reply": "```python\ndef check_win(self):\n    \"\"\"\n    Check if the game is won. The game is won when all the boxes are placed on target positions.\n    And update the value of self.is_game_over.\n    :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.check_win()\n    \"\"\"\n    self.is_game_over = len(self.boxes) == len(self.targets) and all(box in self.targets for box in self.boxes)\n    return self.is_game_over\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1249,
+        "cached_tokens": 0,
+        "completion_tokens": 1016,
+        "reasoning_tokens": 1003,
+        "cost": 0.000233165
+      },
+      "final_code": "def check_win(self):\n    \"\"\"\n    Check if the game is won. The game is won when all the boxes are placed on target positions.\n    And update the value of self.is_game_over.\n    :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n    >>> game.check_win()\n    \"\"\"\n    self.is_game_over = len(self.boxes) == len(self.targets) and all(box in self.targets for box in self.boxes)\n    return self.is_game_over",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "move",
+      "first": {
+        "code": "def move(self, direction):\n    \"\"\"\n    Move the player based on the specified direction and check if the game is won.\n    :param direction: str, the direction of the player's movement. \n        It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n    :return: True if the game is won, False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n    >>> game.print_map()\n    # # # # # \n    # O     #\n    #   X   #\n    #     G #\n    # # # # #\n    >>> game.move('d')\n    False\n    >>> game.move('s')   \n    False\n    >>> game.move('a')   \n    False\n    >>> game.move('s') \n    False\n    >>> game.move('d') \n    True\n    \"\"\"\n    dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n    dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n\n    new_row = self.player_row + dr[direction]\n    new_col = self.player_col + dc[direction]\n\n    if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n        return False\n\n    row_str = self.map[new_row]\n    cell_char = row_str[new_col]\n\n    if cell_char == '#':\n        return False\n\n    if cell_char == 'X':\n        push_row = new_row + dr[direction]\n        push_col = new_col + dc[direction]\n\n        if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n            return False\n\n        push_row_str = self.map[push_row]\n        push_char = push_row_str[push_col]\n\n        if push_char != 'G' and push_char != ' ' and push_char != 'o' and push_char != 'x' and push_char != 'O' and push_char != 'X':\n            return False\n\n        self.boxes = [(r, c) for r, c in self.boxes if (r, c) != (new_row, new_col)]\n        self.boxes.append((push_row, push_col))\n        del self.boxes[self.boxes.index((new_row, new_col))]\n\n    self.player_row = new_row\n    self.player_col = new_col\n\n    self.check_win()\n    return self.is_game_over",
+        "valid": true,
+        "reply": "```python\ndef move(self, direction):\n    \"\"\"\n    Move the player based on the specified direction and check if the game is won.\n    :param direction: str, the direction of the player's movement. \n        It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n    :return: True if the game is won, False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n    >>> game.print_map()\n    # # # # # \n    # O     #\n    #   X   #\n    #     G #\n    # # # # #\n    >>> game.move('d')\n    False\n    >>> game.move('s')   \n    False\n    >>> game.move('a')   \n    False\n    >>> game.move('s') \n    False\n    >>> game.move('d') \n    True\n    \"\"\"\n    dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n    dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n    \n    new_row = self.player_row + dr[direction]\n    new_col = self.player_col + dc[direction]\n    \n    if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n        return False\n    \n    row_str = self.map[new_row]\n    cell_char = row_str[new_col]\n    \n    if cell_char == '#':\n        return False\n    \n    if cell_char == 'X':\n        push_row = new_row + dr[direction]\n        push_col = new_col + dc[direction]\n        \n        if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n            return False\n        \n        push_row_str = self.map[push_row]\n        push_char = push_row_str[push_col]\n        \n        if push_char != 'G' and push_char != ' ' and push_char != 'o' and push_char != 'x' and push_char != 'O' and push_char != 'X':\n            return False\n        \n        self.boxes = [(r, c) for r, c in self.boxes if (r, c) != (new_row, new_col)]\n        self.boxes.append((push_row, push_col))\n        del self.boxes[self.boxes.index((new_row, new_col))]\n    \n    self.player_row = new_row\n    self.player_col = new_col\n    \n    self.check_win()\n    return self.is_game_over\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1185,
+        "cached_tokens": 0,
+        "completion_tokens": 1744,
+        "reasoning_tokens": 1073,
+        "cost": 0.000318725
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "When the player tries to push a box, the code removes that box from `self.boxes`, appends its new position, then tries to delete the old position again; this raises `ValueError`. Also, movement checks the unchanged map for boxes, so it will not recognize boxes after they move. Update the box list once and use its current positions when checking moves.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "When the player tries to push a box, the code removes that box from `self.boxes`, appends its new position, then tries to delete the old position again; this raises `ValueError`. Also, movement checks the unchanged map for boxes, so it will not recognize boxes after they move. Update the box list once and use its current positions when checking moves.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1818,
+            "cached_tokens": 0,
+            "completion_tokens": 283,
+            "reasoning_tokens": 189,
+            "cost": 0.0003233
+          }
+        ],
+        "prompt_tokens": 1818,
+        "cached_tokens": 0,
+        "completion_tokens": 283,
+        "reasoning_tokens": 189,
+        "cost": 0.0003233
+      },
+      "revision": {
+        "code": "def move(self, direction):\n    \"\"\"\n    Move the player based on the specified direction and check if the game is won.\n    :param direction: str, the direction of the player's movement. \n        It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n    :return: True if the game is won, False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n    >>> game.print_map()\n    # # # # # \n    # O     #\n    #   X   #\n    #     G #\n    # # # # #\n    >>> game.move('d')\n    False\n    >>> game.move('s')   \n    False\n    >>> game.move('a')   \n    False\n    >>> game.move('s') \n    False\n    >>> game.move('d') \n    True\n    \"\"\"\n    dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n    dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n\n    new_row = self.player_row + dr[direction]\n    new_col = self.player_col + dc[direction]\n\n    if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n        return False\n\n    # Convert coordinates back to row string for access\n    next_cell = self.map[new_row][new_col]\n\n    if next_cell == '#':\n        return False\n\n    if next_cell == 'X':\n        # There's a box here, try to push it\n        push_row = new_row + dr[direction]\n        push_col = new_col + dc[direction]\n\n        if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n            return False\n\n        # Check if we can push further\n        push_cell = self.map[push_row][push_col]\n\n        if push_cell == '#':\n            return False\n\n        # Find the index of this box in our boxes list\n        box_idx = None\n        for i, (br, bc) in enumerate(self.boxes):\n            if br == new_row and bc == new_col:\n                box_idx = i\n                break\n\n        if box_idx is not None:\n            # Update box position\n            self.boxes[box_idx] = (push_row, push_col)\n\n    # Clear old player position\n    self.map[self.player_row] = list(self.map[self.player_row])\n    self.map[self.player_row][self.player_col] = ' '\n\n    # Update player position\n    self.player_row = new_row\n    self.player_col = new_col\n\n    # Mark new player position\n    self.map[self.player_row] = list(self.map[self.player_row])\n    self.map[self.player_row][self.player_col] = 'o'\n\n    # Check if game is won\n    self.check_win()\n    return self.is_game_over",
+        "valid": true,
+        "reply": "```python\ndef move(self, direction):\n    \"\"\"\n    Move the player based on the specified direction and check if the game is won.\n    :param direction: str, the direction of the player's movement. \n        It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n    :return: True if the game is won, False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n    >>> game.print_map()\n    # # # # # \n    # O     #\n    #   X   #\n    #     G #\n    # # # # #\n    >>> game.move('d')\n    False\n    >>> game.move('s')   \n    False\n    >>> game.move('a')   \n    False\n    >>> game.move('s') \n    False\n    >>> game.move('d') \n    True\n    \"\"\"\n    dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n    dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n    \n    new_row = self.player_row + dr[direction]\n    new_col = self.player_col + dc[direction]\n    \n    if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n        return False\n    \n    # Convert coordinates back to row string for access\n    next_cell = self.map[new_row][new_col]\n    \n    if next_cell == '#':\n        return False\n    \n    if next_cell == 'X':\n        # There's a box here, try to push it\n        push_row = new_row + dr[direction]\n        push_col = new_col + dc[direction]\n        \n        if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n            return False\n        \n        # Check if we can push further\n        push_cell = self.map[push_row][push_col]\n        \n        if push_cell == '#':\n            return False\n        \n        # Find the index of this box in our boxes list\n        box_idx = None\n        for i, (br, bc) in enumerate(self.boxes):\n            if br == new_row and bc == new_col:\n                box_idx = i\n                break\n        \n        if box_idx is not None:\n            # Update box position\n            self.boxes[box_idx] = (push_row, push_col)\n    \n    # Clear old player position\n    self.map[self.player_row] = list(self.map[self.player_row])\n    self.map[self.player_row][self.player_col] = ' '\n    \n    # Update player position\n    self.player_row = new_row\n    self.player_col = new_col\n    \n    # Mark new player position\n    self.map[self.player_row] = list(self.map[self.player_row])\n    self.map[self.player_row][self.player_col] = 'o'\n    \n    # Check if game is won\n    self.check_win()\n    return self.is_game_over\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1828,
+        "cached_tokens": 1152,
+        "completion_tokens": 1615,
+        "reasoning_tokens": 785,
+        "cost": 0.000347463
+      },
+      "final_code": "def move(self, direction):\n    \"\"\"\n    Move the player based on the specified direction and check if the game is won.\n    :param direction: str, the direction of the player's movement. \n        It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n    :return: True if the game is won, False otherwise.\n    >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n    >>> game.print_map()\n    # # # # # \n    # O     #\n    #   X   #\n    #     G #\n    # # # # #\n    >>> game.move('d')\n    False\n    >>> game.move('s')   \n    False\n    >>> game.move('a')   \n    False\n    >>> game.move('s') \n    False\n    >>> game.move('d') \n    True\n    \"\"\"\n    dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n    dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n\n    new_row = self.player_row + dr[direction]\n    new_col = self.player_col + dc[direction]\n\n    if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n        return False\n\n    # Convert coordinates back to row string for access\n    next_cell = self.map[new_row][new_col]\n\n    if next_cell == '#':\n        return False\n\n    if next_cell == 'X':\n        # There's a box here, try to push it\n        push_row = new_row + dr[direction]\n        push_col = new_col + dc[direction]\n\n        if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n            return False\n\n        # Check if we can push further\n        push_cell = self.map[push_row][push_col]\n\n        if push_cell == '#':\n            return False\n\n        # Find the index of this box in our boxes list\n        box_idx = None\n        for i, (br, bc) in enumerate(self.boxes):\n            if br == new_row and bc == new_col:\n                box_idx = i\n                break\n\n        if box_idx is not None:\n            # Update box position\n            self.boxes[box_idx] = (push_row, push_col)\n\n    # Clear old player position\n    self.map[self.player_row] = list(self.map[self.player_row])\n    self.map[self.player_row][self.player_col] = ' '\n\n    # Update player position\n    self.player_row = new_row\n    self.player_col = new_col\n\n    # Mark new player position\n    self.map[self.player_row] = list(self.map[self.player_row])\n    self.map[self.player_row][self.player_col] = 'o'\n\n    # Check if game is won\n    self.check_win()\n    return self.is_game_over",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "PushBoxGameTestInitGame": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "PushBoxGameTestCheckWin": {
+      "status": "ok",
+      "tests": 2,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "PushBoxGameTestMove": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 2,
+      "passed": false
+    }
+  },
+  "tests": {
+    "PushBoxGameTestInitGame": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "PushBoxGameTestCheckWin": {
+      "status": "ok",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "PushBoxGameTestMove": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 1,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass PushBoxGame: \n    def __init__(self, map):\n        \"\"\"\n        Initialize the push box game with the map and various attributes.\n        :param map: list[str], the map of the push box game, represented as a list of strings. \n            Each character on the map represents a different element, including the following:\n            - '#' represents a wall that neither the player nor the box can pass through;\n            - 'O' represents the initial position of the player;\n            - 'G' represents the target position;\n            - 'X' represents the initial position of the box.\n        >>> map = [\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]   \n        >>> game = PushBoxGame(map)                \n        \"\"\"\n        self.map = map\n        self.player_row = 0\n        self.player_col = 0\n        self.targets = []\n        self.boxes = []\n        self.target_count = 0\n        self.is_game_over = False\n        self.init_game()\n\n    def init_game(self):\n        \"\"\"\n        Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.targets\n        [(3, 3)]\n        >>> game.boxes\n        [(2, 2)]\n        >>> game.player_row\n        1\n        >>> game.player_col\n        1\n        \"\"\"\n        self.targets = []\n        self.boxes = []\n\n        for row_idx, row_str in enumerate(self.map):\n            for col_idx, char in enumerate(row_str):\n                if char == 'O':\n                    self.player_row = row_idx\n                    self.player_col = col_idx\n                elif char == 'X':\n                    self.boxes.append((row_idx, col_idx))\n                elif char == 'G':\n                    self.targets.append((row_idx, col_idx))\n\n        self.target_count = len(self.targets)\n\n    def check_win(self):\n        \"\"\"\n        Check if the game is won. The game is won when all the boxes are placed on target positions.\n        And update the value of self.is_game_over.\n        :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.check_win()\n        \"\"\"\n        boxes_on_targets = sum(1 for box in self.boxes if box in self.targets)\n        self.is_game_over = (len(self.boxes) == len(self.targets) and boxes_on_targets == len(self.boxes))\n        return self.is_game_over\n\n    def move(self, direction):\n        \"\"\"\n        Move the player based on the specified direction and check if the game is won.\n        :param direction: str, the direction of the player's movement. \n            It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n        :return: True if the game is won, False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n        >>> game.print_map()\n        # # # # # \n        # O     #\n        #   X   #\n        #     G #\n        # # # # #\n        >>> game.move('d')\n        False\n        >>> game.move('s')   \n        False\n        >>> game.move('a')   \n        False\n        >>> game.move('s') \n        False\n        >>> game.move('d') \n        True\n        \"\"\"\n        dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n        dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n\n        new_row = self.player_row + dr[direction]\n        new_col = self.player_col + dc[direction]\n\n        if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n            return False\n\n        row_str = self.map[new_row]\n        cell_char = row_str[new_col]\n\n        if cell_char == '#':\n            return False\n\n        if cell_char == 'X':\n            push_row = new_row + dr[direction]\n            push_col = new_col + dc[direction]\n\n            if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n                return False\n\n            push_row_str = self.map[push_row]\n            push_char = push_row_str[push_col]\n\n            if push_char != 'G' and push_char != ' ' and push_char != 'o' and push_char != 'x' and push_char != 'O' and push_char != 'X':\n                return False\n\n            self.boxes = [(r, c) for r, c in self.boxes if (r, c) != (new_row, new_col)]\n            self.boxes.append((push_row, push_col))\n            del self.boxes[self.boxes.index((new_row, new_col))]\n\n        self.player_row = new_row\n        self.player_col = new_col\n\n        self.check_win()\n        return self.is_game_over\n",
+  "source": "\n\nclass PushBoxGame: \n    def __init__(self, map):\n        \"\"\"\n        Initialize the push box game with the map and various attributes.\n        :param map: list[str], the map of the push box game, represented as a list of strings. \n            Each character on the map represents a different element, including the following:\n            - '#' represents a wall that neither the player nor the box can pass through;\n            - 'O' represents the initial position of the player;\n            - 'G' represents the target position;\n            - 'X' represents the initial position of the box.\n        >>> map = [\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]   \n        >>> game = PushBoxGame(map)                \n        \"\"\"\n        self.map = map\n        self.player_row = 0\n        self.player_col = 0\n        self.targets = []\n        self.boxes = []\n        self.target_count = 0\n        self.is_game_over = False\n        self.init_game()\n\n    def init_game(self):\n        \"\"\"\n        Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.targets\n        [(3, 3)]\n        >>> game.boxes\n        [(2, 2)]\n        >>> game.player_row\n        1\n        >>> game.player_col\n        1\n        \"\"\"\n        self.targets = []\n        self.boxes = []\n\n        for row_idx, row_str in enumerate(self.map):\n            for col_idx, char in enumerate(row_str):\n                if char == 'O':\n                    self.player_row = row_idx\n                    self.player_col = col_idx\n                elif char == 'X':\n                    self.boxes.append((row_idx, col_idx))\n                elif char == 'G':\n                    self.targets.append((row_idx, col_idx))\n\n        self.target_count = len(self.targets)\n\n    def check_win(self):\n        \"\"\"\n        Check if the game is won. The game is won when all the boxes are placed on target positions.\n        And update the value of self.is_game_over.\n        :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.check_win()\n        \"\"\"\n        self.is_game_over = len(self.boxes) == len(self.targets) and all(box in self.targets for box in self.boxes)\n        return self.is_game_over\n\n    def move(self, direction):\n        \"\"\"\n        Move the player based on the specified direction and check if the game is won.\n        :param direction: str, the direction of the player's movement. \n            It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n        :return: True if the game is won, False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n        >>> game.print_map()\n        # # # # # \n        # O     #\n        #   X   #\n        #     G #\n        # # # # #\n        >>> game.move('d')\n        False\n        >>> game.move('s')   \n        False\n        >>> game.move('a')   \n        False\n        >>> game.move('s') \n        False\n        >>> game.move('d') \n        True\n        \"\"\"\n        dr = {'w': -1, 's': 1, 'a': 0, 'd': 0}\n        dc = {'w': 0, 's': 0, 'a': -1, 'd': 1}\n\n        new_row = self.player_row + dr[direction]\n        new_col = self.player_col + dc[direction]\n\n        if new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0]):\n            return False\n\n        # Convert coordinates back to row string for access\n        next_cell = self.map[new_row][new_col]\n\n        if next_cell == '#':\n            return False\n\n        if next_cell == 'X':\n            # There's a box here, try to push it\n            push_row = new_row + dr[direction]\n            push_col = new_col + dc[direction]\n\n            if push_row < 0 or push_row >= len(self.map) or push_col < 0 or push_col >= len(self.map[0]):\n                return False\n\n            # Check if we can push further\n            push_cell = self.map[push_row][push_col]\n\n            if push_cell == '#':\n                return False\n\n            # Find the index of this box in our boxes list\n            box_idx = None\n            for i, (br, bc) in enumerate(self.boxes):\n                if br == new_row and bc == new_col:\n                    box_idx = i\n                    break\n\n            if box_idx is not None:\n                # Update box position\n                self.boxes[box_idx] = (push_row, push_col)\n\n        # Clear old player position\n        self.map[self.player_row] = list(self.map[self.player_row])\n        self.map[self.player_row][self.player_col] = ' '\n\n        # Update player position\n        self.player_row = new_row\n        self.player_col = new_col\n\n        # Mark new player position\n        self.map[self.player_row] = list(self.map[self.player_row])\n        self.map[self.player_row][self.player_col] = 'o'\n\n        # Check if game is won\n        self.check_win()\n        return self.is_game_over\n"
+}

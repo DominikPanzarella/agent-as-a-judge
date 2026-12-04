@@ -1,0 +1,309 @@
+{
+  "task_id": "ClassEval_13",
+  "class_name": "BookManagement",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "add_book",
+      "first": {
+        "code": "def add_book(self, title, quantity=1):\n    \"\"\"\n    Add one or several books to inventory which is sorted by book title.\n    :param title: str, the book title\n    :param quantity: int, default value is 1.\n    \"\"\"\n    if title in self.inventory:\n        self.inventory[title] += quantity\n    else:\n        self.inventory[title] = quantity",
+        "valid": true,
+        "reply": "```python\n    def add_book(self, title, quantity=1):\n        \"\"\"\n        Add one or several books to inventory which is sorted by book title.\n        :param title: str, the book title\n        :param quantity: int, default value is 1.\n        \"\"\"\n        if title in self.inventory:\n            self.inventory[title] += quantity\n        else:\n            self.inventory[title] = quantity\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 526,
+        "cached_tokens": 0,
+        "completion_tokens": 398,
+        "reasoning_tokens": 338,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method adds the requested quantity to an existing title or creates a new inventory entry, matching the documented behavior. The docstring specifies no validation for title or quantity, so no additional handling is required.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method adds the requested quantity to an existing title or creates a new inventory entry, matching the documented behavior. The docstring specifies no validation for title or quantity, so no additional handling is required.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 708,
+            "cached_tokens": 0,
+            "completion_tokens": 56,
+            "reasoning_tokens": 0,
+            "cost": 9.88e-05
+          }
+        ],
+        "prompt_tokens": 708,
+        "cached_tokens": 0,
+        "completion_tokens": 56,
+        "reasoning_tokens": 0,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": null,
+      "final_code": "def add_book(self, title, quantity=1):\n    \"\"\"\n    Add one or several books to inventory which is sorted by book title.\n    :param title: str, the book title\n    :param quantity: int, default value is 1.\n    \"\"\"\n    if title in self.inventory:\n        self.inventory[title] += quantity\n    else:\n        self.inventory[title] = quantity",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "remove_book",
+      "first": {
+        "code": "def remove_book(self, title, quantity):\n    \"\"\"\n    Remove one or several books from inventory which is sorted by book title.\n    Raise false while get invalid input.\n    :param title: str, the book title\n    :param quantity: int\n    \"\"\"\n    if not isinstance(title, str) or not isinstance(quantity, int):\n        return False\n\n    if title not in self.inventory or self.inventory[title] < quantity:\n        return False\n\n    self.inventory[title] -= quantity\n    return True",
+        "valid": true,
+        "reply": "```python\ndef remove_book(self, title, quantity):\n    \"\"\"\n    Remove one or several books from inventory which is sorted by book title.\n    Raise false while get invalid input.\n    :param title: str, the book title\n    :param quantity: int\n    \"\"\"\n    if not isinstance(title, str) or not isinstance(quantity, int):\n        return False\n    \n    if title not in self.inventory or self.inventory[title] < quantity:\n        return False\n    \n    self.inventory[title] -= quantity\n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 627,
+        "cached_tokens": 0,
+        "completion_tokens": 528,
+        "reasoning_tokens": 475,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "Negative quantities pass the validation, and subtracting one increases the book's inventory instead of removing books. Reject quantities less than zero (or otherwise enforce a positive quantity) before updating the inventory.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "Negative quantities pass the validation, and subtracting one increases the book's inventory instead of removing books. Reject quantities less than zero (or otherwise enforce a positive quantity) before updating the inventory.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 825,
+            "cached_tokens": 0,
+            "completion_tokens": 186,
+            "reasoning_tokens": 129,
+            "cost": 0.0001755
+          }
+        ],
+        "prompt_tokens": 825,
+        "cached_tokens": 0,
+        "completion_tokens": 186,
+        "reasoning_tokens": 129,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "def remove_book(self, title, quantity):\n    \"\"\"\n    Remove one or several books from inventory which is sorted by book title.\n    Raise false while get invalid input.\n    :param title: str, the book title\n    :param quantity: int\n    \"\"\"\n    if not isinstance(title, str) or not isinstance(quantity, int):\n        raise ValueError(\"Invalid title or quantity type\")\n\n    if quantity <= 0:\n        raise ValueError(\"Quantity must be positive\")\n\n    if title not in self.inventory:\n        raise ValueError(\"Title not found in inventory\")\n\n    if self.inventory[title] < quantity:\n        raise ValueError(\"Insufficient quantity\")\n\n    self.inventory[title] -= quantity\n\n    if self.inventory[title] == 0:\n        del self.inventory[title]\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef remove_book(self, title, quantity):\n    \"\"\"\n    Remove one or several books from inventory which is sorted by book title.\n    Raise false while get invalid input.\n    :param title: str, the book title\n    :param quantity: int\n    \"\"\"\n    if not isinstance(title, str) or not isinstance(quantity, int):\n        raise ValueError(\"Invalid title or quantity type\")\n    \n    if quantity <= 0:\n        raise ValueError(\"Quantity must be positive\")\n    \n    if title not in self.inventory:\n        raise ValueError(\"Title not found in inventory\")\n    \n    if self.inventory[title] < quantity:\n        raise ValueError(\"Insufficient quantity\")\n    \n    self.inventory[title] -= quantity\n    \n    if self.inventory[title] == 0:\n        del self.inventory[title]\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 784,
+        "cached_tokens": 0,
+        "completion_tokens": 743,
+        "reasoning_tokens": 655,
+        "cost": 0.000159515
+      },
+      "final_code": "def remove_book(self, title, quantity):\n    \"\"\"\n    Remove one or several books from inventory which is sorted by book title.\n    Raise false while get invalid input.\n    :param title: str, the book title\n    :param quantity: int\n    \"\"\"\n    if not isinstance(title, str) or not isinstance(quantity, int):\n        raise ValueError(\"Invalid title or quantity type\")\n\n    if quantity <= 0:\n        raise ValueError(\"Quantity must be positive\")\n\n    if title not in self.inventory:\n        raise ValueError(\"Title not found in inventory\")\n\n    if self.inventory[title] < quantity:\n        raise ValueError(\"Insufficient quantity\")\n\n    self.inventory[title] -= quantity\n\n    if self.inventory[title] == 0:\n        del self.inventory[title]\n\n    return True",
+      "passed_first": false,
+      "passed": true
+    },
+    {
+      "method_name": "view_inventory",
+      "first": {
+        "code": "def view_inventory(self):\n    \"\"\"\n    Get the inventory of the Book Management.\n    :return self.inventory: dictionary, {title(str): quantity(int), ...}\n    >>> bookManagement = BookManagement()\n    >>> bookManagement.add_book(\"book1\", 1)\n    >>> bookManagement.add_book(\"book2\", 1)\n    >>> bookManagement.view_inventory()\n    {'book1': 1, 'book2': 1}\n    \"\"\"\n    return self.inventory",
+        "valid": true,
+        "reply": "```python\n    def view_inventory(self):\n        \"\"\"\n        Get the inventory of the Book Management.\n        :return self.inventory: dictionary, {title(str): quantity(int), ...}\n        >>> bookManagement = BookManagement()\n        >>> bookManagement.add_book(\"book1\", 1)\n        >>> bookManagement.add_book(\"book2\", 1)\n        >>> bookManagement.view_inventory()\n        {'book1': 1, 'book2': 1}\n        \"\"\"\n        return self.inventory\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 804,
+        "cached_tokens": 0,
+        "completion_tokens": 287,
+        "reasoning_tokens": 211,
+        "cost": 0.000104215
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns `self.inventory`, matching the documented dictionary result and the example. It uses a field initialized by the constructor and does not otherwise conflict with the class methods.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns `self.inventory`, matching the documented dictionary result and the example. It uses a field initialized by the constructor and does not otherwise conflict with the class methods.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 981,
+            "cached_tokens": 0,
+            "completion_tokens": 50,
+            "reasoning_tokens": 0,
+            "cost": 0.0001231
+          }
+        ],
+        "prompt_tokens": 981,
+        "cached_tokens": 0,
+        "completion_tokens": 50,
+        "reasoning_tokens": 0,
+        "cost": 0.0001231
+      },
+      "revision": null,
+      "final_code": "def view_inventory(self):\n    \"\"\"\n    Get the inventory of the Book Management.\n    :return self.inventory: dictionary, {title(str): quantity(int), ...}\n    >>> bookManagement = BookManagement()\n    >>> bookManagement.add_book(\"book1\", 1)\n    >>> bookManagement.add_book(\"book2\", 1)\n    >>> bookManagement.view_inventory()\n    {'book1': 1, 'book2': 1}\n    \"\"\"\n    return self.inventory",
+      "passed_first": false,
+      "passed": true
+    },
+    {
+      "method_name": "view_book_quantity",
+      "first": {
+        "code": "def view_book_quantity(self, title):\n    \"\"\"\n    Get the quantity of a book.\n    :param title: str, the title of the book.\n    :return quantity: the quantity of this book title. return 0 when the title does not exist in self.invenroty\n    >>> bookManagement = BookManagement()\n    >>> bookManagement.add_book(\"book1\", 1)\n    >>> bookManagement.view_book_quantity(\"book3\")\n    0\n    \"\"\"\n    return self.inventory.get(title, 0)",
+        "valid": true,
+        "reply": "```python\ndef view_book_quantity(self, title):\n    \"\"\"\n    Get the quantity of a book.\n    :param title: str, the title of the book.\n    :return quantity: the quantity of this book title. return 0 when the title does not exist in self.invenroty\n    >>> bookManagement = BookManagement()\n    >>> bookManagement.add_book(\"book1\", 1)\n    >>> bookManagement.view_book_quantity(\"book3\")\n    0\n    \"\"\"\n    return self.inventory.get(title, 0)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 911,
+        "cached_tokens": 0,
+        "completion_tokens": 625,
+        "reasoning_tokens": 539,
+        "cost": 0.00015556
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns the stored quantity for an existing title and 0 when the title is absent, as documented. Since the documented title is a string and the inventory is a dictionary, this is correct.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns the stored quantity for an existing title and 0 when the title is absent, as documented. Since the documented title is a string and the inventory is a dictionary, this is correct.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1090,
+            "cached_tokens": 0,
+            "completion_tokens": 102,
+            "reasoning_tokens": 44,
+            "cost": 0.00016
+          }
+        ],
+        "prompt_tokens": 1090,
+        "cached_tokens": 0,
+        "completion_tokens": 102,
+        "reasoning_tokens": 44,
+        "cost": 0.00016
+      },
+      "revision": null,
+      "final_code": "def view_book_quantity(self, title):\n    \"\"\"\n    Get the quantity of a book.\n    :param title: str, the title of the book.\n    :return quantity: the quantity of this book title. return 0 when the title does not exist in self.invenroty\n    >>> bookManagement = BookManagement()\n    >>> bookManagement.add_book(\"book1\", 1)\n    >>> bookManagement.view_book_quantity(\"book3\")\n    0\n    \"\"\"\n    return self.inventory.get(title, 0)",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": true,
+  "tests_first": {
+    "BookManagementTestAddBook": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BookManagementTestRemoveBook": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 4,
+      "errors": 0,
+      "passed": false
+    },
+    "BookManagementTestViewInventory": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "BookManagementTestViewBookQuantity": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BookManagementTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "BookManagementTestAddBook": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BookManagementTestRemoveBook": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BookManagementTestViewInventory": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BookManagementTestViewBookQuantity": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BookManagementTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass BookManagement: \n    def __init__(self):\n        \"\"\"\n        Initialize the inventory of Book Manager.\n        \"\"\"\n        self.inventory = {}\n\n    def add_book(self, title, quantity=1):\n        \"\"\"\n        Add one or several books to inventory which is sorted by book title.\n        :param title: str, the book title\n        :param quantity: int, default value is 1.\n        \"\"\"\n        if title in self.inventory:\n            self.inventory[title] += quantity\n        else:\n            self.inventory[title] = quantity\n\n    def remove_book(self, title, quantity):\n        \"\"\"\n        Remove one or several books from inventory which is sorted by book title.\n        Raise false while get invalid input.\n        :param title: str, the book title\n        :param quantity: int\n        \"\"\"\n        if not isinstance(title, str) or not isinstance(quantity, int):\n            return False\n\n        if title not in self.inventory or self.inventory[title] < quantity:\n            return False\n\n        self.inventory[title] -= quantity\n        return True\n\n    def view_inventory(self):\n        \"\"\"\n        Get the inventory of the Book Management.\n        :return self.inventory: dictionary, {title(str): quantity(int), ...}\n        >>> bookManagement = BookManagement()\n        >>> bookManagement.add_book(\"book1\", 1)\n        >>> bookManagement.add_book(\"book2\", 1)\n        >>> bookManagement.view_inventory()\n        {'book1': 1, 'book2': 1}\n        \"\"\"\n        return self.inventory\n\n    def view_book_quantity(self, title):\n        \"\"\"\n        Get the quantity of a book.\n        :param title: str, the title of the book.\n        :return quantity: the quantity of this book title. return 0 when the title does not exist in self.invenroty\n        >>> bookManagement = BookManagement()\n        >>> bookManagement.add_book(\"book1\", 1)\n        >>> bookManagement.view_book_quantity(\"book3\")\n        0\n        \"\"\"\n        return self.inventory.get(title, 0)\n",
+  "source": "\n\nclass BookManagement: \n    def __init__(self):\n        \"\"\"\n        Initialize the inventory of Book Manager.\n        \"\"\"\n        self.inventory = {}\n\n    def add_book(self, title, quantity=1):\n        \"\"\"\n        Add one or several books to inventory which is sorted by book title.\n        :param title: str, the book title\n        :param quantity: int, default value is 1.\n        \"\"\"\n        if title in self.inventory:\n            self.inventory[title] += quantity\n        else:\n            self.inventory[title] = quantity\n\n    def remove_book(self, title, quantity):\n        \"\"\"\n        Remove one or several books from inventory which is sorted by book title.\n        Raise false while get invalid input.\n        :param title: str, the book title\n        :param quantity: int\n        \"\"\"\n        if not isinstance(title, str) or not isinstance(quantity, int):\n            raise ValueError(\"Invalid title or quantity type\")\n\n        if quantity <= 0:\n            raise ValueError(\"Quantity must be positive\")\n\n        if title not in self.inventory:\n            raise ValueError(\"Title not found in inventory\")\n\n        if self.inventory[title] < quantity:\n            raise ValueError(\"Insufficient quantity\")\n\n        self.inventory[title] -= quantity\n\n        if self.inventory[title] == 0:\n            del self.inventory[title]\n\n        return True\n\n    def view_inventory(self):\n        \"\"\"\n        Get the inventory of the Book Management.\n        :return self.inventory: dictionary, {title(str): quantity(int), ...}\n        >>> bookManagement = BookManagement()\n        >>> bookManagement.add_book(\"book1\", 1)\n        >>> bookManagement.add_book(\"book2\", 1)\n        >>> bookManagement.view_inventory()\n        {'book1': 1, 'book2': 1}\n        \"\"\"\n        return self.inventory\n\n    def view_book_quantity(self, title):\n        \"\"\"\n        Get the quantity of a book.\n        :param title: str, the title of the book.\n        :return quantity: the quantity of this book title. return 0 when the title does not exist in self.invenroty\n        >>> bookManagement = BookManagement()\n        >>> bookManagement.add_book(\"book1\", 1)\n        >>> bookManagement.view_book_quantity(\"book3\")\n        0\n        \"\"\"\n        return self.inventory.get(title, 0)\n"
+}

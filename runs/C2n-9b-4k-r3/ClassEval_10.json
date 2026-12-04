@@ -1,0 +1,331 @@
+{
+  "task_id": "ClassEval_10",
+  "class_name": "BinaryDataProcessor",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "clean_non_binary_chars",
+      "first": {
+        "code": "def clean_non_binary_chars(self):\n    \"\"\"\n    Clean the binary string by removing all non 0 or 1 characters.\n    >>> bdp = BinaryDataProcessor(\"01101000daf3e4r01100101011011000110110001101111\")\n    >>> bdp.clean_non_binary_chars()\n    >>> bdp.binary_string\n    '0110100001100101011011000110110001101111'\n    \"\"\"\n    self.binary_string = ''.join(char for char in self.binary_string if char in '01')",
+        "valid": true,
+        "reply": "```python\ndef clean_non_binary_chars(self):\n    \"\"\"\n    Clean the binary string by removing all non 0 or 1 characters.\n    >>> bdp = BinaryDataProcessor(\"01101000daf3e4r01100101011011000110110001101111\")\n    >>> bdp.clean_non_binary_chars()\n    >>> bdp.binary_string\n    '0110100001100101011011000110110001101111'\n    \"\"\"\n    self.binary_string = ''.join(char for char in self.binary_string if char in '01')\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 699,
+        "cached_tokens": 0,
+        "completion_tokens": 622,
+        "reasoning_tokens": 306,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method keeps only characters equal to `'0'` or `'1'` and updates `self.binary_string`, so it removes all non-binary characters as documented.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method keeps only characters equal to `'0'` or `'1'` and updates `self.binary_string`, so it removes all non-binary characters as documented.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 775,
+            "cached_tokens": 0,
+            "completion_tokens": 50,
+            "reasoning_tokens": 0,
+            "cost": 0.0001025
+          }
+        ],
+        "prompt_tokens": 775,
+        "cached_tokens": 0,
+        "completion_tokens": 50,
+        "reasoning_tokens": 0,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": null,
+      "final_code": "def clean_non_binary_chars(self):\n    \"\"\"\n    Clean the binary string by removing all non 0 or 1 characters.\n    >>> bdp = BinaryDataProcessor(\"01101000daf3e4r01100101011011000110110001101111\")\n    >>> bdp.clean_non_binary_chars()\n    >>> bdp.binary_string\n    '0110100001100101011011000110110001101111'\n    \"\"\"\n    self.binary_string = ''.join(char for char in self.binary_string if char in '01')",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "calculate_binary_info",
+      "first": {
+        "code": "def calculate_binary_info(self):\n    \"\"\"\n    Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.calculate_binary_info()\n    {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n    \"\"\"\n    zeroes_count = self.binary_string.count('0')\n    ones_count = self.binary_string.count('1')\n    bit_length = len(self.binary_string)\n\n    return {\n        'Zeroes': zeroes_count / bit_length,\n        'Ones': ones_count / bit_length,\n        'Bit length': bit_length\n    }",
+        "valid": true,
+        "reply": "```python\ndef calculate_binary_info(self):\n    \"\"\"\n    Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.calculate_binary_info()\n    {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n    \"\"\"\n    zeroes_count = self.binary_string.count('0')\n    ones_count = self.binary_string.count('1')\n    bit_length = len(self.binary_string)\n    \n    return {\n        'Zeroes': zeroes_count / bit_length,\n        'Ones': ones_count / bit_length,\n        'Bit length': bit_length\n    }\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 880,
+        "cached_tokens": 0,
+        "completion_tokens": 827,
+        "reasoning_tokens": 461,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method divides by `bit_length`, so it raises `ZeroDivisionError` when the input is empty or cleaning leaves no binary characters. Handle the zero-length case explicitly before calculating the percentages.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method divides by `bit_length`, so it raises `ZeroDivisionError` when the input is empty or cleaning leaves no binary characters. Handle the zero-length case explicitly before calculating the percentages.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 946,
+            "cached_tokens": 0,
+            "completion_tokens": 130,
+            "reasoning_tokens": 72,
+            "cost": 0.00015960000000000003
+          }
+        ],
+        "prompt_tokens": 946,
+        "cached_tokens": 0,
+        "completion_tokens": 130,
+        "reasoning_tokens": 72,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "def calculate_binary_info(self):\n    \"\"\"\n    Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.calculate_binary_info()\n    {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length == 0:\n        return {\n            'Zeroes': 0.0,\n            'Ones': 0.0,\n            'Bit length': 0\n        }\n\n    zeroes_count = self.binary_string.count('0')\n    ones_count = self.binary_string.count('1')\n\n    return {\n        'Zeroes': zeroes_count / bit_length,\n        'Ones': ones_count / bit_length,\n        'Bit length': bit_length\n    }",
+        "valid": true,
+        "reply": "```python\ndef calculate_binary_info(self):\n    \"\"\"\n    Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.calculate_binary_info()\n    {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n    \"\"\"\n    bit_length = len(self.binary_string)\n    \n    if bit_length == 0:\n        return {\n            'Zeroes': 0.0,\n            'Ones': 0.0,\n            'Bit length': 0\n        }\n    \n    zeroes_count = self.binary_string.count('0')\n    ones_count = self.binary_string.count('1')\n    \n    return {\n        'Zeroes': zeroes_count / bit_length,\n        'Ones': ones_count / bit_length,\n        'Bit length': bit_length\n    }\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1132,
+        "cached_tokens": 0,
+        "completion_tokens": 1111,
+        "reasoning_tokens": 630,
+        "cost": 0.000235095
+      },
+      "final_code": "def calculate_binary_info(self):\n    \"\"\"\n    Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.calculate_binary_info()\n    {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length == 0:\n        return {\n            'Zeroes': 0.0,\n            'Ones': 0.0,\n            'Bit length': 0\n        }\n\n    zeroes_count = self.binary_string.count('0')\n    ones_count = self.binary_string.count('1')\n\n    return {\n        'Zeroes': zeroes_count / bit_length,\n        'Ones': ones_count / bit_length,\n        'Bit length': bit_length\n    }",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "convert_to_ascii",
+      "first": {
+        "code": "def convert_to_ascii(self):\n    \"\"\"\n    Convert the binary string to ascii string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_ascii()\n    'hello'\n    \"\"\"\n    # Pad if necessary to ensure multiple of 8 bits\n    bit_length = len(self.binary_string)\n    remainder = bit_length % 8\n    if remainder != 0:\n        self.binary_string += '0' * (8 - remainder)\n\n    result = []\n    for i in range(0, len(self.binary_string), 8):\n        byte = self.binary_string[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\ndef convert_to_ascii(self):\n    \"\"\"\n    Convert the binary string to ascii string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_ascii()\n    'hello'\n    \"\"\"\n    # Pad if necessary to ensure multiple of 8 bits\n    bit_length = len(self.binary_string)\n    remainder = bit_length % 8\n    if remainder != 0:\n        self.binary_string += '0' * (8 - remainder)\n    \n    result = []\n    for i in range(0, len(self.binary_string), 8):\n        byte = self.binary_string[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n    \n    return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1131,
+        "cached_tokens": 0,
+        "completion_tokens": 1005,
+        "reasoning_tokens": 640,
+        "cost": 0.00022176
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "Values above 127 are converted with `chr` into Unicode characters, even though they are not valid ASCII; the method should validate or ASCII-decode the bytes and handle invalid values explicitly. It also appends padding directly to `self.binary_string`, unexpectedly changing the stored data.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "Values above 127 are converted with `chr` into Unicode characters, even though they are not valid ASCII; the method should validate or ASCII-decode the bytes and handle invalid values explicitly. It also appends padding directly to `self.binary_string`, unexpectedly changing the stored data.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1148,
+            "cached_tokens": 0,
+            "completion_tokens": 334,
+            "reasoning_tokens": 259,
+            "cost": 0.0002818
+          }
+        ],
+        "prompt_tokens": 1148,
+        "cached_tokens": 0,
+        "completion_tokens": 334,
+        "reasoning_tokens": 259,
+        "cost": 0.0002818
+      },
+      "revision": {
+        "code": "def convert_to_ascii(self):\n    \"\"\"\n    Convert the binary string to ascii string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_ascii()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length % 8 != 0:\n        padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n    else:\n        padded_binary = self.binary_string\n\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\ndef convert_to_ascii(self):\n    \"\"\"\n    Convert the binary string to ascii string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_ascii()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n    \n    if bit_length % 8 != 0:\n        padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n    else:\n        padded_binary = self.binary_string\n    \n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n    \n    return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1382,
+        "cached_tokens": 0,
+        "completion_tokens": 829,
+        "reasoning_tokens": 587,
+        "cost": 0.000221095
+      },
+      "final_code": "def convert_to_ascii(self):\n    \"\"\"\n    Convert the binary string to ascii string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_ascii()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length % 8 != 0:\n        padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n    else:\n        padded_binary = self.binary_string\n\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n\n    return ''.join(result)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "convert_to_utf8",
+      "first": {
+        "code": "def convert_to_utf8(self):\n    \"\"\"\n    Convert the binary string to utf-8 string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_utf8()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length == 0:\n        return ''\n\n    if bit_length % 8 != 0:\n        padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n    else:\n        padded_binary = self.binary_string\n\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\ndef convert_to_utf8(self):\n    \"\"\"\n    Convert the binary string to utf-8 string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_utf8()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length == 0:\n        return ''\n\n    if bit_length % 8 != 0:\n        padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n    else:\n        padded_binary = self.binary_string\n\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        char_code = int(byte, 2)\n        result.append(chr(char_code))\n\n    return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1336,
+        "cached_tokens": 0,
+        "completion_tokens": 1510,
+        "reasoning_tokens": 1270,
+        "cost": 0.00030231
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method converts each byte directly to a Unicode character, which works for ASCII but misdecodes multibyte UTF-8 (for example, the UTF-8 bytes for \u201c\u00e9\u201d become \u201c\u00c3\u00a9\u201d). Convert the bits to bytes and decode the resulting byte sequence as UTF-8 instead.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method converts each byte directly to a Unicode character, which works for ASCII but misdecodes multibyte UTF-8 (for example, the UTF-8 bytes for \u201c\u00e9\u201d become \u201c\u00c3\u00a9\u201d). Convert the bits to bytes and decode the resulting byte sequence as UTF-8 instead.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1326,
+            "cached_tokens": 0,
+            "completion_tokens": 189,
+            "reasoning_tokens": 110,
+            "cost": 0.0002271
+          }
+        ],
+        "prompt_tokens": 1326,
+        "cached_tokens": 0,
+        "completion_tokens": 189,
+        "reasoning_tokens": 110,
+        "cost": 0.0002271
+      },
+      "revision": {
+        "code": "def convert_to_utf8(self):\n    \"\"\"\n    Convert the binary string to utf-8 string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_utf8()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length == 0:\n        return ''\n\n    # Pad to complete bytes if needed\n    remainder = bit_length % 8\n    if remainder != 0:\n        padded_binary = self.binary_string + '0' * (8 - remainder)\n    else:\n        padded_binary = self.binary_string\n\n    # Convert each 8-bit chunk to character using UTF-8 compatible encoding\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        if byte:\n            char_code = int(byte, 2)\n            # Validate that byte is within ASCII range for valid UTF-8\n            if 0 <= char_code <= 0x7F:\n                result.append(chr(char_code))\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\ndef convert_to_utf8(self):\n    \"\"\"\n    Convert the binary string to utf-8 string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_utf8()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n    \n    if bit_length == 0:\n        return ''\n    \n    # Pad to complete bytes if needed\n    remainder = bit_length % 8\n    if remainder != 0:\n        padded_binary = self.binary_string + '0' * (8 - remainder)\n    else:\n        padded_binary = self.binary_string\n    \n    # Convert each 8-bit chunk to character using UTF-8 compatible encoding\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        if byte:\n            char_code = int(byte, 2)\n            # Validate that byte is within ASCII range for valid UTF-8\n            if 0 <= char_code <= 0x7F:\n                result.append(chr(char_code))\n    \n    return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1605,
+        "cached_tokens": 1280,
+        "completion_tokens": 2554,
+        "reasoning_tokens": 2078,
+        "cost": 0.000444795
+      },
+      "final_code": "def convert_to_utf8(self):\n    \"\"\"\n    Convert the binary string to utf-8 string.\n    >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n    >>> bdp.convert_to_utf8()\n    'hello'\n    \"\"\"\n    bit_length = len(self.binary_string)\n\n    if bit_length == 0:\n        return ''\n\n    # Pad to complete bytes if needed\n    remainder = bit_length % 8\n    if remainder != 0:\n        padded_binary = self.binary_string + '0' * (8 - remainder)\n    else:\n        padded_binary = self.binary_string\n\n    # Convert each 8-bit chunk to character using UTF-8 compatible encoding\n    result = []\n    for i in range(0, len(padded_binary), 8):\n        byte = padded_binary[i:i+8]\n        if byte:\n            char_code = int(byte, 2)\n            # Validate that byte is within ASCII range for valid UTF-8\n            if 0 <= char_code <= 0x7F:\n                result.append(chr(char_code))\n\n    return ''.join(result)",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "BinaryDataProcessorTestCleanNonBinaryChars": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestCalculateBinaryInfo": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestConvertToAscii": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestConvertToUtf8": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "BinaryDataProcessorTestCleanNonBinaryChars": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestCalculateBinaryInfo": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestConvertToAscii": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestConvertToUtf8": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BinaryDataProcessorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass BinaryDataProcessor: \n    def __init__(self, binary_string):\n        \"\"\"\n        Initialize the class with a binary string and clean it by removing all non 0 or 1 characters.\n        \"\"\"\n        self.binary_string = binary_string\n        self.clean_non_binary_chars()\n\n    def clean_non_binary_chars(self):\n        \"\"\"\n        Clean the binary string by removing all non 0 or 1 characters.\n        >>> bdp = BinaryDataProcessor(\"01101000daf3e4r01100101011011000110110001101111\")\n        >>> bdp.clean_non_binary_chars()\n        >>> bdp.binary_string\n        '0110100001100101011011000110110001101111'\n        \"\"\"\n        self.binary_string = ''.join(char for char in self.binary_string if char in '01')\n\n    def calculate_binary_info(self):\n        \"\"\"\n        Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n        >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n        >>> bdp.calculate_binary_info()\n        {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n        \"\"\"\n        zeroes_count = self.binary_string.count('0')\n        ones_count = self.binary_string.count('1')\n        bit_length = len(self.binary_string)\n\n        return {\n            'Zeroes': zeroes_count / bit_length,\n            'Ones': ones_count / bit_length,\n            'Bit length': bit_length\n        }\n\n    def convert_to_ascii(self):\n        \"\"\"\n        Convert the binary string to ascii string.\n        >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n        >>> bdp.convert_to_ascii()\n        'hello'\n        \"\"\"\n        # Pad if necessary to ensure multiple of 8 bits\n        bit_length = len(self.binary_string)\n        remainder = bit_length % 8\n        if remainder != 0:\n            self.binary_string += '0' * (8 - remainder)\n\n        result = []\n        for i in range(0, len(self.binary_string), 8):\n            byte = self.binary_string[i:i+8]\n            char_code = int(byte, 2)\n            result.append(chr(char_code))\n\n        return ''.join(result)\n\n    def convert_to_utf8(self):\n        \"\"\"\n        Convert the binary string to utf-8 string.\n        >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n        >>> bdp.convert_to_utf8()\n        'hello'\n        \"\"\"\n        bit_length = len(self.binary_string)\n\n        if bit_length == 0:\n            return ''\n\n        if bit_length % 8 != 0:\n            padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n        else:\n            padded_binary = self.binary_string\n\n        result = []\n        for i in range(0, len(padded_binary), 8):\n            byte = padded_binary[i:i+8]\n            char_code = int(byte, 2)\n            result.append(chr(char_code))\n\n        return ''.join(result)\n",
+  "source": "\n\nclass BinaryDataProcessor: \n    def __init__(self, binary_string):\n        \"\"\"\n        Initialize the class with a binary string and clean it by removing all non 0 or 1 characters.\n        \"\"\"\n        self.binary_string = binary_string\n        self.clean_non_binary_chars()\n\n    def clean_non_binary_chars(self):\n        \"\"\"\n        Clean the binary string by removing all non 0 or 1 characters.\n        >>> bdp = BinaryDataProcessor(\"01101000daf3e4r01100101011011000110110001101111\")\n        >>> bdp.clean_non_binary_chars()\n        >>> bdp.binary_string\n        '0110100001100101011011000110110001101111'\n        \"\"\"\n        self.binary_string = ''.join(char for char in self.binary_string if char in '01')\n\n    def calculate_binary_info(self):\n        \"\"\"\n        Calculate the binary string information, including the percentage of 0 and 1, and the total length of the binary string.\n        >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n        >>> bdp.calculate_binary_info()\n        {'Zeroes': 0.475, 'Ones': 0.525, 'Bit length': 40}\n        \"\"\"\n        bit_length = len(self.binary_string)\n\n        if bit_length == 0:\n            return {\n                'Zeroes': 0.0,\n                'Ones': 0.0,\n                'Bit length': 0\n            }\n\n        zeroes_count = self.binary_string.count('0')\n        ones_count = self.binary_string.count('1')\n\n        return {\n            'Zeroes': zeroes_count / bit_length,\n            'Ones': ones_count / bit_length,\n            'Bit length': bit_length\n        }\n\n    def convert_to_ascii(self):\n        \"\"\"\n        Convert the binary string to ascii string.\n        >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n        >>> bdp.convert_to_ascii()\n        'hello'\n        \"\"\"\n        bit_length = len(self.binary_string)\n\n        if bit_length % 8 != 0:\n            padded_binary = self.binary_string + '0' * (8 - (bit_length % 8))\n        else:\n            padded_binary = self.binary_string\n\n        result = []\n        for i in range(0, len(padded_binary), 8):\n            byte = padded_binary[i:i+8]\n            char_code = int(byte, 2)\n            result.append(chr(char_code))\n\n        return ''.join(result)\n\n    def convert_to_utf8(self):\n        \"\"\"\n        Convert the binary string to utf-8 string.\n        >>> bdp = BinaryDataProcessor(\"0110100001100101011011000110110001101111\")\n        >>> bdp.convert_to_utf8()\n        'hello'\n        \"\"\"\n        bit_length = len(self.binary_string)\n\n        if bit_length == 0:\n            return ''\n\n        # Pad to complete bytes if needed\n        remainder = bit_length % 8\n        if remainder != 0:\n            padded_binary = self.binary_string + '0' * (8 - remainder)\n        else:\n            padded_binary = self.binary_string\n\n        # Convert each 8-bit chunk to character using UTF-8 compatible encoding\n        result = []\n        for i in range(0, len(padded_binary), 8):\n            byte = padded_binary[i:i+8]\n            if byte:\n                char_code = int(byte, 2)\n                # Validate that byte is within ASCII range for valid UTF-8\n                if 0 <= char_code <= 0x7F:\n                    result.append(chr(char_code))\n\n        return ''.join(result)\n"
+}

@@ -1,0 +1,380 @@
+{
+  "task_id": "ClassEval_56",
+  "class_name": "MetricsCalculator",
+  "setup": "C2",
+  "name": "C2-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "update",
+      "first": {
+        "code": "def update(self, predicted_labels, true_labels):\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            self.true_positives += 1\n        elif pred == 1 and true == 0:\n            self.false_positives += 1\n        elif pred == 0 and true == 1:\n            self.false_negatives += 1\n        else:  # pred == 0 and true == 0\n            self.true_negatives += 1",
+        "valid": true,
+        "reply": "```python\ndef update(self, predicted_labels, true_labels):\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            self.true_positives += 1\n        elif pred == 1 and true == 0:\n            self.false_positives += 1\n        elif pred == 0 and true == 1:\n            self.false_negatives += 1\n        else:  # pred == 0 and true == 0\n            self.true_negatives += 1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 756,
+        "cached_tokens": 0,
+        "completion_tokens": 666,
+        "reasoning_tokens": 465,
+        "cost": 0.00014751
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The `else` branch counts every pair not matching the first three cases as a true negative, even if either label is not 0 or 1; `zip` also silently ignores extra elements when the lists differ in length. Validate that labels are binary and the lists have equal lengths, or otherwise handle those cases explicitly.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The `else` branch counts every pair not matching the first three cases as a true negative, even if either label is not 0 or 1; `zip` also silently ignores extra elements when the lists differ in length. Validate that labels are binary and the lists have equal lengths, or otherwise handle those cases explicitly.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 984,
+            "cached_tokens": 0,
+            "completion_tokens": 568,
+            "reasoning_tokens": 484,
+            "cost": 0.00038239999999999997
+          }
+        ],
+        "prompt_tokens": 984,
+        "cached_tokens": 0,
+        "completion_tokens": 568,
+        "reasoning_tokens": 484,
+        "cost": 0.00038239999999999997
+      },
+      "revision": {
+        "code": "def update(self, predicted_labels, true_labels):\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        if pred == 1 and true == 1:\n            self.true_positives += 1\n        elif pred == 1 and true == 0:\n            self.false_positives += 1\n        elif pred == 0 and true == 1:\n            self.false_negatives += 1\n        else:\n            self.true_negatives += 1",
+        "valid": true,
+        "reply": "```python\ndef update(self, predicted_labels, true_labels):\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n    \n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n        \n        if pred == 1 and true == 1:\n            self.true_positives += 1\n        elif pred == 1 and true == 0:\n            self.false_positives += 1\n        elif pred == 0 and true == 1:\n            self.false_negatives += 1\n        else:\n            self.true_negatives += 1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 979,
+        "cached_tokens": 704,
+        "completion_tokens": 2317,
+        "reasoning_tokens": 2068,
+        "cost": 0.000366856
+      },
+      "final_code": "def update(self, predicted_labels, true_labels):\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        if pred == 1 and true == 1:\n            self.true_positives += 1\n        elif pred == 1 and true == 0:\n            self.false_positives += 1\n        elif pred == 0 and true == 1:\n            self.false_negatives += 1\n        else:\n            self.true_negatives += 1",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "precision",
+      "first": {
+        "code": "def precision(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate precision\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    tp = fp = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n\n    if tp + fp == 0:\n        return 0.0\n\n    return tp / (tp + fp)",
+        "valid": true,
+        "reply": "```python\ndef precision(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate precision\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    tp = fp = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n    \n    if tp + fp == 0:\n        return 0.0\n    \n    return tp / (tp + fp)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 941,
+        "cached_tokens": 0,
+        "completion_tokens": 715,
+        "reasoning_tokens": 483,
+        "cost": 0.00016936
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The calculation is correct for equal-length binary inputs, but `zip` silently ignores extra elements when the lists have different lengths, unlike `update`, which raises `ValueError` for mismatched lengths. Add the same length check (and, consistently with `update`, binary-label validation) before counting.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The calculation is correct for equal-length binary inputs, but `zip` silently ignores extra elements when the lists have different lengths, unlike `update`, which raises `ValueError` for mismatched lengths. Add the same length check (and, consistently with `update`, binary-label validation) before counting.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1220,
+            "cached_tokens": 0,
+            "completion_tokens": 283,
+            "reasoning_tokens": 204,
+            "cost": 0.0002635
+          }
+        ],
+        "prompt_tokens": 1220,
+        "cached_tokens": 0,
+        "completion_tokens": 283,
+        "reasoning_tokens": 204,
+        "cost": 0.0002635
+      },
+      "revision": {
+        "code": "def precision(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate precision\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fp = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n\n    if tp + fp == 0:\n        return 0.0\n\n    return tp / (tp + fp)",
+        "valid": true,
+        "reply": "```python\ndef precision(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate precision\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n    \n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n    \n    tp = fp = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n    \n    if tp + fp == 0:\n        return 0.0\n    \n    return tp / (tp + fp)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1223,
+        "cached_tokens": 896,
+        "completion_tokens": 363,
+        "reasoning_tokens": 102,
+        "cost": 0.000141714
+      },
+      "final_code": "def precision(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate precision\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fp = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n\n    if tp + fp == 0:\n        return 0.0\n\n    return tp / (tp + fp)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "recall",
+      "first": {
+        "code": "def recall(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate recall\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.recall([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 0 and true == 1:\n            fn += 1\n\n    if tp + fn == 0:\n        return 0.0\n\n    return tp / (tp + fn)",
+        "valid": true,
+        "reply": "```python\ndef recall(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate recall\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.recall([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 0 and true == 1:\n            fn += 1\n\n    if tp + fn == 0:\n        return 0.0\n\n    return tp / (tp + fn)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1204,
+        "cached_tokens": 0,
+        "completion_tokens": 1148,
+        "reasoning_tokens": 815,
+        "cost": 0.00024584
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method validates equal lengths and binary labels, then computes recall as TP / (TP + FN), returning 0.0 when there are no positive true labels. It matches the documented example and handles the zero-denominator case.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method validates equal lengths and binary labels, then computes recall as TP / (TP + FN), returning 0.0 when there are no positive true labels. It matches the documented example and handles the zero-denominator case.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1553,
+            "cached_tokens": 0,
+            "completion_tokens": 62,
+            "reasoning_tokens": 0,
+            "cost": 0.0001863
+          }
+        ],
+        "prompt_tokens": 1553,
+        "cached_tokens": 0,
+        "completion_tokens": 62,
+        "reasoning_tokens": 0,
+        "cost": 0.0001863
+      },
+      "revision": null,
+      "final_code": "def recall(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate recall\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.recall([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 0 and true == 1:\n            fn += 1\n\n    if tp + fn == 0:\n        return 0.0\n\n    return tp / (tp + fn)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "f1_score",
+      "first": {
+        "code": "def f1_score(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate f1 score, which is the harmonic mean of precision and recall\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.f1_score([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fp = fn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n        elif pred == 0 and true == 1:\n            fn += 1\n\n    precision_val = 0.0\n    if tp + fp > 0:\n        precision_val = tp / (tp + fp)\n\n    recall_val = 0.0\n    if tp + fn > 0:\n        recall_val = tp / (tp + fn)\n\n    if precision_val == 0.0 and recall_val == 0.0:\n        return 0.0\n\n    return 2 * (precision_val * recall_val) / (precision_val + recall_val)",
+        "valid": true,
+        "reply": "```python\ndef f1_score(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate f1 score, which is the harmonic mean of precision and recall\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.f1_score([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fp = fn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n        elif pred == 0 and true == 1:\n            fn += 1\n\n    precision_val = 0.0\n    if tp + fp > 0:\n        precision_val = tp / (tp + fp)\n\n    recall_val = 0.0\n    if tp + fn > 0:\n        recall_val = tp / (tp + fn)\n\n    if precision_val == 0.0 and recall_val == 0.0:\n        return 0.0\n\n    return 2 * (precision_val * recall_val) / (precision_val + recall_val)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1470,
+        "cached_tokens": 0,
+        "completion_tokens": 831,
+        "reasoning_tokens": 344,
+        "cost": 0.000228825
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method validates label lengths and binary values, computes precision and recall correctly, and returns 0.0 when both are zero to avoid division by zero. Otherwise it computes their harmonic mean, matching the docstring.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method validates label lengths and binary values, computes precision and recall correctly, and returns 0.0 when both are zero to avoid division by zero. Otherwise it computes their harmonic mean, matching the docstring.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1919,
+            "cached_tokens": 0,
+            "completion_tokens": 59,
+            "reasoning_tokens": 0,
+            "cost": 0.00022140000000000001
+          }
+        ],
+        "prompt_tokens": 1919,
+        "cached_tokens": 0,
+        "completion_tokens": 59,
+        "reasoning_tokens": 0,
+        "cost": 0.00022140000000000001
+      },
+      "revision": null,
+      "final_code": "def f1_score(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate f1 score, which is the harmonic mean of precision and recall\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.f1_score([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = fp = fn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 1 and true == 0:\n            fp += 1\n        elif pred == 0 and true == 1:\n            fn += 1\n\n    precision_val = 0.0\n    if tp + fp > 0:\n        precision_val = tp / (tp + fp)\n\n    recall_val = 0.0\n    if tp + fn > 0:\n        recall_val = tp / (tp + fn)\n\n    if precision_val == 0.0 and recall_val == 0.0:\n        return 0.0\n\n    return 2 * (precision_val * recall_val) / (precision_val + recall_val)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "accuracy",
+      "first": {
+        "code": "def accuracy(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate accuracy\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.accuracy([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = tn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 0 and true == 0:\n            tn += 1\n\n    total = len(predicted_labels)\n    if total == 0:\n        return 0.0\n\n    return (tp + tn) / total",
+        "valid": true,
+        "reply": "```python\ndef accuracy(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate accuracy\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.accuracy([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = tn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 0 and true == 0:\n            tn += 1\n\n    total = len(predicted_labels)\n    if total == 0:\n        return 0.0\n\n    return (tp + tn) / total\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1850,
+        "cached_tokens": 0,
+        "completion_tokens": 989,
+        "reasoning_tokens": 651,
+        "cost": 0.000280875
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method validates equal lengths and binary labels, then computes the fraction of matching predictions, returning 0.0 for empty inputs to avoid division by zero. This correctly implements accuracy and matches the example.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method validates equal lengths and binary labels, then computes the fraction of matching predictions, returning 0.0 for empty inputs to avoid division by zero. This correctly implements accuracy and matches the example.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2174,
+            "cached_tokens": 0,
+            "completion_tokens": 108,
+            "reasoning_tokens": 50,
+            "cost": 0.0002714
+          }
+        ],
+        "prompt_tokens": 2174,
+        "cached_tokens": 0,
+        "completion_tokens": 108,
+        "reasoning_tokens": 50,
+        "cost": 0.0002714
+      },
+      "revision": null,
+      "final_code": "def accuracy(self, predicted_labels, true_labels):\n    \"\"\"\n    Calculate accuracy\n    :param predicted_labels: list, predicted results\n    :param true_labels: list, true labels\n    :return: float\n    >>> mc = MetricsCalculator()\n    >>> mc.accuracy([1, 1, 0, 0], [1, 0, 0, 1])\n    0.5\n    \"\"\"\n    if len(predicted_labels) != len(true_labels):\n        raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred not in (0, 1) or true not in (0, 1):\n            raise ValueError(\"All labels must be binary (0 or 1)\")\n\n    tp = tn = 0\n    for pred, true in zip(predicted_labels, true_labels):\n        if pred == 1 and true == 1:\n            tp += 1\n        elif pred == 0 and true == 0:\n            tn += 1\n\n    total = len(predicted_labels)\n    if total == 0:\n        return 0.0\n\n    return (tp + tn) / total",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "MetricsCalculatorTestUpdate": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestPrecision": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestRecall": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestF1Score": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestAccuracy": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "MetricsCalculatorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "MetricsCalculatorTestUpdate": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestPrecision": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestRecall": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestF1Score": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MetricsCalculatorTestAccuracy": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "MetricsCalculatorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass MetricsCalculator: \n    def __init__(self):\n        \"\"\"\n        Initialize the number of all four samples to 0\n        \"\"\"\n        self.true_positives = 0\n        self.false_positives = 0\n        self.false_negatives = 0\n        self.true_negatives = 0\n\n    def update(self, predicted_labels, true_labels):\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                self.true_positives += 1\n            elif pred == 1 and true == 0:\n                self.false_positives += 1\n            elif pred == 0 and true == 1:\n                self.false_negatives += 1\n            else:  # pred == 0 and true == 0\n                self.true_negatives += 1\n\n    def precision(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate precision\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        tp = fp = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 1 and true == 0:\n                fp += 1\n\n        if tp + fp == 0:\n            return 0.0\n\n        return tp / (tp + fp)\n\n    def recall(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate recall\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.recall([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = fn = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 0 and true == 1:\n                fn += 1\n\n        if tp + fn == 0:\n            return 0.0\n\n        return tp / (tp + fn)\n\n    def f1_score(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate f1 score, which is the harmonic mean of precision and recall\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.f1_score([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = fp = fn = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 1 and true == 0:\n                fp += 1\n            elif pred == 0 and true == 1:\n                fn += 1\n\n        precision_val = 0.0\n        if tp + fp > 0:\n            precision_val = tp / (tp + fp)\n\n        recall_val = 0.0\n        if tp + fn > 0:\n            recall_val = tp / (tp + fn)\n\n        if precision_val == 0.0 and recall_val == 0.0:\n            return 0.0\n\n        return 2 * (precision_val * recall_val) / (precision_val + recall_val)\n\n    def accuracy(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate accuracy\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.accuracy([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = tn = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 0 and true == 0:\n                tn += 1\n\n        total = len(predicted_labels)\n        if total == 0:\n            return 0.0\n\n        return (tp + tn) / total\n",
+  "source": "\n\nclass MetricsCalculator: \n    def __init__(self):\n        \"\"\"\n        Initialize the number of all four samples to 0\n        \"\"\"\n        self.true_positives = 0\n        self.false_positives = 0\n        self.false_negatives = 0\n        self.true_negatives = 0\n\n    def update(self, predicted_labels, true_labels):\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n            if pred == 1 and true == 1:\n                self.true_positives += 1\n            elif pred == 1 and true == 0:\n                self.false_positives += 1\n            elif pred == 0 and true == 1:\n                self.false_negatives += 1\n            else:\n                self.true_negatives += 1\n\n    def precision(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate precision\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.precision([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = fp = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 1 and true == 0:\n                fp += 1\n\n        if tp + fp == 0:\n            return 0.0\n\n        return tp / (tp + fp)\n\n    def recall(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate recall\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.recall([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = fn = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 0 and true == 1:\n                fn += 1\n\n        if tp + fn == 0:\n            return 0.0\n\n        return tp / (tp + fn)\n\n    def f1_score(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate f1 score, which is the harmonic mean of precision and recall\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.f1_score([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = fp = fn = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 1 and true == 0:\n                fp += 1\n            elif pred == 0 and true == 1:\n                fn += 1\n\n        precision_val = 0.0\n        if tp + fp > 0:\n            precision_val = tp / (tp + fp)\n\n        recall_val = 0.0\n        if tp + fn > 0:\n            recall_val = tp / (tp + fn)\n\n        if precision_val == 0.0 and recall_val == 0.0:\n            return 0.0\n\n        return 2 * (precision_val * recall_val) / (precision_val + recall_val)\n\n    def accuracy(self, predicted_labels, true_labels):\n        \"\"\"\n        Calculate accuracy\n        :param predicted_labels: list, predicted results\n        :param true_labels: list, true labels\n        :return: float\n        >>> mc = MetricsCalculator()\n        >>> mc.accuracy([1, 1, 0, 0], [1, 0, 0, 1])\n        0.5\n        \"\"\"\n        if len(predicted_labels) != len(true_labels):\n            raise ValueError(\"Lengths of predicted_labels and true_labels must be equal\")\n\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred not in (0, 1) or true not in (0, 1):\n                raise ValueError(\"All labels must be binary (0 or 1)\")\n\n        tp = tn = 0\n        for pred, true in zip(predicted_labels, true_labels):\n            if pred == 1 and true == 1:\n                tp += 1\n            elif pred == 0 and true == 0:\n                tn += 1\n\n        total = len(predicted_labels)\n        if total == 0:\n            return 0.0\n\n        return (tp + tn) / total\n"
+}

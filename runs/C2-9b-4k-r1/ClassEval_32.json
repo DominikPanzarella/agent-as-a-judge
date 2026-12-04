@@ -1,0 +1,222 @@
+{
+  "task_id": "ClassEval_32",
+  "class_name": "DecryptionUtils",
+  "setup": "C2",
+  "name": "C2-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "caesar_decipher",
+      "first": {
+        "code": "def caesar_decipher(self, ciphertext, shift):\n    \"\"\"\n    Deciphers the given ciphertext using the Caesar cipher\n    :param ciphertext: The ciphertext to decipher,str.\n    :param shift: The shift to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.caesar_decipher('ifmmp', 1)\n    'hello'\n    \"\"\"\n    plaintext = []\n    for char in ciphertext:\n        if char.isalpha():\n            if char.isupper():\n                shifted = (ord(char) - ord('A') - shift) % 26\n                decoded = chr(ord('A') + shifted)\n            else:\n                shifted = (ord(char) - ord('a') - shift) % 26\n                decoded = chr(ord('a') + shifted)\n            plaintext.append(decoded)\n        else:\n            plaintext.append(char)\n    return ''.join(plaintext)",
+        "valid": true,
+        "reply": "\n\n```python\ndef caesar_decipher(self, ciphertext, shift):\n    \"\"\"\n    Deciphers the given ciphertext using the Caesar cipher\n    :param ciphertext: The ciphertext to decipher,str.\n    :param shift: The shift to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.caesar_decipher('ifmmp', 1)\n    'hello'\n    \"\"\"\n    plaintext = []\n    for char in ciphertext:\n        if char.isalpha():\n            if char.isupper():\n                shifted = (ord(char) - ord('A') - shift) % 26\n                decoded = chr(ord('A') + shifted)\n            else:\n                shifted = (ord(char) - ord('a') - shift) % 26\n                decoded = chr(ord('a') + shifted)\n            plaintext.append(decoded)\n        else:\n            plaintext.append(char)\n    return ''.join(plaintext)\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 506,
+        "cached_tokens": 0,
+        "completion_tokens": 872,
+        "reasoning_tokens": 607,
+        "cost": 0.0001814
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`str.isalpha()` is true for Unicode letters, but the shift calculation assumes ASCII `A`\u2013`Z`/`a`\u2013`z`, so a character such as `\u00e9` is incorrectly changed to an ASCII letter. Restrict the cipher logic to ASCII letters and leave other characters unchanged.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`str.isalpha()` is true for Unicode letters, but the shift calculation assumes ASCII `A`\u2013`Z`/`a`\u2013`z`, so a character such as `\u00e9` is incorrectly changed to an ASCII letter. Restrict the cipher logic to ASCII letters and leave other characters unchanged.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 813,
+            "cached_tokens": 0,
+            "completion_tokens": 414,
+            "reasoning_tokens": 333,
+            "cost": 0.0002883
+          }
+        ],
+        "prompt_tokens": 813,
+        "cached_tokens": 0,
+        "completion_tokens": 414,
+        "reasoning_tokens": 333,
+        "cost": 0.0002883
+      },
+      "revision": {
+        "code": "def caesar_decipher(self, ciphertext, shift):\n    \"\"\"\n    Deciphers the given ciphertext using the Caesar cipher\n    :param ciphertext: The ciphertext to decipher,str.\n    :param shift: The shift to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.caesar_decipher('ifmmp', 1)\n    'hello'\n    \"\"\"\n    plaintext = []\n    for char in ciphertext:\n        if 'A' <= char <= 'Z':\n            shifted = (ord(char) - ord('A') - shift) % 26\n            decoded = chr(ord('A') + shifted)\n            plaintext.append(decoded)\n        elif 'a' <= char <= 'z':\n            shifted = (ord(char) - ord('a') - shift) % 26\n            decoded = chr(ord('a') + shifted)\n            plaintext.append(decoded)\n        else:\n            plaintext.append(char)\n    return ''.join(plaintext)",
+        "valid": true,
+        "reply": "```python\ndef caesar_decipher(self, ciphertext, shift):\n    \"\"\"\n    Deciphers the given ciphertext using the Caesar cipher\n    :param ciphertext: The ciphertext to decipher,str.\n    :param shift: The shift to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.caesar_decipher('ifmmp', 1)\n    'hello'\n    \"\"\"\n    plaintext = []\n    for char in ciphertext:\n        if 'A' <= char <= 'Z':\n            shifted = (ord(char) - ord('A') - shift) % 26\n            decoded = chr(ord('A') + shifted)\n            plaintext.append(decoded)\n        elif 'a' <= char <= 'z':\n            shifted = (ord(char) - ord('a') - shift) % 26\n            decoded = chr(ord('a') + shifted)\n            plaintext.append(decoded)\n        else:\n            plaintext.append(char)\n    return ''.join(plaintext)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 832,
+        "cached_tokens": 0,
+        "completion_tokens": 609,
+        "reasoning_tokens": 396,
+        "cost": 0.000146845
+      },
+      "final_code": "def caesar_decipher(self, ciphertext, shift):\n    \"\"\"\n    Deciphers the given ciphertext using the Caesar cipher\n    :param ciphertext: The ciphertext to decipher,str.\n    :param shift: The shift to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.caesar_decipher('ifmmp', 1)\n    'hello'\n    \"\"\"\n    plaintext = []\n    for char in ciphertext:\n        if 'A' <= char <= 'Z':\n            shifted = (ord(char) - ord('A') - shift) % 26\n            decoded = chr(ord('A') + shifted)\n            plaintext.append(decoded)\n        elif 'a' <= char <= 'z':\n            shifted = (ord(char) - ord('a') - shift) % 26\n            decoded = chr(ord('a') + shifted)\n            plaintext.append(decoded)\n        else:\n            plaintext.append(char)\n    return ''.join(plaintext)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "vigenere_decipher",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 747,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3631,
+        "cost": 0.000563495
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "rail_fence_decipher",
+      "first": {
+        "code": "def rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n    \"\"\"\n    if rails <= 1 or len(encrypted_text) == 0:\n        return encrypted_text\n\n    n = len(encrypted_text)\n    rails_chars = [[] for _ in range(rails)]\n\n    def get_rail_index():\n        cycle_len = 2 * (rails - 1)\n        index = 0\n        while True:\n            yield index % cycle_len\n\n    rail_counts = [0] * rails\n    for i in range(n):\n        idx = i // (2 * (rails - 1)) % rails\n        # Actually need to track the pattern properly\n        pass",
+        "valid": true,
+        "reply": "```python\ndef rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n    \"\"\"\n    if rails <= 1 or len(encrypted_text) == 0:\n        return encrypted_text\n    \n    n = len(encrypted_text)\n    rails_chars = [[] for _ in range(rails)]\n    \n    def get_rail_index():\n        cycle_len = 2 * (rails - 1)\n        index = 0\n        while True:\n            yield index % cycle_len\n            \n    rail_counts = [0] * rails\n    for i in range(n):\n        idx = i // (2 * (rails - 1)) % rails\n        # Actually need to track the pattern properly\n        pass\n\n# Let's rebuild this more carefully\n\ncycle_len = 2 * (rails - 1)\nrail_indices = []\nfor i in range(n):\n    pos = i % cycle_len\n    if pos < rails:\n        rail_idx = pos\n    else:\n        rail_idx = cycle_len - pos\n    rail_indices.append(rail_idx)\n\nfor i, char in enumerate(encrypted_text):\n    rail_indices[i]\n\n# Fill each rail with correct characters\nrail_chars = [[] for _ in range(rails)]\nchar_count = 0\ncurrent_char_idx = 0\nwhile current_char_idx < n:\n    rail_idx = rail_indices[current_char_idx]\n    rail_chars[rail_idx].append(encrypted_text[current_char_idx])\n    current_char_idx += 1\n\n# Reconstruct plaintext by reading rails in order\nplaintext = []\npos_in_ciphertext = {}\ncurrent_pos = 0\nfor rail_idx in range(rails):\n    for _ in range(len(rail_chars[rail_idx])):\n        rail_chars[rail_idx].pop(0)\n        plaintext.append(encrypted_text[current_pos])\n        current_pos += 1\n\nreturn ''.join(plaintext)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 746,
+        "cached_tokens": 0,
+        "completion_tokens": 1276,
+        "reasoning_tokens": 758,
+        "cost": 0.00022291
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1068,
+            "cached_tokens": 0,
+            "completion_tokens": 20,
+            "reasoning_tokens": 0,
+            "cost": 0.0001168
+          }
+        ],
+        "prompt_tokens": 1068,
+        "cached_tokens": 0,
+        "completion_tokens": 20,
+        "reasoning_tokens": 0,
+        "cost": 0.0001168
+      },
+      "revision": {
+        "code": "def rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n    \"\"\"\n    n = len(encrypted_text)\n    if n == 0 or rails <= 1:\n        return encrypted_text\n\n    cycle_len = 2 * (rails - 1)\n\n    # Assign each character to its rail based on zigzag pattern\n    rail_indices = []\n    for i in range(n):\n        pos_in_cycle = i % cycle_len\n        if pos_in_cycle < rails:\n            rail_indices.append(pos_in_cycle)\n        else:\n            rail_indices.append(cycle_len - pos_in_cycle)\n\n    # Distribute ciphertext characters into rails\n    rails_chars = [[] for _ in range(rails)]\n    for i, char in enumerate(encrypted_text):\n        rails_idx = rail_indices[i]\n        rails_chars[rails_idx].append(char)\n\n    # Reconstruct plaintext by reading rails in order\n    plaintext = []\n    for rail_index in range(rails):\n        plaintext.extend(rails_chars[rail_index])\n\n    return ''.join(plaintext)",
+        "valid": true,
+        "reply": "```python\ndef rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n    \"\"\"\n    n = len(encrypted_text)\n    if n == 0 or rails <= 1:\n        return encrypted_text\n    \n    cycle_len = 2 * (rails - 1)\n    \n    # Assign each character to its rail based on zigzag pattern\n    rail_indices = []\n    for i in range(n):\n        pos_in_cycle = i % cycle_len\n        if pos_in_cycle < rails:\n            rail_indices.append(pos_in_cycle)\n        else:\n            rail_indices.append(cycle_len - pos_in_cycle)\n    \n    # Distribute ciphertext characters into rails\n    rails_chars = [[] for _ in range(rails)]\n    for i, char in enumerate(encrypted_text):\n        rails_idx = rail_indices[i]\n        rails_chars[rails_idx].append(char)\n    \n    # Reconstruct plaintext by reading rails in order\n    plaintext = []\n    for rail_index in range(rails):\n        plaintext.extend(rails_chars[rail_index])\n    \n    return ''.join(plaintext)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1296,
+        "cached_tokens": 704,
+        "completion_tokens": 915,
+        "reasoning_tokens": 454,
+        "cost": 0.000218551
+      },
+      "final_code": "def rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n    \"\"\"\n    n = len(encrypted_text)\n    if n == 0 or rails <= 1:\n        return encrypted_text\n\n    cycle_len = 2 * (rails - 1)\n\n    # Assign each character to its rail based on zigzag pattern\n    rail_indices = []\n    for i in range(n):\n        pos_in_cycle = i % cycle_len\n        if pos_in_cycle < rails:\n            rail_indices.append(pos_in_cycle)\n        else:\n            rail_indices.append(cycle_len - pos_in_cycle)\n\n    # Distribute ciphertext characters into rails\n    rails_chars = [[] for _ in range(rails)]\n    for i, char in enumerate(encrypted_text):\n        rails_idx = rail_indices[i]\n        rails_chars[rails_idx].append(char)\n\n    # Reconstruct plaintext by reading rails in order\n    plaintext = []\n    for rail_index in range(rails):\n        plaintext.extend(rails_chars[rail_index])\n\n    return ''.join(plaintext)",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "DecryptionUtilsTestCaesarDecipher": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DecryptionUtilsTestVigenereDecipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestRailFenceDecipher": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "DecryptionUtilsTestCaesarDecipher": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DecryptionUtilsTestVigenereDecipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestRailFenceDecipher": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass DecryptionUtils: \n    def __init__(self, key):\n        \"\"\"\n        Initializes the decryption utility with a key.\n        :param key: The key to use for decryption,str.\n        \"\"\"\n        self.key = key\n\n    def caesar_decipher(self, ciphertext, shift):\n        \"\"\"\n        Deciphers the given ciphertext using the Caesar cipher\n        :param ciphertext: The ciphertext to decipher,str.\n        :param shift: The shift to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.caesar_decipher('ifmmp', 1)\n        'hello'\n        \"\"\"\n        plaintext = []\n        for char in ciphertext:\n            if char.isalpha():\n                if char.isupper():\n                    shifted = (ord(char) - ord('A') - shift) % 26\n                    decoded = chr(ord('A') + shifted)\n                else:\n                    shifted = (ord(char) - ord('a') - shift) % 26\n                    decoded = chr(ord('a') + shifted)\n                plaintext.append(decoded)\n            else:\n                plaintext.append(char)\n        return ''.join(plaintext)\n\n    def vigenere_decipher(self, ciphertext):\n        return None\n\n    def rail_fence_decipher(self, encrypted_text, rails):\n        \"\"\"\n        Deciphers the given ciphertext using the Rail Fence cipher\n        :param encrypted_text: The ciphertext to decipher,str.\n        :param rails: The number of rails to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n        'Hello, World!'\n        \"\"\"\n        if rails <= 1 or len(encrypted_text) == 0:\n            return encrypted_text\n\n        n = len(encrypted_text)\n        rails_chars = [[] for _ in range(rails)]\n\n        def get_rail_index():\n            cycle_len = 2 * (rails - 1)\n            index = 0\n            while True:\n                yield index % cycle_len\n\n        rail_counts = [0] * rails\n        for i in range(n):\n            idx = i // (2 * (rails - 1)) % rails\n            # Actually need to track the pattern properly\n            pass\n",
+  "source": "\n\nclass DecryptionUtils: \n    def __init__(self, key):\n        \"\"\"\n        Initializes the decryption utility with a key.\n        :param key: The key to use for decryption,str.\n        \"\"\"\n        self.key = key\n\n    def caesar_decipher(self, ciphertext, shift):\n        \"\"\"\n        Deciphers the given ciphertext using the Caesar cipher\n        :param ciphertext: The ciphertext to decipher,str.\n        :param shift: The shift to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.caesar_decipher('ifmmp', 1)\n        'hello'\n        \"\"\"\n        plaintext = []\n        for char in ciphertext:\n            if 'A' <= char <= 'Z':\n                shifted = (ord(char) - ord('A') - shift) % 26\n                decoded = chr(ord('A') + shifted)\n                plaintext.append(decoded)\n            elif 'a' <= char <= 'z':\n                shifted = (ord(char) - ord('a') - shift) % 26\n                decoded = chr(ord('a') + shifted)\n                plaintext.append(decoded)\n            else:\n                plaintext.append(char)\n        return ''.join(plaintext)\n\n    def vigenere_decipher(self, ciphertext):\n        return None\n\n    def rail_fence_decipher(self, encrypted_text, rails):\n        \"\"\"\n        Deciphers the given ciphertext using the Rail Fence cipher\n        :param encrypted_text: The ciphertext to decipher,str.\n        :param rails: The number of rails to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n        'Hello, World!'\n        \"\"\"\n        n = len(encrypted_text)\n        if n == 0 or rails <= 1:\n            return encrypted_text\n\n        cycle_len = 2 * (rails - 1)\n\n        # Assign each character to its rail based on zigzag pattern\n        rail_indices = []\n        for i in range(n):\n            pos_in_cycle = i % cycle_len\n            if pos_in_cycle < rails:\n                rail_indices.append(pos_in_cycle)\n            else:\n                rail_indices.append(cycle_len - pos_in_cycle)\n\n        # Distribute ciphertext characters into rails\n        rails_chars = [[] for _ in range(rails)]\n        for i, char in enumerate(encrypted_text):\n            rails_idx = rail_indices[i]\n            rails_chars[rails_idx].append(char)\n\n        # Reconstruct plaintext by reading rails in order\n        plaintext = []\n        for rail_index in range(rails):\n            plaintext.extend(rails_chars[rail_index])\n\n        return ''.join(plaintext)\n"
+}

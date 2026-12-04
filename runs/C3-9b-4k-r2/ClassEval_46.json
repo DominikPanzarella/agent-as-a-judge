@@ -1,0 +1,190 @@
+{
+  "task_id": "ClassEval_46",
+  "class_name": "Interpolation",
+  "setup": "C3",
+  "name": "C3-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r2",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "interpolate_1d",
+      "first": {
+        "code": "@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n    \"\"\"\n    result = []\n    for xi in x_interp:\n        # Find the index where xi falls in the x array\n        idx = 0\n        while idx < len(x) - 1 and x[idx + 1] <= xi:\n            idx += 1\n\n        # Get the surrounding points\n        x0, x1 = x[idx], x[idx + 1]\n        y0, y1 = y[idx], y[idx + 1]\n\n        # Handle edge case where x points are equal\n        if x1 == x0:\n            result.append(y0)\n        else:\n            # Apply linear interpolation formula\n            yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n            result.append(yi)\n\n    return result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n    \"\"\"\n    result = []\n    for xi in x_interp:\n        # Find the index where xi falls in the x array\n        idx = 0\n        while idx < len(x) - 1 and x[idx + 1] <= xi:\n            idx += 1\n        \n        # Get the surrounding points\n        x0, x1 = x[idx], x[idx + 1]\n        y0, y1 = y[idx], y[idx + 1]\n        \n        # Handle edge case where x points are equal\n        if x1 == x0:\n            result.append(y0)\n        else:\n            # Apply linear interpolation formula\n            yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n            result.append(yi)\n    \n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 549,
+        "cached_tokens": 0,
+        "completion_tokens": 993,
+        "reasoning_tokens": 501,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "When `x_interp` equals the last x-coordinate (or lies beyond it), the loop advances `idx` to the final index and `x[idx + 1]` raises `IndexError`. Handle the endpoint explicitly or choose a valid final interval; also define how out-of-range queries should be handled.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "When `x_interp` equals the last x-coordinate (or lies beyond it), the loop advances `idx` to the final index and `x[idx + 1]` raises `IndexError`. Handle the endpoint explicitly or choose a valid final interval; also define how out-of-range queries should be handled.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 971,
+            "cached_tokens": 0,
+            "completion_tokens": 180,
+            "reasoning_tokens": 99,
+            "cost": 0.00018710000000000002
+          }
+        ],
+        "prompt_tokens": 971,
+        "cached_tokens": 0,
+        "completion_tokens": 180,
+        "reasoning_tokens": 99,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n    \"\"\"\n    result = []\n    n = len(x) - 1\n\n    for xi in x_interp:\n        # Clamp out-of-range values to valid endpoints\n        if xi <= x[0]:\n            yi = y[0]\n        elif xi >= x[n]:\n            yi = y[n]\n        else:\n            # Find the interval containing xi\n            idx = 0\n            while idx < n and x[idx + 1] <= xi:\n                idx += 1\n\n            # Get the surrounding points\n            x0, x1 = x[idx], x[idx + 1]\n            y0, y1 = y[idx], y[idx + 1]\n\n            # Apply linear interpolation formula\n            if x1 == x0:\n                yi = y0\n            else:\n                yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n\n        result.append(yi)\n\n    return result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n    \"\"\"\n    result = []\n    n = len(x) - 1\n    \n    for xi in x_interp:\n        # Clamp out-of-range values to valid endpoints\n        if xi <= x[0]:\n            yi = y[0]\n        elif xi >= x[n]:\n            yi = y[n]\n        else:\n            # Find the interval containing xi\n            idx = 0\n            while idx < n and x[idx + 1] <= xi:\n                idx += 1\n            \n            # Get the surrounding points\n            x0, x1 = x[idx], x[idx + 1]\n            y0, y1 = y[idx], y[idx + 1]\n            \n            # Apply linear interpolation formula\n            if x1 == x0:\n                yi = y0\n            else:\n                yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n        \n        result.append(yi)\n    \n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 991,
+        "cached_tokens": 0,
+        "completion_tokens": 610,
+        "reasoning_tokens": 218,
+        "cost": 0.000160485
+      },
+      "final_code": "@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n    \"\"\"\n    result = []\n    n = len(x) - 1\n\n    for xi in x_interp:\n        # Clamp out-of-range values to valid endpoints\n        if xi <= x[0]:\n            yi = y[0]\n        elif xi >= x[n]:\n            yi = y[n]\n        else:\n            # Find the interval containing xi\n            idx = 0\n            while idx < n and x[idx + 1] <= xi:\n                idx += 1\n\n            # Get the surrounding points\n            x0, x1 = x[idx], x[idx + 1]\n            y0, y1 = y[idx], y[idx + 1]\n\n            # Apply linear interpolation formula\n            if x1 == x0:\n                yi = y0\n            else:\n                yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n\n        result.append(yi)\n\n    return result",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "interpolate_2d",
+      "first": {
+        "code": "@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n    Linear interpolation of two-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param z: The z-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :param y_interp: The y-coordinate of the interpolation point, list.\n    :return: The z-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n    [3.0, 7.0]\n\n    \"\"\"\n    result = []\n    n_x = len(x) - 1\n    n_y = len(y) - 1\n\n    for xi, yi in zip(x_interp, y_interp):\n        # Clamp x coordinate\n        if xi <= x[0]:\n            idx_x = 0\n        elif xi >= x[n_x]:\n            idx_x = n_x\n        else:\n            while idx_x < n_x and x[idx_x + 1] <= xi:\n                idx_x += 1\n\n        # Clamp y coordinate\n        if yi <= y[0]:\n            idx_y = 0\n        elif yi >= y[n_y]:\n            idx_y = n_y\n        else:\n            while idx_y < n_y and y[idx_y + 1] <= yi:\n                idx_y += 1\n\n        # Get corner values\n        z00 = z[idx_y][idx_x]      # lower left (in row-major ordering)\n        z10 = z[idx_y][idx_x + 1]  # lower right\n        z01 = z[idx_y + 1][idx_x]  # upper left\n        z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n        # Calculate fractional distances\n        dx = x[idx_x + 1] - x[idx_x]\n        dy = y[idx_y + 1] - y[idx_y]\n\n        sx = (xi - x[idx_x]) / dx if dx != 0 else 0\n        sy = (yi - y[idx_y]) / dy if dy != 0 else 0\n\n        # Apply bilinear interpolation formula\n        z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                   z10 * sx * (1 - sy) + \\\n                   z01 * (1 - sx) * sy + \\\n                   z11 * sx * sy\n\n        result.append(z_interp)\n\n    return result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n    Linear interpolation of two-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param z: The z-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :param y_interp: The y-coordinate of the interpolation point, list.\n    :return: The z-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n    [3.0, 7.0]\n\n    \"\"\"\n    result = []\n    n_x = len(x) - 1\n    n_y = len(y) - 1\n\n    for xi, yi in zip(x_interp, y_interp):\n        # Clamp x coordinate\n        if xi <= x[0]:\n            idx_x = 0\n        elif xi >= x[n_x]:\n            idx_x = n_x\n        else:\n            while idx_x < n_x and x[idx_x + 1] <= xi:\n                idx_x += 1\n\n        # Clamp y coordinate\n        if yi <= y[0]:\n            idx_y = 0\n        elif yi >= y[n_y]:\n            idx_y = n_y\n        else:\n            while idx_y < n_y and y[idx_y + 1] <= yi:\n                idx_y += 1\n\n        # Get corner values\n        z00 = z[idx_y][idx_x]      # lower left (in row-major ordering)\n        z10 = z[idx_y][idx_x + 1]  # lower right\n        z01 = z[idx_y + 1][idx_x]  # upper left\n        z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n        # Calculate fractional distances\n        dx = x[idx_x + 1] - x[idx_x]\n        dy = y[idx_y + 1] - y[idx_y]\n\n        sx = (xi - x[idx_x]) / dx if dx != 0 else 0\n        sy = (yi - y[idx_y]) / dy if dy != 0 else 0\n\n        # Apply bilinear interpolation formula\n        z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                   z10 * sx * (1 - sy) + \\\n                   z01 * (1 - sx) * sy + \\\n                   z11 * sx * sy\n\n        result.append(z_interp)\n\n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 924,
+        "cached_tokens": 0,
+        "completion_tokens": 2345,
+        "reasoning_tokens": 1289,
+        "cost": 0.000371665
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: For interior query coordinates, `idx_x` and `idx_y` are used in their `while` loops before being initialized, causing `UnboundLocalError`; and at or beyond the maximum coordinates, setting an index to `n_x` or `n_y` makes the subsequent `index + 1` accesses go out of bounds. Initialize the indices to zero and select a valid final interval for upper-endpoint queries, clamping the interpolation fractions for out-of-range queries.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: For interior query coordinates, `idx_x` and `idx_y` are used in their `while` loops before being initialized, causing `UnboundLocalError`; and at or beyond the maximum coordinates, setting an index to `n_x` or `n_y` makes the subsequent `index + 1` accesses go out of bounds. Initialize the indices to zero and select a valid final interval for upper-endpoint queries, clamping the interpolation fractions for out-of-range queries.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1731,
+            "cached_tokens": 0,
+            "completion_tokens": 197,
+            "reasoning_tokens": 78,
+            "cost": 0.00027160000000000004
+          }
+        ],
+        "prompt_tokens": 1731,
+        "cached_tokens": 0,
+        "completion_tokens": 197,
+        "reasoning_tokens": 78,
+        "cost": 0.00027160000000000004
+      },
+      "revision": {
+        "code": "@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n    Linear interpolation of two-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param z: The z-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :param y_interp: The y-coordinate of the interpolation point, list.\n    :return: The z-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n    [3.0, 7.0]\n\n    \"\"\"\n    result = []\n    n_x = len(x) - 1\n    n_y = len(y) - 1\n\n    for xi, yi in zip(x_interp, y_interp):\n        # Initialize indices\n        idx_x = 0\n        idx_y = 0\n\n        # Clamp x coordinate\n        if xi <= x[0]:\n            idx_x = 0\n        elif xi >= x[n_x]:\n            idx_x = n_x - 1\n        else:\n            while idx_x < n_x and x[idx_x + 1] <= xi:\n                idx_x += 1\n\n        # Clamp y coordinate\n        if yi <= y[0]:\n            idx_y = 0\n        elif yi >= y[n_y]:\n            idx_y = n_y - 1\n        else:\n            while idx_y < n_y and y[idx_y + 1] <= yi:\n                idx_y += 1\n\n        # Get corner values (ensure indices are valid)\n        z00 = z[idx_y][idx_x]      # lower left\n        z10 = z[idx_y][idx_x + 1]  # lower right\n        z01 = z[idx_y + 1][idx_x]  # upper left\n        z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n        # Calculate fractional distances with clamped bounds\n        dx = x[min(idx_x + 1, n_x)] - x[max(0, idx_x)]\n        dy = y[min(idx_y + 1, n_y)] - y[max(0, idx_y)]\n\n        # Clamp interpolation fractions to [0, 1]\n        sx = max(0.0, min(1.0, (xi - x[max(0, idx_x)]) / dx)) if dx != 0 else 0.0\n        sy = max(0.0, min(1.0, (yi - y[max(0, idx_y)]) / dy)) if dy != 0 else 0.0\n\n        # Apply bilinear interpolation formula\n        z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                   z10 * sx * (1 - sy) + \\\n                   z01 * (1 - sx) * sy + \\\n                   z11 * sx * sy\n\n        result.append(z_interp)\n\n    return result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n    Linear interpolation of two-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param z: The z-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :param y_interp: The y-coordinate of the interpolation point, list.\n    :return: The z-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n    [3.0, 7.0]\n\n    \"\"\"\n    result = []\n    n_x = len(x) - 1\n    n_y = len(y) - 1\n\n    for xi, yi in zip(x_interp, y_interp):\n        # Initialize indices\n        idx_x = 0\n        idx_y = 0\n        \n        # Clamp x coordinate\n        if xi <= x[0]:\n            idx_x = 0\n        elif xi >= x[n_x]:\n            idx_x = n_x - 1\n        else:\n            while idx_x < n_x and x[idx_x + 1] <= xi:\n                idx_x += 1\n\n        # Clamp y coordinate\n        if yi <= y[0]:\n            idx_y = 0\n        elif yi >= y[n_y]:\n            idx_y = n_y - 1\n        else:\n            while idx_y < n_y and y[idx_y + 1] <= yi:\n                idx_y += 1\n\n        # Get corner values (ensure indices are valid)\n        z00 = z[idx_y][idx_x]      # lower left\n        z10 = z[idx_y][idx_x + 1]  # lower right\n        z01 = z[idx_y + 1][idx_x]  # upper left\n        z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n        # Calculate fractional distances with clamped bounds\n        dx = x[min(idx_x + 1, n_x)] - x[max(0, idx_x)]\n        dy = y[min(idx_y + 1, n_y)] - y[max(0, idx_y)]\n\n        # Clamp interpolation fractions to [0, 1]\n        sx = max(0.0, min(1.0, (xi - x[max(0, idx_x)]) / dx)) if dx != 0 else 0.0\n        sy = max(0.0, min(1.0, (yi - y[max(0, idx_y)]) / dy)) if dy != 0 else 0.0\n\n        # Apply bilinear interpolation formula\n        z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                   z10 * sx * (1 - sy) + \\\n                   z01 * (1 - sx) * sy + \\\n                   z11 * sx * sy\n\n        result.append(z_interp)\n\n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1728,
+        "cached_tokens": 896,
+        "completion_tokens": 1448,
+        "reasoning_tokens": 450,
+        "cost": 0.000320264
+      },
+      "final_code": "@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n    Linear interpolation of two-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param z: The z-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :param y_interp: The y-coordinate of the interpolation point, list.\n    :return: The z-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n    [3.0, 7.0]\n\n    \"\"\"\n    result = []\n    n_x = len(x) - 1\n    n_y = len(y) - 1\n\n    for xi, yi in zip(x_interp, y_interp):\n        # Initialize indices\n        idx_x = 0\n        idx_y = 0\n\n        # Clamp x coordinate\n        if xi <= x[0]:\n            idx_x = 0\n        elif xi >= x[n_x]:\n            idx_x = n_x - 1\n        else:\n            while idx_x < n_x and x[idx_x + 1] <= xi:\n                idx_x += 1\n\n        # Clamp y coordinate\n        if yi <= y[0]:\n            idx_y = 0\n        elif yi >= y[n_y]:\n            idx_y = n_y - 1\n        else:\n            while idx_y < n_y and y[idx_y + 1] <= yi:\n                idx_y += 1\n\n        # Get corner values (ensure indices are valid)\n        z00 = z[idx_y][idx_x]      # lower left\n        z10 = z[idx_y][idx_x + 1]  # lower right\n        z01 = z[idx_y + 1][idx_x]  # upper left\n        z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n        # Calculate fractional distances with clamped bounds\n        dx = x[min(idx_x + 1, n_x)] - x[max(0, idx_x)]\n        dy = y[min(idx_y + 1, n_y)] - y[max(0, idx_y)]\n\n        # Clamp interpolation fractions to [0, 1]\n        sx = max(0.0, min(1.0, (xi - x[max(0, idx_x)]) / dx)) if dx != 0 else 0.0\n        sy = max(0.0, min(1.0, (yi - y[max(0, idx_y)]) / dy)) if dy != 0 else 0.0\n\n        # Apply bilinear interpolation formula\n        z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                   z10 * sx * (1 - sy) + \\\n                   z01 * (1 - sx) * sy + \\\n                   z11 * sx * sy\n\n        result.append(z_interp)\n\n    return result",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "InterpolationTestInterpolate1d": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "InterpolationTestInterpolate2d": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "InterpolationTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "tests": {
+    "InterpolationTestInterpolate1d": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "InterpolationTestInterpolate2d": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 3,
+      "errors": 0,
+      "passed": false
+    },
+    "InterpolationTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass Interpolation: \n    def __init__(self):\n        pass\n\n    @staticmethod\n    def interpolate_1d(x, y, x_interp):\n        \"\"\"\n        Linear interpolation of one-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :return: The y-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n        [1.5, 2.5]\n        \"\"\"\n        result = []\n        for xi in x_interp:\n            # Find the index where xi falls in the x array\n            idx = 0\n            while idx < len(x) - 1 and x[idx + 1] <= xi:\n                idx += 1\n\n            # Get the surrounding points\n            x0, x1 = x[idx], x[idx + 1]\n            y0, y1 = y[idx], y[idx + 1]\n\n            # Handle edge case where x points are equal\n            if x1 == x0:\n                result.append(y0)\n            else:\n                # Apply linear interpolation formula\n                yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n                result.append(yi)\n\n        return result\n\n    @staticmethod\n    def interpolate_2d(x, y, z, x_interp, y_interp):\n        \"\"\"\n        Linear interpolation of two-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param z: The z-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :param y_interp: The y-coordinate of the interpolation point, list.\n        :return: The z-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n        [3.0, 7.0]\n\n        \"\"\"\n        result = []\n        n_x = len(x) - 1\n        n_y = len(y) - 1\n\n        for xi, yi in zip(x_interp, y_interp):\n            # Clamp x coordinate\n            if xi <= x[0]:\n                idx_x = 0\n            elif xi >= x[n_x]:\n                idx_x = n_x\n            else:\n                while idx_x < n_x and x[idx_x + 1] <= xi:\n                    idx_x += 1\n\n            # Clamp y coordinate\n            if yi <= y[0]:\n                idx_y = 0\n            elif yi >= y[n_y]:\n                idx_y = n_y\n            else:\n                while idx_y < n_y and y[idx_y + 1] <= yi:\n                    idx_y += 1\n\n            # Get corner values\n            z00 = z[idx_y][idx_x]      # lower left (in row-major ordering)\n            z10 = z[idx_y][idx_x + 1]  # lower right\n            z01 = z[idx_y + 1][idx_x]  # upper left\n            z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n            # Calculate fractional distances\n            dx = x[idx_x + 1] - x[idx_x]\n            dy = y[idx_y + 1] - y[idx_y]\n\n            sx = (xi - x[idx_x]) / dx if dx != 0 else 0\n            sy = (yi - y[idx_y]) / dy if dy != 0 else 0\n\n            # Apply bilinear interpolation formula\n            z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                       z10 * sx * (1 - sy) + \\\n                       z01 * (1 - sx) * sy + \\\n                       z11 * sx * sy\n\n            result.append(z_interp)\n\n        return result\n",
+  "source": "\n\nclass Interpolation: \n    def __init__(self):\n        pass\n\n    @staticmethod\n    def interpolate_1d(x, y, x_interp):\n        \"\"\"\n        Linear interpolation of one-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :return: The y-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n        [1.5, 2.5]\n        \"\"\"\n        result = []\n        n = len(x) - 1\n\n        for xi in x_interp:\n            # Clamp out-of-range values to valid endpoints\n            if xi <= x[0]:\n                yi = y[0]\n            elif xi >= x[n]:\n                yi = y[n]\n            else:\n                # Find the interval containing xi\n                idx = 0\n                while idx < n and x[idx + 1] <= xi:\n                    idx += 1\n\n                # Get the surrounding points\n                x0, x1 = x[idx], x[idx + 1]\n                y0, y1 = y[idx], y[idx + 1]\n\n                # Apply linear interpolation formula\n                if x1 == x0:\n                    yi = y0\n                else:\n                    yi = y0 + (y1 - y0) * (xi - x0) / (x1 - x0)\n\n            result.append(yi)\n\n        return result\n\n    @staticmethod\n    def interpolate_2d(x, y, z, x_interp, y_interp):\n        \"\"\"\n        Linear interpolation of two-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param z: The z-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :param y_interp: The y-coordinate of the interpolation point, list.\n        :return: The z-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n        [3.0, 7.0]\n\n        \"\"\"\n        result = []\n        n_x = len(x) - 1\n        n_y = len(y) - 1\n\n        for xi, yi in zip(x_interp, y_interp):\n            # Initialize indices\n            idx_x = 0\n            idx_y = 0\n\n            # Clamp x coordinate\n            if xi <= x[0]:\n                idx_x = 0\n            elif xi >= x[n_x]:\n                idx_x = n_x - 1\n            else:\n                while idx_x < n_x and x[idx_x + 1] <= xi:\n                    idx_x += 1\n\n            # Clamp y coordinate\n            if yi <= y[0]:\n                idx_y = 0\n            elif yi >= y[n_y]:\n                idx_y = n_y - 1\n            else:\n                while idx_y < n_y and y[idx_y + 1] <= yi:\n                    idx_y += 1\n\n            # Get corner values (ensure indices are valid)\n            z00 = z[idx_y][idx_x]      # lower left\n            z10 = z[idx_y][idx_x + 1]  # lower right\n            z01 = z[idx_y + 1][idx_x]  # upper left\n            z11 = z[idx_y + 1][idx_x + 1]  # upper right\n\n            # Calculate fractional distances with clamped bounds\n            dx = x[min(idx_x + 1, n_x)] - x[max(0, idx_x)]\n            dy = y[min(idx_y + 1, n_y)] - y[max(0, idx_y)]\n\n            # Clamp interpolation fractions to [0, 1]\n            sx = max(0.0, min(1.0, (xi - x[max(0, idx_x)]) / dx)) if dx != 0 else 0.0\n            sy = max(0.0, min(1.0, (yi - y[max(0, idx_y)]) / dy)) if dy != 0 else 0.0\n\n            # Apply bilinear interpolation formula\n            z_interp = z00 * (1 - sx) * (1 - sy) + \\\n                       z10 * sx * (1 - sy) + \\\n                       z01 * (1 - sx) * sy + \\\n                       z11 * sx * sy\n\n            result.append(z_interp)\n\n        return result\n"
+}

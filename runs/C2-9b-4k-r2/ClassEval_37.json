@@ -1,0 +1,252 @@
+{
+  "task_id": "ClassEval_37",
+  "class_name": "EncryptionUtils",
+  "setup": "C2",
+  "name": "C2-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "caesar_cipher",
+      "first": {
+        "code": "def caesar_cipher(self, plaintext, shift):\n    \"\"\"\n    Encrypts the plaintext using the Caesar cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :param shift: The number of characters to shift each character in the plaintext, int.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.caesar_cipher(\"abc\", 1)\n    'bcd'\n    \"\"\"\n    result = []\n    for char in plaintext:\n        if char.isalpha():\n            base = ord('A') if char.isupper() else ord('a')\n            shifted = (ord(char) - base + shift) % 26 + base\n            result.append(chr(shifted))\n        else:\n            result.append(char)\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\ndef caesar_cipher(self, plaintext, shift):\n    \"\"\"\n    Encrypts the plaintext using the Caesar cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :param shift: The number of characters to shift each character in the plaintext, int.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.caesar_cipher(\"abc\", 1)\n    'bcd'\n    \"\"\"\n    result = []\n    for char in plaintext:\n        if char.isalpha():\n            base = ord('A') if char.isupper() else ord('a')\n            shifted = (ord(char) - base + shift) % 26 + base\n            result.append(chr(shifted))\n        else:\n            result.append(char)\n    \n    return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 470,
+        "cached_tokens": 0,
+        "completion_tokens": 590,
+        "reasoning_tokens": 424,
+        "cost": 0.0001137
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`str.isalpha()` accepts non-ASCII letters, but the modulo-26 calculation assumes the English ASCII alphabet; for example, `\u00e9` is incorrectly converted to an ASCII letter. Restrict the shifting condition to `A`\u2013`Z` and `a`\u2013`z` (or explicitly implement a defined Unicode alphabet).",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`str.isalpha()` accepts non-ASCII letters, but the modulo-26 calculation assumes the English ASCII alphabet; for example, `\u00e9` is incorrectly converted to an ASCII letter. Restrict the shifting condition to `A`\u2013`Z` and `a`\u2013`z` (or explicitly implement a defined Unicode alphabet).",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 738,
+            "cached_tokens": 0,
+            "completion_tokens": 360,
+            "reasoning_tokens": 273,
+            "cost": 0.0002538
+          }
+        ],
+        "prompt_tokens": 738,
+        "cached_tokens": 0,
+        "completion_tokens": 360,
+        "reasoning_tokens": 273,
+        "cost": 0.0002538
+      },
+      "revision": {
+        "code": "def caesar_cipher(self, plaintext, shift):\n    \"\"\"\n    Encrypts the plaintext using the Caesar cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :param shift: The number of characters to shift each character in the plaintext, int.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.caesar_cipher(\"abc\", 1)\n    'bcd'\n    \"\"\"\n    result = []\n    for char in plaintext:\n        if 'A' <= char <= 'Z':\n            shifted = (ord(char) - ord('A') + shift) % 26\n            result.append(chr(ord('A') + shifted))\n        elif 'a' <= char <= 'z':\n            shifted = (ord(char) - ord('a') + shift) % 26\n            result.append(chr(ord('a') + shifted))\n        else:\n            result.append(char)\n\n    return \"\".join(result)",
+        "valid": true,
+        "reply": "```python\ndef caesar_cipher(self, plaintext, shift):\n    \"\"\"\n    Encrypts the plaintext using the Caesar cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :param shift: The number of characters to shift each character in the plaintext, int.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.caesar_cipher(\"abc\", 1)\n    'bcd'\n    \"\"\"\n    result = []\n    for char in plaintext:\n        if 'A' <= char <= 'Z':\n            shifted = (ord(char) - ord('A') + shift) % 26\n            result.append(chr(ord('A') + shifted))\n        elif 'a' <= char <= 'z':\n            shifted = (ord(char) - ord('a') + shift) % 26\n            result.append(chr(ord('a') + shifted))\n        else:\n            result.append(char)\n    \n    return \"\".join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 765,
+        "cached_tokens": 448,
+        "completion_tokens": 1802,
+        "reasoning_tokens": 1546,
+        "cost": 0.000286467
+      },
+      "final_code": "def caesar_cipher(self, plaintext, shift):\n    \"\"\"\n    Encrypts the plaintext using the Caesar cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :param shift: The number of characters to shift each character in the plaintext, int.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.caesar_cipher(\"abc\", 1)\n    'bcd'\n    \"\"\"\n    result = []\n    for char in plaintext:\n        if 'A' <= char <= 'Z':\n            shifted = (ord(char) - ord('A') + shift) % 26\n            result.append(chr(ord('A') + shifted))\n        elif 'a' <= char <= 'z':\n            shifted = (ord(char) - ord('a') + shift) % 26\n            result.append(chr(ord('a') + shifted))\n        else:\n            result.append(char)\n\n    return \"\".join(result)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "vigenere_cipher",
+      "first": {
+        "code": "def vigenere_cipher(self, plaintext):\n    \"\"\"\n    Encrypts the plaintext using the Vigenere cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.vigenere_cipher(\"abc\")\n    'kfa'\n    \"\"\"\n    result = []\n    key = self.key.upper()\n\n    for i, char in enumerate(plaintext):\n        if 'A' <= char <= 'Z':\n            # Find the position in the alphabet\n            p_pos = ord(char) - ord('A')\n            # Get the corresponding key character position\n            k_pos = ord(key[i % len(key)]) - ord('A')\n            # Apply the Vigen\u00e8re cipher formula\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('A') + shifted_pos))\n        elif 'a' <= char <= 'z':\n            # Handle lowercase letters\n            p_pos = ord(char) - ord('a')\n            k_pos = ord(key[i % len(key)]) - ord('A')\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('a') + shifted_pos))\n        else:\n            # Non-alphabetic characters remain unchanged\n            result.append(char)\n\n    return \"\".join(result)",
+        "valid": true,
+        "reply": "```python\ndef vigenere_cipher(self, plaintext):\n    \"\"\"\n    Encrypts the plaintext using the Vigenere cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.vigenere_cipher(\"abc\")\n    'kfa'\n    \"\"\"\n    result = []\n    key = self.key.upper()\n    \n    for i, char in enumerate(plaintext):\n        if 'A' <= char <= 'Z':\n            # Find the position in the alphabet\n            p_pos = ord(char) - ord('A')\n            # Get the corresponding key character position\n            k_pos = ord(key[i % len(key)]) - ord('A')\n            # Apply the Vigen\u00e8re cipher formula\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('A') + shifted_pos))\n        elif 'a' <= char <= 'z':\n            # Handle lowercase letters\n            p_pos = ord(char) - ord('a')\n            k_pos = ord(key[i % len(key)]) - ord('A')\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('a') + shifted_pos))\n        else:\n            # Non-alphabetic characters remain unchanged\n            result.append(char)\n    \n    return \"\".join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 699,
+        "cached_tokens": 0,
+        "completion_tokens": 786,
+        "reasoning_tokens": 373,
+        "cost": 0.000157665
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The key index uses the plaintext character index, so spaces and punctuation consume key characters and can shift later letters incorrectly under the usual Vigen\u00e8re convention. Track a separate key index and advance it only when encrypting a letter.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The key index uses the plaintext character index, so spaces and punctuation consume key characters and can shift later letters incorrectly under the usual Vigen\u00e8re convention. Track a separate key index and advance it only when encrypting a letter.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1065,
+            "cached_tokens": 0,
+            "completion_tokens": 434,
+            "reasoning_tokens": 370,
+            "cost": 0.0003235
+          }
+        ],
+        "prompt_tokens": 1065,
+        "cached_tokens": 0,
+        "completion_tokens": 434,
+        "reasoning_tokens": 370,
+        "cost": 0.0003235
+      },
+      "revision": {
+        "code": "def vigenere_cipher(self, plaintext):\n    \"\"\"\n    Encrypts the plaintext using the Vigenere cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.vigenere_cipher(\"abc\")\n    'kfa'\n    \"\"\"\n    result = []\n    key = self.key.upper()\n    key_index = 0\n\n    for char in plaintext:\n        if 'A' <= char <= 'Z':\n            # Find the position in the alphabet\n            p_pos = ord(char) - ord('A')\n            # Get the corresponding key character position\n            k_pos = ord(key[key_index % len(key)]) - ord('A')\n            # Apply the Vigen\u00e8re cipher formula\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('A') + shifted_pos))\n            key_index += 1\n        elif 'a' <= char <= 'z':\n            # Handle lowercase letters\n            p_pos = ord(char) - ord('a')\n            k_pos = ord(key[key_index % len(key)]) - ord('A')\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('a') + shifted_pos))\n            key_index += 1\n        else:\n            # Non-alphabetic characters remain unchanged and don't advance key\n            result.append(char)\n\n    return \"\".join(result)",
+        "valid": true,
+        "reply": "```python\ndef vigenere_cipher(self, plaintext):\n    \"\"\"\n    Encrypts the plaintext using the Vigenere cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.vigenere_cipher(\"abc\")\n    'kfa'\n    \"\"\"\n    result = []\n    key = self.key.upper()\n    key_index = 0\n    \n    for char in plaintext:\n        if 'A' <= char <= 'Z':\n            # Find the position in the alphabet\n            p_pos = ord(char) - ord('A')\n            # Get the corresponding key character position\n            k_pos = ord(key[key_index % len(key)]) - ord('A')\n            # Apply the Vigen\u00e8re cipher formula\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('A') + shifted_pos))\n            key_index += 1\n        elif 'a' <= char <= 'z':\n            # Handle lowercase letters\n            p_pos = ord(char) - ord('a')\n            k_pos = ord(key[key_index % len(key)]) - ord('A')\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('a') + shifted_pos))\n            key_index += 1\n        else:\n            # Non-alphabetic characters remain unchanged and don't advance key\n            result.append(char)\n    \n    return \"\".join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1100,
+        "cached_tokens": 640,
+        "completion_tokens": 817,
+        "reasoning_tokens": 516,
+        "cost": 0.000190185
+      },
+      "final_code": "def vigenere_cipher(self, plaintext):\n    \"\"\"\n    Encrypts the plaintext using the Vigenere cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.vigenere_cipher(\"abc\")\n    'kfa'\n    \"\"\"\n    result = []\n    key = self.key.upper()\n    key_index = 0\n\n    for char in plaintext:\n        if 'A' <= char <= 'Z':\n            # Find the position in the alphabet\n            p_pos = ord(char) - ord('A')\n            # Get the corresponding key character position\n            k_pos = ord(key[key_index % len(key)]) - ord('A')\n            # Apply the Vigen\u00e8re cipher formula\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('A') + shifted_pos))\n            key_index += 1\n        elif 'a' <= char <= 'z':\n            # Handle lowercase letters\n            p_pos = ord(char) - ord('a')\n            k_pos = ord(key[key_index % len(key)]) - ord('A')\n            shifted_pos = (p_pos + k_pos) % 26\n            result.append(chr(ord('a') + shifted_pos))\n            key_index += 1\n        else:\n            # Non-alphabetic characters remain unchanged and don't advance key\n            result.append(char)\n\n    return \"\".join(result)",
+      "passed_first": false,
+      "passed": true
+    },
+    {
+      "method_name": "rail_fence_cipher",
+      "first": {
+        "code": "def rail_fence_cipher(self, plain_text, rails):\n    \"\"\"\n    Encrypts the plaintext using the Rail Fence cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.rail_fence_cipher(\"abc\", 2)\n    'acb'\n    \"\"\"\n    if len(plain_text) == 0 or rails <= 1:\n        return plain_text\n\n    # Create rails (lists)\n    fence = [[] for _ in range(rails)]\n\n    current_rail = 0\n    direction = 1  # 1 for down, -1 for up\n\n    for char in plain_text:\n        fence[current_rail].append(char)\n\n        if current_rail == 0:\n            direction = 1\n        elif current_rail == rails - 1:\n            direction = -1\n\n        current_rail += direction\n\n    # Combine all rails\n    return \"\".join(\"\".join(row) for row in fence)",
+        "valid": true,
+        "reply": "```python\ndef rail_fence_cipher(self, plain_text, rails):\n    \"\"\"\n    Encrypts the plaintext using the Rail Fence cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.rail_fence_cipher(\"abc\", 2)\n    'acb'\n    \"\"\"\n    if len(plain_text) == 0 or rails <= 1:\n        return plain_text\n    \n    # Create rails (lists)\n    fence = [[] for _ in range(rails)]\n    \n    current_rail = 0\n    direction = 1  # 1 for down, -1 for up\n    \n    for char in plain_text:\n        fence[current_rail].append(char)\n        \n        if current_rail == 0:\n            direction = 1\n        elif current_rail == rails - 1:\n            direction = -1\n        \n        current_rail += direction\n    \n    # Combine all rails\n    return \"\".join(\"\".join(row) for row in fence)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1028,
+        "cached_tokens": 0,
+        "completion_tokens": 854,
+        "reasoning_tokens": 560,
+        "cost": 0.00019413
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method correctly follows the zigzag rail pattern and concatenates the rails in order; it also returns the plaintext unchanged for empty input or one or fewer rails. This produces the documented result for \"abc\" with 2 rails.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method correctly follows the zigzag rail pattern and concatenates the rails in order; it also returns the plaintext unchanged for empty input or one or fewer rails. This produces the documented result for \"abc\" with 2 rails.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1303,
+            "cached_tokens": 0,
+            "completion_tokens": 503,
+            "reasoning_tokens": 439,
+            "cost": 0.0003818
+          }
+        ],
+        "prompt_tokens": 1303,
+        "cached_tokens": 0,
+        "completion_tokens": 503,
+        "reasoning_tokens": 439,
+        "cost": 0.0003818
+      },
+      "revision": null,
+      "final_code": "def rail_fence_cipher(self, plain_text, rails):\n    \"\"\"\n    Encrypts the plaintext using the Rail Fence cipher.\n    :param plaintext: The plaintext to encrypt, str.\n    :return: The ciphertext, str.\n    >>> e = EncryptionUtils(\"key\")\n    >>> e.rail_fence_cipher(\"abc\", 2)\n    'acb'\n    \"\"\"\n    if len(plain_text) == 0 or rails <= 1:\n        return plain_text\n\n    # Create rails (lists)\n    fence = [[] for _ in range(rails)]\n\n    current_rail = 0\n    direction = 1  # 1 for down, -1 for up\n\n    for char in plain_text:\n        fence[current_rail].append(char)\n\n        if current_rail == 0:\n            direction = 1\n        elif current_rail == rails - 1:\n            direction = -1\n\n        current_rail += direction\n\n    # Combine all rails\n    return \"\".join(\"\".join(row) for row in fence)",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": true,
+  "tests_first": {
+    "EncryptionUtilsTestCaesarCipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EncryptionUtilsTestVigenereCipher": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "EncryptionUtilsTestRailFenceCipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EncryptionUtilsTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "EncryptionUtilsTestCaesarCipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EncryptionUtilsTestVigenereCipher": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EncryptionUtilsTestRailFenceCipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "EncryptionUtilsTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass EncryptionUtils: \n    def __init__(self, key):\n        \"\"\"\n        Initializes the class with a key.\n        :param key: The key to use for encryption, str.\n        \"\"\"\n        self.key = key\n\n    def caesar_cipher(self, plaintext, shift):\n        \"\"\"\n        Encrypts the plaintext using the Caesar cipher.\n        :param plaintext: The plaintext to encrypt, str.\n        :param shift: The number of characters to shift each character in the plaintext, int.\n        :return: The ciphertext, str.\n        >>> e = EncryptionUtils(\"key\")\n        >>> e.caesar_cipher(\"abc\", 1)\n        'bcd'\n        \"\"\"\n        result = []\n        for char in plaintext:\n            if char.isalpha():\n                base = ord('A') if char.isupper() else ord('a')\n                shifted = (ord(char) - base + shift) % 26 + base\n                result.append(chr(shifted))\n            else:\n                result.append(char)\n\n        return ''.join(result)\n\n    def vigenere_cipher(self, plaintext):\n        \"\"\"\n        Encrypts the plaintext using the Vigenere cipher.\n        :param plaintext: The plaintext to encrypt, str.\n        :return: The ciphertext, str.\n        >>> e = EncryptionUtils(\"key\")\n        >>> e.vigenere_cipher(\"abc\")\n        'kfa'\n        \"\"\"\n        result = []\n        key = self.key.upper()\n\n        for i, char in enumerate(plaintext):\n            if 'A' <= char <= 'Z':\n                # Find the position in the alphabet\n                p_pos = ord(char) - ord('A')\n                # Get the corresponding key character position\n                k_pos = ord(key[i % len(key)]) - ord('A')\n                # Apply the Vigen\u00e8re cipher formula\n                shifted_pos = (p_pos + k_pos) % 26\n                result.append(chr(ord('A') + shifted_pos))\n            elif 'a' <= char <= 'z':\n                # Handle lowercase letters\n                p_pos = ord(char) - ord('a')\n                k_pos = ord(key[i % len(key)]) - ord('A')\n                shifted_pos = (p_pos + k_pos) % 26\n                result.append(chr(ord('a') + shifted_pos))\n            else:\n                # Non-alphabetic characters remain unchanged\n                result.append(char)\n\n        return \"\".join(result)\n\n    def rail_fence_cipher(self, plain_text, rails):\n        \"\"\"\n        Encrypts the plaintext using the Rail Fence cipher.\n        :param plaintext: The plaintext to encrypt, str.\n        :return: The ciphertext, str.\n        >>> e = EncryptionUtils(\"key\")\n        >>> e.rail_fence_cipher(\"abc\", 2)\n        'acb'\n        \"\"\"\n        if len(plain_text) == 0 or rails <= 1:\n            return plain_text\n\n        # Create rails (lists)\n        fence = [[] for _ in range(rails)]\n\n        current_rail = 0\n        direction = 1  # 1 for down, -1 for up\n\n        for char in plain_text:\n            fence[current_rail].append(char)\n\n            if current_rail == 0:\n                direction = 1\n            elif current_rail == rails - 1:\n                direction = -1\n\n            current_rail += direction\n\n        # Combine all rails\n        return \"\".join(\"\".join(row) for row in fence)\n",
+  "source": "\n\nclass EncryptionUtils: \n    def __init__(self, key):\n        \"\"\"\n        Initializes the class with a key.\n        :param key: The key to use for encryption, str.\n        \"\"\"\n        self.key = key\n\n    def caesar_cipher(self, plaintext, shift):\n        \"\"\"\n        Encrypts the plaintext using the Caesar cipher.\n        :param plaintext: The plaintext to encrypt, str.\n        :param shift: The number of characters to shift each character in the plaintext, int.\n        :return: The ciphertext, str.\n        >>> e = EncryptionUtils(\"key\")\n        >>> e.caesar_cipher(\"abc\", 1)\n        'bcd'\n        \"\"\"\n        result = []\n        for char in plaintext:\n            if 'A' <= char <= 'Z':\n                shifted = (ord(char) - ord('A') + shift) % 26\n                result.append(chr(ord('A') + shifted))\n            elif 'a' <= char <= 'z':\n                shifted = (ord(char) - ord('a') + shift) % 26\n                result.append(chr(ord('a') + shifted))\n            else:\n                result.append(char)\n\n        return \"\".join(result)\n\n    def vigenere_cipher(self, plaintext):\n        \"\"\"\n        Encrypts the plaintext using the Vigenere cipher.\n        :param plaintext: The plaintext to encrypt, str.\n        :return: The ciphertext, str.\n        >>> e = EncryptionUtils(\"key\")\n        >>> e.vigenere_cipher(\"abc\")\n        'kfa'\n        \"\"\"\n        result = []\n        key = self.key.upper()\n        key_index = 0\n\n        for char in plaintext:\n            if 'A' <= char <= 'Z':\n                # Find the position in the alphabet\n                p_pos = ord(char) - ord('A')\n                # Get the corresponding key character position\n                k_pos = ord(key[key_index % len(key)]) - ord('A')\n                # Apply the Vigen\u00e8re cipher formula\n                shifted_pos = (p_pos + k_pos) % 26\n                result.append(chr(ord('A') + shifted_pos))\n                key_index += 1\n            elif 'a' <= char <= 'z':\n                # Handle lowercase letters\n                p_pos = ord(char) - ord('a')\n                k_pos = ord(key[key_index % len(key)]) - ord('A')\n                shifted_pos = (p_pos + k_pos) % 26\n                result.append(chr(ord('a') + shifted_pos))\n                key_index += 1\n            else:\n                # Non-alphabetic characters remain unchanged and don't advance key\n                result.append(char)\n\n        return \"\".join(result)\n\n    def rail_fence_cipher(self, plain_text, rails):\n        \"\"\"\n        Encrypts the plaintext using the Rail Fence cipher.\n        :param plaintext: The plaintext to encrypt, str.\n        :return: The ciphertext, str.\n        >>> e = EncryptionUtils(\"key\")\n        >>> e.rail_fence_cipher(\"abc\", 2)\n        'acb'\n        \"\"\"\n        if len(plain_text) == 0 or rails <= 1:\n            return plain_text\n\n        # Create rails (lists)\n        fence = [[] for _ in range(rails)]\n\n        current_rail = 0\n        direction = 1  # 1 for down, -1 for up\n\n        for char in plain_text:\n            fence[current_rail].append(char)\n\n            if current_rail == 0:\n                direction = 1\n            elif current_rail == rails - 1:\n                direction = -1\n\n            current_rail += direction\n\n        # Combine all rails\n        return \"\".join(\"\".join(row) for row in fence)\n"
+}

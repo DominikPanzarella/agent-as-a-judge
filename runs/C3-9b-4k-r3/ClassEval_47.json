@@ -1,0 +1,224 @@
+{
+  "task_id": "ClassEval_47",
+  "class_name": "IPAddress",
+  "setup": "C3",
+  "name": "C3-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "is_valid",
+      "first": {
+        "code": "def is_valid(self):\n    \"\"\"\n    Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n    :return: bool\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.is_valid()\n    True\n    \"\"\"\n    parts = self.ip_address.split('.')\n\n    # Check if there are exactly 4 parts\n    if len(parts) != 4:\n        return False\n\n    # Check each part\n    for part in parts:\n        # Check if part is non-empty and contains only digits\n        if not part or not part.isdigit():\n            return False\n\n        num = int(part)\n        # Check if number is between 0 and 255\n        if num < 0 or num > 255:\n            return False\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef is_valid(self):\n    \"\"\"\n    Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n    :return: bool\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.is_valid()\n    True\n    \"\"\"\n    parts = self.ip_address.split('.')\n    \n    # Check if there are exactly 4 parts\n    if len(parts) != 4:\n        return False\n    \n    # Check each part\n    for part in parts:\n        # Check if part is non-empty and contains only digits\n        if not part or not part.isdigit():\n            return False\n        \n        num = int(part)\n        # Check if number is between 0 and 255\n        if num < 0 or num > 255:\n            return False\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 507,
+        "cached_tokens": 0,
+        "completion_tokens": 737,
+        "reasoning_tokens": 521,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`str.isdigit()` accepts characters such as `\u00b2`, but `int('\u00b2')` raises `ValueError`, so some inputs cause an exception instead of returning `False`. Restrict each part to ASCII decimal digits (or handle conversion errors) before converting it.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`str.isdigit()` accepts characters such as `\u00b2`, but `int('\u00b2')` raises `ValueError`, so some inputs cause an exception instead of returning `False`. Restrict each part to ASCII decimal digits (or handle conversion errors) before converting it.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 785,
+            "cached_tokens": 0,
+            "completion_tokens": 283,
+            "reasoning_tokens": 210,
+            "cost": 0.00022
+          }
+        ],
+        "prompt_tokens": 785,
+        "cached_tokens": 0,
+        "completion_tokens": 283,
+        "reasoning_tokens": 210,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "def is_valid(self):\n    \"\"\"\n    Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n    :return: bool\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.is_valid()\n    True\n    \"\"\"\n    parts = self.ip_address.split('.')\n\n    # Check if there are exactly 4 parts\n    if len(parts) != 4:\n        return False\n\n    # Check each part\n    for part in parts:\n        # Check if part is non-empty and contains only ASCII decimal digits\n        if not part or not all('0' <= c <= '9' for c in part):\n            return False\n\n        num = int(part)\n        # Check if number is between 0 and 255\n        if num < 0 or num > 255:\n            return False\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef is_valid(self):\n    \"\"\"\n    Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n    :return: bool\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.is_valid()\n    True\n    \"\"\"\n    parts = self.ip_address.split('.')\n    \n    # Check if there are exactly 4 parts\n    if len(parts) != 4:\n        return False\n    \n    # Check each part\n    for part in parts:\n        # Check if part is non-empty and contains only ASCII decimal digits\n        if not part or not all('0' <= c <= '9' for c in part):\n            return False\n        \n        num = int(part)\n        # Check if number is between 0 and 255\n        if num < 0 or num > 255:\n            return False\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 820,
+        "cached_tokens": 0,
+        "completion_tokens": 658,
+        "reasoning_tokens": 421,
+        "cost": 0.00015195
+      },
+      "final_code": "def is_valid(self):\n    \"\"\"\n    Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n    :return: bool\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.is_valid()\n    True\n    \"\"\"\n    parts = self.ip_address.split('.')\n\n    # Check if there are exactly 4 parts\n    if len(parts) != 4:\n        return False\n\n    # Check each part\n    for part in parts:\n        # Check if part is non-empty and contains only ASCII decimal digits\n        if not part or not all('0' <= c <= '9' for c in part):\n            return False\n\n        num = int(part)\n        # Check if number is between 0 and 255\n        if num < 0 or num > 255:\n            return False\n\n    return True",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "get_octets",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 749,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 4020,
+        "cost": 0.000563665
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "get_binary",
+      "first": {
+        "code": "def get_binary(self):\n    \"\"\"\n    If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n    :return: string\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.get_binary()\n    \"00001010.00001010.00001010.00001010\"\n    \"\"\"\n    if not self.is_valid():\n        return ''\n\n    octets = self.get_octets()\n    binary_parts = []\n\n    for octet in octets:\n        # Convert to integer and then to binary string\n        # Strip '0b' prefix, zero-pad to 8 bits\n        binary_octet = bin(int(octet))[2:].zfill(8)\n        binary_parts.append(binary_octet)\n\n    return '.'.join(binary_parts)",
+        "valid": true,
+        "reply": "\n\n```python\ndef get_binary(self):\n    \"\"\"\n    If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n    :return: string\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.get_binary()\n    \"00001010.00001010.00001010.00001010\"\n    \"\"\"\n    if not self.is_valid():\n        return ''\n    \n    octets = self.get_octets()\n    binary_parts = []\n    \n    for octet in octets:\n        # Convert to integer and then to binary string\n        # Strip '0b' prefix, zero-pad to 8 bits\n        binary_octet = bin(int(octet))[2:].zfill(8)\n        binary_parts.append(binary_octet)\n    \n    return '.'.join(binary_parts)\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 748,
+        "cached_tokens": 0,
+        "completion_tokens": 702,
+        "reasoning_tokens": 366,
+        "cost": 0.0001801
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`get_octets` is only a docstring in the class shown, so it returns `None`; on a valid address, iterating over `octets` raises `TypeError`. Implement `get_octets` to return the four octet strings, or otherwise ensure this method receives an iterable.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`get_octets` is only a docstring in the class shown, so it returns `None`; on a valid address, iterating over `octets` raises `TypeError`. Implement `get_octets` to return the four octet strings, or otherwise ensure this method receives an iterable.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1069,
+            "cached_tokens": 0,
+            "completion_tokens": 719,
+            "reasoning_tokens": 639,
+            "cost": 0.00046639999999999995
+          }
+        ],
+        "prompt_tokens": 1069,
+        "cached_tokens": 0,
+        "completion_tokens": 719,
+        "reasoning_tokens": 639,
+        "cost": 0.00046639999999999995
+      },
+      "revision": {
+        "code": "def get_binary(self):\n    \"\"\"\n    If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n    :return: string\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.get_binary()\n    \"00001010.00001010.00001010.00001010\"\n    \"\"\"\n    if not self.is_valid():\n        return ''\n\n    parts = self.ip_address.split('.')\n    binary_parts = []\n\n    for part in parts:\n        num = int(part)\n        # Convert to binary string, strip '0b' prefix, zero-pad to 8 bits\n        binary_octet = bin(num)[2:].zfill(8)\n        binary_parts.append(binary_octet)\n\n    return '.'.join(binary_parts)",
+        "valid": true,
+        "reply": "```python\ndef get_binary(self):\n    \"\"\"\n    If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n    :return: string\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.get_binary()\n    \"00001010.00001010.00001010.00001010\"\n    \"\"\"\n    if not self.is_valid():\n        return ''\n    \n    parts = self.ip_address.split('.')\n    binary_parts = []\n    \n    for part in parts:\n        num = int(part)\n        # Convert to binary string, strip '0b' prefix, zero-pad to 8 bits\n        binary_octet = bin(num)[2:].zfill(8)\n        binary_parts.append(binary_octet)\n    \n    return '.'.join(binary_parts)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1062,
+        "cached_tokens": 0,
+        "completion_tokens": 514,
+        "reasoning_tokens": 322,
+        "cost": 0.00015452
+      },
+      "final_code": "def get_binary(self):\n    \"\"\"\n    If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n    :return: string\n    >>> ipaddress = IPAddress(\"10.10.10.10\")\n    >>> ipaddress.get_binary()\n    \"00001010.00001010.00001010.00001010\"\n    \"\"\"\n    if not self.is_valid():\n        return ''\n\n    parts = self.ip_address.split('.')\n    binary_parts = []\n\n    for part in parts:\n        num = int(part)\n        # Convert to binary string, strip '0b' prefix, zero-pad to 8 bits\n        binary_octet = bin(num)[2:].zfill(8)\n        binary_parts.append(binary_octet)\n\n    return '.'.join(binary_parts)",
+      "passed_first": false,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "IPAddressTestIsValid": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "IPAddressTestGetOctets": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "IPAddressTestGetBinary": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "IPAddressTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "IPAddressTestIsValid": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "IPAddressTestGetOctets": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "IPAddressTestGetBinary": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "IPAddressTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass IPAddress: \n    def __init__(self, ip_address):\n        \"\"\"\n        Initialize the IP address to the specified address\n        :param ip_address:string\n        \"\"\"\n        self.ip_address = ip_address\n\n    def is_valid(self):\n        \"\"\"\n        Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n        :return: bool\n        >>> ipaddress = IPAddress(\"10.10.10.10\")\n        >>> ipaddress.is_valid()\n        True\n        \"\"\"\n        parts = self.ip_address.split('.')\n\n        # Check if there are exactly 4 parts\n        if len(parts) != 4:\n            return False\n\n        # Check each part\n        for part in parts:\n            # Check if part is non-empty and contains only digits\n            if not part or not part.isdigit():\n                return False\n\n            num = int(part)\n            # Check if number is between 0 and 255\n            if num < 0 or num > 255:\n                return False\n\n        return True\n\n    def get_octets(self):\n        return None\n\n    def get_binary(self):\n        \"\"\"\n        If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n        :return: string\n        >>> ipaddress = IPAddress(\"10.10.10.10\")\n        >>> ipaddress.get_binary()\n        \"00001010.00001010.00001010.00001010\"\n        \"\"\"\n        if not self.is_valid():\n            return ''\n\n        octets = self.get_octets()\n        binary_parts = []\n\n        for octet in octets:\n            # Convert to integer and then to binary string\n            # Strip '0b' prefix, zero-pad to 8 bits\n            binary_octet = bin(int(octet))[2:].zfill(8)\n            binary_parts.append(binary_octet)\n\n        return '.'.join(binary_parts)\n",
+  "source": "\n\nclass IPAddress: \n    def __init__(self, ip_address):\n        \"\"\"\n        Initialize the IP address to the specified address\n        :param ip_address:string\n        \"\"\"\n        self.ip_address = ip_address\n\n    def is_valid(self):\n        \"\"\"\n        Judge whether the IP address is valid, that is, whether the IP address is composed of four Decimal digits separated by '.'. Each digit is greater than or equal to 0 and less than or equal to 255\n        :return: bool\n        >>> ipaddress = IPAddress(\"10.10.10.10\")\n        >>> ipaddress.is_valid()\n        True\n        \"\"\"\n        parts = self.ip_address.split('.')\n\n        # Check if there are exactly 4 parts\n        if len(parts) != 4:\n            return False\n\n        # Check each part\n        for part in parts:\n            # Check if part is non-empty and contains only ASCII decimal digits\n            if not part or not all('0' <= c <= '9' for c in part):\n                return False\n\n            num = int(part)\n            # Check if number is between 0 and 255\n            if num < 0 or num > 255:\n                return False\n\n        return True\n\n    def get_octets(self):\n        return None\n\n    def get_binary(self):\n        \"\"\"\n        If the IP address is valid, return the binary form of the IP address; otherwise, return ''\n        :return: string\n        >>> ipaddress = IPAddress(\"10.10.10.10\")\n        >>> ipaddress.get_binary()\n        \"00001010.00001010.00001010.00001010\"\n        \"\"\"\n        if not self.is_valid():\n            return ''\n\n        parts = self.ip_address.split('.')\n        binary_parts = []\n\n        for part in parts:\n            num = int(part)\n            # Convert to binary string, strip '0b' prefix, zero-pad to 8 bits\n            binary_octet = bin(num)[2:].zfill(8)\n            binary_parts.append(binary_octet)\n\n        return '.'.join(binary_parts)\n"
+}

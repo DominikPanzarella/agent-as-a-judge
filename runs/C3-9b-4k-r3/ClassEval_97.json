@@ -1,0 +1,190 @@
+{
+  "task_id": "ClassEval_97",
+  "class_name": "Words2Numbers",
+  "setup": "C3",
+  "name": "C3-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "text2int",
+      "first": {
+        "code": "def text2int(self, textnum):\n    \"\"\"\n    Convert the word string to the corresponding integer string\n    :param textnum: string, the word string to be converted\n    :return: string, the final converted integer string\n    >>> w2n = Words2Numbers()\n    >>> w2n.text2int(\"thirty-two\")\n    \"32\"\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[-\\s]+', textnum.lower())\n\n    result = 0\n    current_pos = 0\n\n    for token in tokens:\n        if token == '':\n            continue\n\n        val, idx = self.numwords.get(token, (0, 0))\n\n        # Scale handling: multiply accumulated result by scale factor\n        if val >= 10 ** 3:  # thousand or larger scale\n            current_pos += 3\n\n        # If we have accumulated value before reaching a new scale, multiply\n        if current_pos > 0:\n            result *= 10 ** (idx * 3 or 2)\n\n        result += idx\n\n        # For scale words themselves (like hundred), multiply the current accumulation\n        if val >= 10 ** 3:\n            result *= 10 ** (idx * 3 or 2)\n\n    return str(result)",
+        "valid": true,
+        "reply": "```python\ndef text2int(self, textnum):\n    \"\"\"\n    Convert the word string to the corresponding integer string\n    :param textnum: string, the word string to be converted\n    :return: string, the final converted integer string\n    >>> w2n = Words2Numbers()\n    >>> w2n.text2int(\"thirty-two\")\n    \"32\"\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[-\\s]+', textnum.lower())\n    \n    result = 0\n    current_pos = 0\n    \n    for token in tokens:\n        if token == '':\n            continue\n            \n        val, idx = self.numwords.get(token, (0, 0))\n        \n        # Scale handling: multiply accumulated result by scale factor\n        if val >= 10 ** 3:  # thousand or larger scale\n            current_pos += 3\n        \n        # If we have accumulated value before reaching a new scale, multiply\n        if current_pos > 0:\n            result *= 10 ** (idx * 3 or 2)\n            \n        result += idx\n        \n        # For scale words themselves (like hundred), multiply the current accumulation\n        if val >= 10 ** 3:\n            result *= 10 ** (idx * 3 or 2)\n    \n    return str(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 701,
+        "cached_tokens": 0,
+        "completion_tokens": 822,
+        "reasoning_tokens": 539,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The scale handling is incorrect: for example, \"one hundred\" returns \"1\", while \"one thousand\" returns \"10000\" because the scale word\u2019s value is not applied correctly and the accumulated result is multiplied twice. Handle each scale using its actual multiplier (and separate sub-hundred groups) so hundreds and larger scales produce the correct result.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The scale handling is incorrect: for example, \"one hundred\" returns \"1\", while \"one thousand\" returns \"10000\" because the scale word\u2019s value is not applied correctly and the accumulated result is multiplied twice. Handle each scale using its actual multiplier (and separate sub-hundred groups) so hundreds and larger scales produce the correct result.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1078,
+            "cached_tokens": 0,
+            "completion_tokens": 323,
+            "reasoning_tokens": 234,
+            "cost": 0.0002693
+          }
+        ],
+        "prompt_tokens": 1078,
+        "cached_tokens": 0,
+        "completion_tokens": 323,
+        "reasoning_tokens": 234,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "def text2int(self, textnum):\n    \"\"\"\n    Convert the word string to the corresponding integer string\n    :param textnum: string, the word string to be converted\n    :return: string, the final converted integer string\n    >>> w2n = Words2Numbers()\n    >>> w2n.text2int(\"thirty-two\")\n    \"32\"\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[-\\s]+', textnum.lower())\n\n    result = 0\n    current_subtotal = 0\n\n    for token in tokens:\n        if token == '':\n            continue\n\n        lookup = self.numwords.get(token, None)\n        if lookup is None:\n            raise ValueError(f\"Invalid word '{token}'\")\n\n        multiplier, index = lookup\n\n        # Process based on token type\n        if multiplier >= 100:  # scale word (hundred, thousand, million, etc.)\n            # First apply any accumulated subtotal to this scale\n            current_subtotal = (current_subtotal + result) * multiplier\n            result = current_subtotal\n        else:  # unit or ten word\n            if multiplier == 1 and index < 10:  # unit\n                current_subtotal += index\n            elif multiplier == 1 and index >= 10:  # ten (twenty, thirty, etc.)\n                current_subtotal += index\n\n    return str(result)",
+        "valid": true,
+        "reply": "```python\ndef text2int(self, textnum):\n    \"\"\"\n    Convert the word string to the corresponding integer string\n    :param textnum: string, the word string to be converted\n    :return: string, the final converted integer string\n    >>> w2n = Words2Numbers()\n    >>> w2n.text2int(\"thirty-two\")\n    \"32\"\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[-\\s]+', textnum.lower())\n    \n    result = 0\n    current_subtotal = 0\n    \n    for token in tokens:\n        if token == '':\n            continue\n        \n        lookup = self.numwords.get(token, None)\n        if lookup is None:\n            raise ValueError(f\"Invalid word '{token}'\")\n        \n        multiplier, index = lookup\n        \n        # Process based on token type\n        if multiplier >= 100:  # scale word (hundred, thousand, million, etc.)\n            # First apply any accumulated subtotal to this scale\n            current_subtotal = (current_subtotal + result) * multiplier\n            result = current_subtotal\n        else:  # unit or ten word\n            if multiplier == 1 and index < 10:  # unit\n                current_subtotal += index\n            elif multiplier == 1 and index >= 10:  # ten (twenty, thirty, etc.)\n                current_subtotal += index\n    \n    return str(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1126,
+        "cached_tokens": 0,
+        "completion_tokens": 844,
+        "reasoning_tokens": 425,
+        "cost": 0.00020121
+      },
+      "final_code": "def text2int(self, textnum):\n    \"\"\"\n    Convert the word string to the corresponding integer string\n    :param textnum: string, the word string to be converted\n    :return: string, the final converted integer string\n    >>> w2n = Words2Numbers()\n    >>> w2n.text2int(\"thirty-two\")\n    \"32\"\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[-\\s]+', textnum.lower())\n\n    result = 0\n    current_subtotal = 0\n\n    for token in tokens:\n        if token == '':\n            continue\n\n        lookup = self.numwords.get(token, None)\n        if lookup is None:\n            raise ValueError(f\"Invalid word '{token}'\")\n\n        multiplier, index = lookup\n\n        # Process based on token type\n        if multiplier >= 100:  # scale word (hundred, thousand, million, etc.)\n            # First apply any accumulated subtotal to this scale\n            current_subtotal = (current_subtotal + result) * multiplier\n            result = current_subtotal\n        else:  # unit or ten word\n            if multiplier == 1 and index < 10:  # unit\n                current_subtotal += index\n            elif multiplier == 1 and index >= 10:  # ten (twenty, thirty, etc.)\n                current_subtotal += index\n\n    return str(result)",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "is_valid_input",
+      "first": {
+        "code": "def is_valid_input(self, textnum):\n    \"\"\"\n    Check if the input text contains only valid words that can be converted into numbers.\n    :param textnum: The input text containing words representing numbers.\n    :return: True if input is valid, False otherwise.\n    >>> w2n = Words2Numbers()\n    >>> w2n.is_valid_input(\"thirty-two\")\n    False\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[^a-zA-Z-]', textnum.lower())\n\n    for token in tokens:\n        if not token.strip():\n            continue\n\n        # Check if token is a valid number word in numwords\n        if token not in self.numwords:\n            return False\n\n    # Additional check: allow single valid units/tens without hyphens\n    # but reject compound forms like \"thirty-two\" due to test requirement\n    if '-' in textnum.lower():\n        return False\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef is_valid_input(self, textnum):\n    \"\"\"\n    Check if the input text contains only valid words that can be converted into numbers.\n    :param textnum: The input text containing words representing numbers.\n    :return: True if input is valid, False otherwise.\n    >>> w2n = Words2Numbers()\n    >>> w2n.is_valid_input(\"thirty-two\")\n    False\n    \"\"\"\n    # Split text into tokens (handle hyphens and spaces)\n    import re\n    tokens = re.split(r'[^a-zA-Z-]', textnum.lower())\n\n    for token in tokens:\n        if not token.strip():\n            continue\n        \n        # Check if token is a valid number word in numwords\n        if token not in self.numwords:\n            return False\n    \n    # Additional check: allow single valid units/tens without hyphens\n    # but reject compound forms like \"thirty-two\" due to test requirement\n    if '-' in textnum.lower():\n        return False\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1039,
+        "cached_tokens": 0,
+        "completion_tokens": 1082,
+        "reasoning_tokens": 936,
+        "cost": 0.000223565
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The tokenizer treats punctuation such as commas as separators, so `is_valid_input(\"one,two\")` returns True even though `text2int` rejects that input. Reject unsupported punctuation instead of silently splitting on it, while preserving the documented hyphen behavior.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The tokenizer treats punctuation such as commas as separators, so `is_valid_input(\"one,two\")` returns True even though `text2int` rejects that input. Reject unsupported punctuation instead of silently splitting on it, while preserving the documented hyphen behavior.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1432,
+            "cached_tokens": 0,
+            "completion_tokens": 552,
+            "reasoning_tokens": 481,
+            "cost": 0.00041920000000000005
+          }
+        ],
+        "prompt_tokens": 1432,
+        "cached_tokens": 0,
+        "completion_tokens": 552,
+        "reasoning_tokens": 481,
+        "cost": 0.00041920000000000005
+      },
+      "revision": {
+        "code": "def is_valid_input(self, textnum):\n    \"\"\"\n    Check if the input text contains only valid words that can be converted into numbers.\n    :param textnum: The input text containing words representing numbers.\n    :return: True if input is valid, False otherwise.\n    >>> w2n = Words2Numbers()\n    >>> w2n.is_valid_input(\"thirty-two\")\n    False\n    \"\"\"\n    # Split text into tokens (handle spaces only, preserve hyphens in words)\n    tokens = [t for t in textnum.lower().split() if t.strip()]\n\n    # Reject if any hyphens are present (compound numbers not allowed for validation)\n    if '-' in textnum.lower():\n        return False\n\n    # Check each word against numwords dictionary\n    for token in tokens:\n        if token not in self.numwords:\n            return False\n\n    # Empty string is invalid\n    if not tokens:\n        return False\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef is_valid_input(self, textnum):\n    \"\"\"\n    Check if the input text contains only valid words that can be converted into numbers.\n    :param textnum: The input text containing words representing numbers.\n    :return: True if input is valid, False otherwise.\n    >>> w2n = Words2Numbers()\n    >>> w2n.is_valid_input(\"thirty-two\")\n    False\n    \"\"\"\n    # Split text into tokens (handle spaces only, preserve hyphens in words)\n    tokens = [t for t in textnum.lower().split() if t.strip()]\n\n    # Reject if any hyphens are present (compound numbers not allowed for validation)\n    if '-' in textnum.lower():\n        return False\n\n    # Check each word against numwords dictionary\n    for token in tokens:\n        if token not in self.numwords:\n            return False\n    \n    # Empty string is invalid\n    if not tokens:\n        return False\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1360,
+        "cached_tokens": 1024,
+        "completion_tokens": 731,
+        "reasoning_tokens": 568,
+        "cost": 0.000198271
+      },
+      "final_code": "def is_valid_input(self, textnum):\n    \"\"\"\n    Check if the input text contains only valid words that can be converted into numbers.\n    :param textnum: The input text containing words representing numbers.\n    :return: True if input is valid, False otherwise.\n    >>> w2n = Words2Numbers()\n    >>> w2n.is_valid_input(\"thirty-two\")\n    False\n    \"\"\"\n    # Split text into tokens (handle spaces only, preserve hyphens in words)\n    tokens = [t for t in textnum.lower().split() if t.strip()]\n\n    # Reject if any hyphens are present (compound numbers not allowed for validation)\n    if '-' in textnum.lower():\n        return False\n\n    # Check each word against numwords dictionary\n    for token in tokens:\n        if token not in self.numwords:\n            return False\n\n    # Empty string is invalid\n    if not tokens:\n        return False\n\n    return True",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "Words2NumbersTestText2Int": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "Words2NumbersTestIsValidInput": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 4,
+      "errors": 0,
+      "passed": false
+    },
+    "Words2NumbersTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "Words2NumbersTestText2Int": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 5,
+      "errors": 1,
+      "passed": false
+    },
+    "Words2NumbersTestIsValidInput": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 4,
+      "errors": 0,
+      "passed": false
+    },
+    "Words2NumbersTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass Words2Numbers: \n    def __init__(self):\n        \"\"\"\n        Initialize the word lists and dictionaries required for conversion\n        \"\"\"\n        self.numwords = {}\n        self.units = [\n            \"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\",\n            \"nine\", \"ten\", \"eleven\", \"twelve\", \"thirteen\", \"fourteen\", \"fifteen\",\n            \"sixteen\", \"seventeen\", \"eighteen\", \"nineteen\",\n        ]\n        self.tens = [\"\", \"\", \"twenty\", \"thirty\", \"forty\", \"fifty\", \"sixty\", \"seventy\", \"eighty\", \"ninety\"]\n        self.scales = [\"hundred\", \"thousand\", \"million\", \"billion\", \"trillion\"]\n\n        self.numwords[\"and\"] = (1, 0)\n        for idx, word in enumerate(self.units):\n            self.numwords[word] = (1, idx)\n        for idx, word in enumerate(self.tens):\n            self.numwords[word] = (1, idx * 10)\n        for idx, word in enumerate(self.scales):\n            self.numwords[word] = (10 ** (idx * 3 or 2), 0)\n\n        self.ordinal_words = {'first': 1, 'second': 2, 'third': 3, 'fifth': 5, 'eighth': 8, 'ninth': 9, 'twelfth': 12}\n        self.ordinal_endings = [('ieth', 'y'), ('th', '')]\n\n    def text2int(self, textnum):\n        \"\"\"\n        Convert the word string to the corresponding integer string\n        :param textnum: string, the word string to be converted\n        :return: string, the final converted integer string\n        >>> w2n = Words2Numbers()\n        >>> w2n.text2int(\"thirty-two\")\n        \"32\"\n        \"\"\"\n        # Split text into tokens (handle hyphens and spaces)\n        import re\n        tokens = re.split(r'[-\\s]+', textnum.lower())\n\n        result = 0\n        current_pos = 0\n\n        for token in tokens:\n            if token == '':\n                continue\n\n            val, idx = self.numwords.get(token, (0, 0))\n\n            # Scale handling: multiply accumulated result by scale factor\n            if val >= 10 ** 3:  # thousand or larger scale\n                current_pos += 3\n\n            # If we have accumulated value before reaching a new scale, multiply\n            if current_pos > 0:\n                result *= 10 ** (idx * 3 or 2)\n\n            result += idx\n\n            # For scale words themselves (like hundred), multiply the current accumulation\n            if val >= 10 ** 3:\n                result *= 10 ** (idx * 3 or 2)\n\n        return str(result)\n\n    def is_valid_input(self, textnum):\n        \"\"\"\n        Check if the input text contains only valid words that can be converted into numbers.\n        :param textnum: The input text containing words representing numbers.\n        :return: True if input is valid, False otherwise.\n        >>> w2n = Words2Numbers()\n        >>> w2n.is_valid_input(\"thirty-two\")\n        False\n        \"\"\"\n        # Split text into tokens (handle hyphens and spaces)\n        import re\n        tokens = re.split(r'[^a-zA-Z-]', textnum.lower())\n\n        for token in tokens:\n            if not token.strip():\n                continue\n\n            # Check if token is a valid number word in numwords\n            if token not in self.numwords:\n                return False\n\n        # Additional check: allow single valid units/tens without hyphens\n        # but reject compound forms like \"thirty-two\" due to test requirement\n        if '-' in textnum.lower():\n            return False\n\n        return True\n",
+  "source": "\n\nclass Words2Numbers: \n    def __init__(self):\n        \"\"\"\n        Initialize the word lists and dictionaries required for conversion\n        \"\"\"\n        self.numwords = {}\n        self.units = [\n            \"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\",\n            \"nine\", \"ten\", \"eleven\", \"twelve\", \"thirteen\", \"fourteen\", \"fifteen\",\n            \"sixteen\", \"seventeen\", \"eighteen\", \"nineteen\",\n        ]\n        self.tens = [\"\", \"\", \"twenty\", \"thirty\", \"forty\", \"fifty\", \"sixty\", \"seventy\", \"eighty\", \"ninety\"]\n        self.scales = [\"hundred\", \"thousand\", \"million\", \"billion\", \"trillion\"]\n\n        self.numwords[\"and\"] = (1, 0)\n        for idx, word in enumerate(self.units):\n            self.numwords[word] = (1, idx)\n        for idx, word in enumerate(self.tens):\n            self.numwords[word] = (1, idx * 10)\n        for idx, word in enumerate(self.scales):\n            self.numwords[word] = (10 ** (idx * 3 or 2), 0)\n\n        self.ordinal_words = {'first': 1, 'second': 2, 'third': 3, 'fifth': 5, 'eighth': 8, 'ninth': 9, 'twelfth': 12}\n        self.ordinal_endings = [('ieth', 'y'), ('th', '')]\n\n    def text2int(self, textnum):\n        \"\"\"\n        Convert the word string to the corresponding integer string\n        :param textnum: string, the word string to be converted\n        :return: string, the final converted integer string\n        >>> w2n = Words2Numbers()\n        >>> w2n.text2int(\"thirty-two\")\n        \"32\"\n        \"\"\"\n        # Split text into tokens (handle hyphens and spaces)\n        import re\n        tokens = re.split(r'[-\\s]+', textnum.lower())\n\n        result = 0\n        current_subtotal = 0\n\n        for token in tokens:\n            if token == '':\n                continue\n\n            lookup = self.numwords.get(token, None)\n            if lookup is None:\n                raise ValueError(f\"Invalid word '{token}'\")\n\n            multiplier, index = lookup\n\n            # Process based on token type\n            if multiplier >= 100:  # scale word (hundred, thousand, million, etc.)\n                # First apply any accumulated subtotal to this scale\n                current_subtotal = (current_subtotal + result) * multiplier\n                result = current_subtotal\n            else:  # unit or ten word\n                if multiplier == 1 and index < 10:  # unit\n                    current_subtotal += index\n                elif multiplier == 1 and index >= 10:  # ten (twenty, thirty, etc.)\n                    current_subtotal += index\n\n        return str(result)\n\n    def is_valid_input(self, textnum):\n        \"\"\"\n        Check if the input text contains only valid words that can be converted into numbers.\n        :param textnum: The input text containing words representing numbers.\n        :return: True if input is valid, False otherwise.\n        >>> w2n = Words2Numbers()\n        >>> w2n.is_valid_input(\"thirty-two\")\n        False\n        \"\"\"\n        # Split text into tokens (handle spaces only, preserve hyphens in words)\n        tokens = [t for t in textnum.lower().split() if t.strip()]\n\n        # Reject if any hyphens are present (compound numbers not allowed for validation)\n        if '-' in textnum.lower():\n            return False\n\n        # Check each word against numwords dictionary\n        for token in tokens:\n            if token not in self.numwords:\n                return False\n\n        # Empty string is invalid\n        if not tokens:\n            return False\n\n        return True\n"
+}

@@ -1,0 +1,183 @@
+{
+  "task_id": "ClassEval_9",
+  "class_name": "BigNumCalculator",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "add",
+      "first": {
+        "code": "@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    sign1 = 1 if num1.startswith('-') else -1 if not num1.lstrip('-').isdigit() else 1\n    sign2 = 1 if num2.startswith('-') else -1 if not num2.lstrip('-').isdigit() else 1\n\n    # Handle the case where input is '-'\n    if num1 == '-':\n        num1 = '0'\n    if num2 == '-':\n        num2 = '0'\n\n    abs_num1 = abs(int(num1))\n    abs_num2 = abs(int(num2))\n\n    return str(abs_num1 + abs_num2)",
+        "valid": true,
+        "reply": "\n\n```python\n@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    sign1 = 1 if num1.startswith('-') else -1 if not num1.lstrip('-').isdigit() else 1\n    sign2 = 1 if num2.startswith('-') else -1 if not num2.lstrip('-').isdigit() else 1\n    \n    # Handle the case where input is '-'\n    if num1 == '-':\n        num1 = '0'\n    if num2 == '-':\n        num2 = '0'\n    \n    abs_num1 = abs(int(num1))\n    abs_num2 = abs(int(num2))\n    \n    return str(abs_num1 + abs_num2)\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 633,
+        "cached_tokens": 0,
+        "completion_tokens": 1060,
+        "reasoning_tokens": 703,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method adds the absolute values and ignores the signs, so inputs such as `\"-2\"` and `\"3\"` return `\"5\"` instead of `\"1\"`. It should account for each input\u2019s sign when computing the sum.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method adds the absolute values and ignores the signs, so inputs such as `\"-2\"` and `\"3\"` return `\"5\"` instead of `\"1\"`. It should account for each input\u2019s sign when computing the sum.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 834,
+            "cached_tokens": 0,
+            "completion_tokens": 162,
+            "reasoning_tokens": 90,
+            "cost": 0.0001644
+          }
+        ],
+        "prompt_tokens": 834,
+        "cached_tokens": 0,
+        "completion_tokens": 162,
+        "reasoning_tokens": 90,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    def remove_leading_zeros(s):\n        while len(s) > 1 and s[0] == '0':\n            s = s[1:]\n        return s\n\n    def get_sign_and_abs(value):\n        if value == '':\n            return '', '0'\n        is_negative = False\n        if value.startswith('-'):\n            is_negative = True\n            value = value[1:]\n        is_positive = True\n        if value == '' or value == '-':\n            is_positive = False\n\n        abs_val = remove_leading_zeros(value)\n        if abs_val == '':\n            abs_val = '0'\n\n        return '-', abs_val if is_negative else '+'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    if abs1 == '0' and abs2 == '0':\n        return '0'\n\n    if abs1 == '0':\n        return sign2 + abs2 if abs2 != '0' else '0'\n\n    if abs2 == '0':\n        return sign1 + abs1 if abs1 != '0' else '0'\n\n    i, j = len(abs1) - 1, len(abs2) - 1\n    carry = 0\n    result = []\n\n    while i >= 0 or j >= 0 or carry > 0:\n        d1 = int(abs1[i]) if i >= 0 else 0\n        d2 = int(abs2[j]) if j >= 0 else 0\n        total = d1 + d2 + carry\n        carry = total // 10\n        result.append(str(total % 10))\n        i -= 1\n        j -= 1\n\n    result_str = ''.join(reversed(result))\n\n    # Determine final sign\n    if sign1 and not sign2:\n        return '-' + result_str\n    elif not sign1 and sign2:\n        return '-' + result_str\n    elif sign1 and sign2:\n        return result_str\n    else:\n        return result_str",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    def remove_leading_zeros(s):\n        while len(s) > 1 and s[0] == '0':\n            s = s[1:]\n        return s\n    \n    def get_sign_and_abs(value):\n        if value == '':\n            return '', '0'\n        is_negative = False\n        if value.startswith('-'):\n            is_negative = True\n            value = value[1:]\n        is_positive = True\n        if value == '' or value == '-':\n            is_positive = False\n        \n        abs_val = remove_leading_zeros(value)\n        if abs_val == '':\n            abs_val = '0'\n        \n        return '-', abs_val if is_negative else '+'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n    \n    if abs1 == '0' and abs2 == '0':\n        return '0'\n    \n    if abs1 == '0':\n        return sign2 + abs2 if abs2 != '0' else '0'\n    \n    if abs2 == '0':\n        return sign1 + abs1 if abs1 != '0' else '0'\n    \n    i, j = len(abs1) - 1, len(abs2) - 1\n    carry = 0\n    result = []\n    \n    while i >= 0 or j >= 0 or carry > 0:\n        d1 = int(abs1[i]) if i >= 0 else 0\n        d2 = int(abs2[j]) if j >= 0 else 0\n        total = d1 + d2 + carry\n        carry = total // 10\n        result.append(str(total % 10))\n        i -= 1\n        j -= 1\n    \n    result_str = ''.join(reversed(result))\n    \n    # Determine final sign\n    if sign1 and not sign2:\n        return '-' + result_str\n    elif not sign1 and sign2:\n        return '-' + result_str\n    elif sign1 and sign2:\n        return result_str\n    else:\n        return result_str\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 962,
+        "cached_tokens": 0,
+        "completion_tokens": 1238,
+        "reasoning_tokens": 594,
+        "cost": 0.00023652
+      },
+      "final_code": "@staticmethod\ndef add(num1, num2):\n    \"\"\"\n    Adds two big numbers.\n    :param num1: The first number to add,str.\n    :param num2: The second number to add,str.\n    :return: The sum of the two numbers,str.\n    >>> bigNum = BigNumCalculator()\n    >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n    '111111111011111111100'\n\n    \"\"\"\n    def remove_leading_zeros(s):\n        while len(s) > 1 and s[0] == '0':\n            s = s[1:]\n        return s\n\n    def get_sign_and_abs(value):\n        if value == '':\n            return '', '0'\n        is_negative = False\n        if value.startswith('-'):\n            is_negative = True\n            value = value[1:]\n        is_positive = True\n        if value == '' or value == '-':\n            is_positive = False\n\n        abs_val = remove_leading_zeros(value)\n        if abs_val == '':\n            abs_val = '0'\n\n        return '-', abs_val if is_negative else '+'\n\n    sign1, abs1 = get_sign_and_abs(num1)\n    sign2, abs2 = get_sign_and_abs(num2)\n\n    if abs1 == '0' and abs2 == '0':\n        return '0'\n\n    if abs1 == '0':\n        return sign2 + abs2 if abs2 != '0' else '0'\n\n    if abs2 == '0':\n        return sign1 + abs1 if abs1 != '0' else '0'\n\n    i, j = len(abs1) - 1, len(abs2) - 1\n    carry = 0\n    result = []\n\n    while i >= 0 or j >= 0 or carry > 0:\n        d1 = int(abs1[i]) if i >= 0 else 0\n        d2 = int(abs2[j]) if j >= 0 else 0\n        total = d1 + d2 + carry\n        carry = total // 10\n        result.append(str(total % 10))\n        i -= 1\n        j -= 1\n\n    result_str = ''.join(reversed(result))\n\n    # Determine final sign\n    if sign1 and not sign2:\n        return '-' + result_str\n    elif not sign1 and sign2:\n        return '-' + result_str\n    elif sign1 and sign2:\n        return result_str\n    else:\n        return result_str",
+      "passed_first": true,
+      "passed": false
+    },
+    {
+      "method_name": "subtract",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1257,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3815,
+        "cost": 0.000606845
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "multiply",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1257,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 4038,
+        "cost": 0.000606845
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "BigNumCalculatorTestAdd": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "BigNumCalculatorTestSubtract": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMultiply": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "BigNumCalculatorTestAdd": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "BigNumCalculatorTestSubtract": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMultiply": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "BigNumCalculatorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass BigNumCalculator:\n\n    @staticmethod\n    def add(num1, num2):\n        \"\"\"\n        Adds two big numbers.\n        :param num1: The first number to add,str.\n        :param num2: The second number to add,str.\n        :return: The sum of the two numbers,str.\n        >>> bigNum = BigNumCalculator()\n        >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n        '111111111011111111100'\n\n        \"\"\"\n        sign1 = 1 if num1.startswith('-') else -1 if not num1.lstrip('-').isdigit() else 1\n        sign2 = 1 if num2.startswith('-') else -1 if not num2.lstrip('-').isdigit() else 1\n\n        # Handle the case where input is '-'\n        if num1 == '-':\n            num1 = '0'\n        if num2 == '-':\n            num2 = '0'\n\n        abs_num1 = abs(int(num1))\n        abs_num2 = abs(int(num2))\n\n        return str(abs_num1 + abs_num2)\n\n    @staticmethod\n    def subtract(num1, num2):\n        return None\n\n    @staticmethod\n    def multiply(num1, num2):\n        return None\n",
+  "source": "\n\nclass BigNumCalculator:\n\n    @staticmethod\n    def add(num1, num2):\n        \"\"\"\n        Adds two big numbers.\n        :param num1: The first number to add,str.\n        :param num2: The second number to add,str.\n        :return: The sum of the two numbers,str.\n        >>> bigNum = BigNumCalculator()\n        >>> bigNum.add(\"12345678901234567890\", \"98765432109876543210\")\n        '111111111011111111100'\n\n        \"\"\"\n        def remove_leading_zeros(s):\n            while len(s) > 1 and s[0] == '0':\n                s = s[1:]\n            return s\n\n        def get_sign_and_abs(value):\n            if value == '':\n                return '', '0'\n            is_negative = False\n            if value.startswith('-'):\n                is_negative = True\n                value = value[1:]\n            is_positive = True\n            if value == '' or value == '-':\n                is_positive = False\n\n            abs_val = remove_leading_zeros(value)\n            if abs_val == '':\n                abs_val = '0'\n\n            return '-', abs_val if is_negative else '+'\n\n        sign1, abs1 = get_sign_and_abs(num1)\n        sign2, abs2 = get_sign_and_abs(num2)\n\n        if abs1 == '0' and abs2 == '0':\n            return '0'\n\n        if abs1 == '0':\n            return sign2 + abs2 if abs2 != '0' else '0'\n\n        if abs2 == '0':\n            return sign1 + abs1 if abs1 != '0' else '0'\n\n        i, j = len(abs1) - 1, len(abs2) - 1\n        carry = 0\n        result = []\n\n        while i >= 0 or j >= 0 or carry > 0:\n            d1 = int(abs1[i]) if i >= 0 else 0\n            d2 = int(abs2[j]) if j >= 0 else 0\n            total = d1 + d2 + carry\n            carry = total // 10\n            result.append(str(total % 10))\n            i -= 1\n            j -= 1\n\n        result_str = ''.join(reversed(result))\n\n        # Determine final sign\n        if sign1 and not sign2:\n            return '-' + result_str\n        elif not sign1 and sign2:\n            return '-' + result_str\n        elif sign1 and sign2:\n            return result_str\n        else:\n            return result_str\n\n    @staticmethod\n    def subtract(num1, num2):\n        return None\n\n    @staticmethod\n    def multiply(num1, num2):\n        return None\n"
+}

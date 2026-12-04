@@ -1,0 +1,185 @@
+{
+  "task_id": "ClassEval_32",
+  "class_name": "DecryptionUtils",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r2",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "caesar_decipher",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 506,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3862,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "vigenere_decipher",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 507,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3817,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "rail_fence_decipher",
+      "first": {
+        "code": "def rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n\n    \"\"\"\n    if rails <= 1:\n        return encrypted_text\n\n    n = len(encrypted_text)\n    cycle = rails * 2 - 2\n    rail_lengths = [0] * rails\n\n    # Calculate how many characters go to each rail\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n\n        rail_lengths[rail] += 1\n\n    # Distribute ciphertext characters into rails\n    rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n\n    pos = 0\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        rail_chars[rail][pos] = encrypted_text[i]\n        pos += 1\n\n    # Read off from rails in order\n    result = []\n    for r in range(rails):\n        result.extend(rail_chars[r])\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\n    def rail_fence_decipher(self, encrypted_text, rails):\n        \"\"\"\n        Deciphers the given ciphertext using the Rail Fence cipher\n        :param encrypted_text: The ciphertext to decipher,str.\n        :param rails: The number of rails to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n        'Hello, World!'\n\n        \"\"\"\n        if rails <= 1:\n            return encrypted_text\n        \n        n = len(encrypted_text)\n        cycle = rails * 2 - 2\n        rail_lengths = [0] * rails\n        \n        # Calculate how many characters go to each rail\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            \n            rail_lengths[rail] += 1\n        \n        # Distribute ciphertext characters into rails\n        rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n        \n        pos = 0\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            rail_chars[rail][pos] = encrypted_text[i]\n            pos += 1\n        \n        # Read off from rails in order\n        result = []\n        for r in range(rails):\n            result.extend(rail_chars[r])\n        \n        return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 506,
+        "cached_tokens": 0,
+        "completion_tokens": 899,
+        "reasoning_tokens": 500,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The rail calculation does not follow the zigzag pattern (for three rails it assigns the fourth position to rail 2 instead of rail 1), and the distribution loop uses one global `pos`, which can index past a rail\u2019s allocated characters. Use the correct zigzag rail sequence and per-rail offsets to split the ciphertext, then traverse that sequence to rebuild the plaintext.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The rail calculation does not follow the zigzag pattern (for three rails it assigns the fourth position to rail 2 instead of rail 1), and the distribution loop uses one global `pos`, which can index past a rail\u2019s allocated characters. Use the correct zigzag rail sequence and per-rail offsets to split the ciphertext, then traverse that sequence to rebuild the plaintext.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 925,
+            "cached_tokens": 0,
+            "completion_tokens": 343,
+            "reasoning_tokens": 249,
+            "cost": 0.000264
+          }
+        ],
+        "prompt_tokens": 925,
+        "cached_tokens": 0,
+        "completion_tokens": 343,
+        "reasoning_tokens": 249,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "revision": {
+        "code": "def rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n\n    \"\"\"\n    if rails <= 1 or len(encrypted_text) == 0:\n        return encrypted_text\n\n    n = len(encrypted_text)\n    cycle = 2 * rails - 2\n    rail_lengths = [0] * rails\n\n    # Calculate how many characters go to each rail\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        rail_lengths[rail] += 1\n\n    # Distribute ciphertext characters into rails\n    rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n\n    pos = 0\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        rail_chars[rail][pos] = encrypted_text[i]\n        pos += 1\n\n    # Read off from rails in zigzag order\n    result = []\n    rail_idx = {r: 0 for r in range(rails)}\n\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        result.append(rail_chars[rail][rail_idx[rail]])\n        rail_idx[rail] += 1\n\n    return ''.join(result)",
+        "valid": true,
+        "reply": "```python\n    def rail_fence_decipher(self, encrypted_text, rails):\n        \"\"\"\n        Deciphers the given ciphertext using the Rail Fence cipher\n        :param encrypted_text: The ciphertext to decipher,str.\n        :param rails: The number of rails to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n        'Hello, World!'\n\n        \"\"\"\n        if rails <= 1 or len(encrypted_text) == 0:\n            return encrypted_text\n        \n        n = len(encrypted_text)\n        cycle = 2 * rails - 2\n        rail_lengths = [0] * rails\n        \n        # Calculate how many characters go to each rail\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            rail_lengths[rail] += 1\n        \n        # Distribute ciphertext characters into rails\n        rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n        \n        pos = 0\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            rail_chars[rail][pos] = encrypted_text[i]\n            pos += 1\n        \n        # Read off from rails in zigzag order\n        result = []\n        rail_idx = {r: 0 for r in range(rails)}\n        \n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            result.append(rail_chars[rail][rail_idx[rail]])\n            rail_idx[rail] += 1\n        \n        return ''.join(result)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 879,
+        "cached_tokens": 0,
+        "completion_tokens": 975,
+        "reasoning_tokens": 572,
+        "cost": 0.00019659
+      },
+      "final_code": "def rail_fence_decipher(self, encrypted_text, rails):\n    \"\"\"\n    Deciphers the given ciphertext using the Rail Fence cipher\n    :param encrypted_text: The ciphertext to decipher,str.\n    :param rails: The number of rails to use for decryption,int.\n    :return: The deciphered plaintext,str.\n    >>> d = DecryptionUtils('key')\n    >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n    'Hello, World!'\n\n    \"\"\"\n    if rails <= 1 or len(encrypted_text) == 0:\n        return encrypted_text\n\n    n = len(encrypted_text)\n    cycle = 2 * rails - 2\n    rail_lengths = [0] * rails\n\n    # Calculate how many characters go to each rail\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        rail_lengths[rail] += 1\n\n    # Distribute ciphertext characters into rails\n    rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n\n    pos = 0\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        rail_chars[rail][pos] = encrypted_text[i]\n        pos += 1\n\n    # Read off from rails in zigzag order\n    result = []\n    rail_idx = {r: 0 for r in range(rails)}\n\n    for i in range(n):\n        rail = i % cycle\n        if rail >= rails:\n            rail -= cycle\n        result.append(rail_chars[rail][rail_idx[rail]])\n        rail_idx[rail] += 1\n\n    return ''.join(result)",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "DecryptionUtilsTestCaesarDecipher": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 7,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestVigenereDecipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestRailFenceDecipher": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DecryptionUtilsTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "DecryptionUtilsTestCaesarDecipher": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 7,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestVigenereDecipher": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "DecryptionUtilsTestRailFenceDecipher": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DecryptionUtilsTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass DecryptionUtils: \n    def __init__(self, key):\n        \"\"\"\n        Initializes the decryption utility with a key.\n        :param key: The key to use for decryption,str.\n        \"\"\"\n        self.key = key\n\n    def caesar_decipher(self, ciphertext, shift):\n        return None\n\n    def vigenere_decipher(self, ciphertext):\n        return None\n\n    def rail_fence_decipher(self, encrypted_text, rails):\n        \"\"\"\n        Deciphers the given ciphertext using the Rail Fence cipher\n        :param encrypted_text: The ciphertext to decipher,str.\n        :param rails: The number of rails to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n        'Hello, World!'\n\n        \"\"\"\n        if rails <= 1:\n            return encrypted_text\n\n        n = len(encrypted_text)\n        cycle = rails * 2 - 2\n        rail_lengths = [0] * rails\n\n        # Calculate how many characters go to each rail\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n\n            rail_lengths[rail] += 1\n\n        # Distribute ciphertext characters into rails\n        rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n\n        pos = 0\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            rail_chars[rail][pos] = encrypted_text[i]\n            pos += 1\n\n        # Read off from rails in order\n        result = []\n        for r in range(rails):\n            result.extend(rail_chars[r])\n\n        return ''.join(result)\n",
+  "source": "\n\nclass DecryptionUtils: \n    def __init__(self, key):\n        \"\"\"\n        Initializes the decryption utility with a key.\n        :param key: The key to use for decryption,str.\n        \"\"\"\n        self.key = key\n\n    def caesar_decipher(self, ciphertext, shift):\n        return None\n\n    def vigenere_decipher(self, ciphertext):\n        return None\n\n    def rail_fence_decipher(self, encrypted_text, rails):\n        \"\"\"\n        Deciphers the given ciphertext using the Rail Fence cipher\n        :param encrypted_text: The ciphertext to decipher,str.\n        :param rails: The number of rails to use for decryption,int.\n        :return: The deciphered plaintext,str.\n        >>> d = DecryptionUtils('key')\n        >>> d.rail_fence_decipher('Hoo!el,Wrdl l', 3)\n        'Hello, World!'\n\n        \"\"\"\n        if rails <= 1 or len(encrypted_text) == 0:\n            return encrypted_text\n\n        n = len(encrypted_text)\n        cycle = 2 * rails - 2\n        rail_lengths = [0] * rails\n\n        # Calculate how many characters go to each rail\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            rail_lengths[rail] += 1\n\n        # Distribute ciphertext characters into rails\n        rail_chars = [[''] * rail_lengths[r] for r in range(rails)]\n\n        pos = 0\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            rail_chars[rail][pos] = encrypted_text[i]\n            pos += 1\n\n        # Read off from rails in zigzag order\n        result = []\n        rail_idx = {r: 0 for r in range(rails)}\n\n        for i in range(n):\n            rail = i % cycle\n            if rail >= rails:\n                rail -= cycle\n            result.append(rail_chars[rail][rail_idx[rail]])\n            rail_idx[rail] += 1\n\n        return ''.join(result)\n"
+}

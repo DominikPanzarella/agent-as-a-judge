@@ -1,0 +1,510 @@
+{
+  "task_id": "ClassEval_81",
+  "class_name": "Statistics3",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "median",
+      "first": {
+        "code": "@staticmethod\ndef median(data):\n    \"\"\"\n    calculates the median of the given list.\n    :param data: the given list, list.\n    :return: the median of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.median([1, 2, 3, 4])\n    2.5\n\n    \"\"\"\n    sorted_data = sorted(data)\n    n = len(sorted_data)\n    mid = n // 2\n\n    if n % 2 == 0:\n        return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n    else:\n        return float(sorted_data[mid])",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef median(data):\n    \"\"\"\n    calculates the median of the given list.\n    :param data: the given list, list.\n    :return: the median of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.median([1, 2, 3, 4])\n    2.5\n\n    \"\"\"\n    sorted_data = sorted(data)\n    n = len(sorted_data)\n    mid = n // 2\n    \n    if n % 2 == 0:\n        return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n    else:\n        return float(sorted_data[mid])\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 916,
+        "cached_tokens": 0,
+        "completion_tokens": 670,
+        "reasoning_tokens": 398,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "For an empty list, `n` is even and the method accesses `sorted_data[0]`, raising `IndexError`. Handle empty input explicitly, for example by raising a clear `ValueError`, or document that the input must be nonempty.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "For an empty list, `n` is even and the method accesses `sorted_data[0]`, raising `IndexError`. Handle empty input explicitly, for example by raising a clear `ValueError`, or document that the input must be nonempty.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1086,
+            "cached_tokens": 0,
+            "completion_tokens": 200,
+            "reasoning_tokens": 130,
+            "cost": 0.00020860000000000003
+          }
+        ],
+        "prompt_tokens": 1086,
+        "cached_tokens": 0,
+        "completion_tokens": 200,
+        "reasoning_tokens": 130,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef median(data):\n    \"\"\"\n    calculates the median of the given list.\n    :param data: the given list, list.\n    :return: the median of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.median([1, 2, 3, 4])\n    2.5\n\n    \"\"\"\n    sorted_data = sorted(data)\n    n = len(sorted_data)\n    if n == 0:\n        raise ValueError(\"Cannot compute median of empty data\")\n    mid = n // 2\n\n    if n % 2 == 0:\n        return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n    else:\n        return float(sorted_data[mid])",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef median(data):\n    \"\"\"\n    calculates the median of the given list.\n    :param data: the given list, list.\n    :return: the median of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.median([1, 2, 3, 4])\n    2.5\n\n    \"\"\"\n    sorted_data = sorted(data)\n    n = len(sorted_data)\n    if n == 0:\n        raise ValueError(\"Cannot compute median of empty data\")\n    mid = n // 2\n    \n    if n % 2 == 0:\n        return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n    else:\n        return float(sorted_data[mid])\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1107,
+        "cached_tokens": 0,
+        "completion_tokens": 631,
+        "reasoning_tokens": 479,
+        "cost": 0.00017297
+      },
+      "final_code": "@staticmethod\ndef median(data):\n    \"\"\"\n    calculates the median of the given list.\n    :param data: the given list, list.\n    :return: the median of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.median([1, 2, 3, 4])\n    2.5\n\n    \"\"\"\n    sorted_data = sorted(data)\n    n = len(sorted_data)\n    if n == 0:\n        raise ValueError(\"Cannot compute median of empty data\")\n    mid = n // 2\n\n    if n % 2 == 0:\n        return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n    else:\n        return float(sorted_data[mid])",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "mode",
+      "first": {
+        "code": "@staticmethod\ndef mode(data):\n    \"\"\"\n    calculates the mode of the given list.\n    :param data: the given list, list.\n    :return: the mode of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.mode([1, 2, 3, 3])\n    [3]\n\n    \"\"\"\n    from collections import Counter\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute mode of empty data\")\n\n    counter = Counter(data)\n    max_freq = max(counter.values())\n    modes = [item for item, freq in counter.items() if freq == max_freq]\n\n    return modes",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef mode(data):\n    \"\"\"\n    calculates the mode of the given list.\n    :param data: the given list, list.\n    :return: the mode of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.mode([1, 2, 3, 3])\n    [3]\n\n    \"\"\"\n    from collections import Counter\n    \n    if len(data) == 0:\n        raise ValueError(\"Cannot compute mode of empty data\")\n    \n    counter = Counter(data)\n    max_freq = max(counter.values())\n    modes = [item for item, freq in counter.items() if freq == max_freq]\n    \n    return modes\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1097,
+        "cached_tokens": 0,
+        "completion_tokens": 880,
+        "reasoning_tokens": 744,
+        "cost": 0.000203245
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns a list of the most frequent value(s), matching the documented return type and example; it also raises a clear `ValueError` for empty input. No concrete issue is apparent for ordinary hashable data values.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns a list of the most frequent value(s), matching the documented return type and example; it also raises a clear `ValueError` for empty input. No concrete issue is apparent for ordinary hashable data values.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1253,
+            "cached_tokens": 0,
+            "completion_tokens": 132,
+            "reasoning_tokens": 69,
+            "cost": 0.00019130000000000001
+          }
+        ],
+        "prompt_tokens": 1253,
+        "cached_tokens": 0,
+        "completion_tokens": 132,
+        "reasoning_tokens": 69,
+        "cost": 0.00019130000000000001
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef mode(data):\n    \"\"\"\n    calculates the mode of the given list.\n    :param data: the given list, list.\n    :return: the mode of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.mode([1, 2, 3, 3])\n    [3]\n\n    \"\"\"\n    from collections import Counter\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute mode of empty data\")\n\n    counter = Counter(data)\n    max_freq = max(counter.values())\n    modes = [item for item, freq in counter.items() if freq == max_freq]\n\n    return modes",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "mean",
+      "first": {
+        "code": "@staticmethod\ndef mean(data):\n    \"\"\"\n    calculates the mean of the given list.\n    :param data: the given list, list.\n    :return: the mean of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.mean([1, 2, 3])\n    2.0\n\n    \"\"\"\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute mean of empty data\")\n\n    return float(sum(data) / len(data))",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef mean(data):\n    \"\"\"\n    calculates the mean of the given list.\n    :param data: the given list, list.\n    :return: the mean of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.mean([1, 2, 3])\n    2.0\n\n    \"\"\"\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute mean of empty data\")\n    \n    return float(sum(data) / len(data))\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1247,
+        "cached_tokens": 0,
+        "completion_tokens": 281,
+        "reasoning_tokens": 167,
+        "cost": 0.00014112
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method computes the arithmetic mean and returns a float, matching the example; it also raises a clear ValueError for empty data. No class fields or other methods are needed.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method computes the arithmetic mean and returns a float, matching the example; it also raises a clear ValueError for empty data. No class fields or other methods are needed.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1356,
+            "cached_tokens": 0,
+            "completion_tokens": 51,
+            "reasoning_tokens": 0,
+            "cost": 0.00016109999999999999
+          }
+        ],
+        "prompt_tokens": 1356,
+        "cached_tokens": 0,
+        "completion_tokens": 51,
+        "reasoning_tokens": 0,
+        "cost": 0.00016109999999999999
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef mean(data):\n    \"\"\"\n    calculates the mean of the given list.\n    :param data: the given list, list.\n    :return: the mean of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.mean([1, 2, 3])\n    2.0\n\n    \"\"\"\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute mean of empty data\")\n\n    return float(sum(data) / len(data))",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "correlation",
+      "first": {
+        "code": "@staticmethod\ndef correlation(x, y):\n    \"\"\"\n    calculates the correlation of the given list.\n    :param x: the given list, list.\n    :param y: the given list, list.\n    :return: the correlation of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n    1.0\n\n    \"\"\"\n    import math\n\n    if len(x) == 0 or len(y) == 0 or len(x) != len(y):\n        raise ValueError(\"Cannot compute correlation of empty data or lists of different lengths\")\n\n    n = len(x)\n    sum_x = sum(x)\n    sum_y = sum(y)\n    sum_xy = sum(a * b for a, b in zip(x, y))\n    sum_x_sq = sum(a ** 2 for a in x)\n    sum_y_sq = sum(b ** 2 for b in y)\n\n    numerator = n * sum_xy - sum_x * sum_y\n    denominator_sq = (n * sum_x_sq - sum_x ** 2) * (n * sum_y_sq - sum_y ** 2)\n\n    if denominator_sq <= 0:\n        return 0.0\n\n    return numerator / math.sqrt(denominator_sq)",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef correlation(x, y):\n    \"\"\"\n    calculates the correlation of the given list.\n    :param x: the given list, list.\n    :param y: the given list, list.\n    :return: the correlation of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n    1.0\n\n    \"\"\"\n    import math\n\n    if len(x) == 0 or len(y) == 0 or len(x) != len(y):\n        raise ValueError(\"Cannot compute correlation of empty data or lists of different lengths\")\n\n    n = len(x)\n    sum_x = sum(x)\n    sum_y = sum(y)\n    sum_xy = sum(a * b for a, b in zip(x, y))\n    sum_x_sq = sum(a ** 2 for a in x)\n    sum_y_sq = sum(b ** 2 for b in y)\n\n    numerator = n * sum_xy - sum_x * sum_y\n    denominator_sq = (n * sum_x_sq - sum_x ** 2) * (n * sum_y_sq - sum_y ** 2)\n\n    if denominator_sq <= 0:\n        return 0.0\n\n    return numerator / math.sqrt(denominator_sq)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1361,
+        "cached_tokens": 0,
+        "completion_tokens": 1269,
+        "reasoning_tokens": 830,
+        "cost": 0.00027431
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method computes the Pearson correlation using the standard sum-based formula, rejects empty or unequal-length lists, and returns 0.0 when the correlation is undefined because one list has zero variance. It correctly handles the documented example and uses no missing class members.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method computes the Pearson correlation using the standard sum-based formula, rejects empty or unequal-length lists, and returns 0.0 when the correlation is undefined because one list has zero variance. It correctly handles the documented example and uses no missing class members.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1636,
+            "cached_tokens": 0,
+            "completion_tokens": 191,
+            "reasoning_tokens": 122,
+            "cost": 0.0002591
+          }
+        ],
+        "prompt_tokens": 1636,
+        "cached_tokens": 0,
+        "completion_tokens": 191,
+        "reasoning_tokens": 122,
+        "cost": 0.0002591
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef correlation(x, y):\n    \"\"\"\n    calculates the correlation of the given list.\n    :param x: the given list, list.\n    :param y: the given list, list.\n    :return: the correlation of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n    1.0\n\n    \"\"\"\n    import math\n\n    if len(x) == 0 or len(y) == 0 or len(x) != len(y):\n        raise ValueError(\"Cannot compute correlation of empty data or lists of different lengths\")\n\n    n = len(x)\n    sum_x = sum(x)\n    sum_y = sum(y)\n    sum_xy = sum(a * b for a, b in zip(x, y))\n    sum_x_sq = sum(a ** 2 for a in x)\n    sum_y_sq = sum(b ** 2 for b in y)\n\n    numerator = n * sum_xy - sum_x * sum_y\n    denominator_sq = (n * sum_x_sq - sum_x ** 2) * (n * sum_y_sq - sum_y ** 2)\n\n    if denominator_sq <= 0:\n        return 0.0\n\n    return numerator / math.sqrt(denominator_sq)",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "correlation_matrix",
+      "first": {
+        "code": "@staticmethod\ndef correlation_matrix(data):\n    \"\"\"\n    calculates the correlation matrix of the given list.\n    :param data: the given list, list.\n    :return: the correlation matrix of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n    [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n    \"\"\"\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n    if len(data[0]) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of data with no columns\")\n\n    num_rows = len(data)\n    num_cols = len(data[0])\n\n    # Build the correlation matrix\n    matrix = []\n    for i in range(num_cols):\n        row = []\n        col_i = [data[r][i] for r in range(num_rows)]\n        for j in range(num_cols):\n            if i == j:\n                row.append(1.0)\n            else:\n                col_j = [data[r][j] for r in range(num_rows)]\n                row.append(Statistics3.correlation(col_i, col_j))\n        matrix.append(row)\n\n    return matrix",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef correlation_matrix(data):\n    \"\"\"\n    calculates the correlation matrix of the given list.\n    :param data: the given list, list.\n    :return: the correlation matrix of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n    [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n    \"\"\"\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n    if len(data[0]) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of data with no columns\")\n\n    num_rows = len(data)\n    num_cols = len(data[0])\n    \n    # Build the correlation matrix\n    matrix = []\n    for i in range(num_cols):\n        row = []\n        col_i = [data[r][i] for r in range(num_rows)]\n        for j in range(num_cols):\n            if i == j:\n                row.append(1.0)\n            else:\n                col_j = [data[r][j] for r in range(num_rows)]\n                row.append(Statistics3.correlation(col_i, col_j))\n        matrix.append(row)\n\n    return matrix\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1659,
+        "cached_tokens": 0,
+        "completion_tokens": 2205,
+        "reasoning_tokens": 1805,
+        "cost": 0.00041664
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method assumes every row has the same length as `data[0]`: shorter rows can raise `IndexError`, while longer rows are silently ignored. Validate that all rows have equal lengths before building the matrix, and raise a clear `ValueError` for ragged input.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method assumes every row has the same length as `data[0]`: shorter rows can raise `IndexError`, while longer rows are silently ignored. Validate that all rows have equal lengths before building the matrix, and raise a clear `ValueError` for ragged input.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1942,
+            "cached_tokens": 0,
+            "completion_tokens": 1529,
+            "reasoning_tokens": 1454,
+            "cost": 0.0009587
+          }
+        ],
+        "prompt_tokens": 1942,
+        "cached_tokens": 0,
+        "completion_tokens": 1529,
+        "reasoning_tokens": 1454,
+        "cost": 0.0009587
+      },
+      "revision": {
+        "code": "@staticmethod\ndef correlation_matrix(data):\n    \"\"\"\n    calculates the correlation matrix of the given list.\n    :param data: the given list, list.\n    :return: the correlation matrix of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n    [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n    \"\"\"\n    if len(data) == 0 or len(data[0]) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n    num_observations = len(data)\n    num_variables = len(data[0])\n\n    # Transpose data to get variables as rows\n    variables = []\n    for j in range(num_variables):\n        col = [data[i][j] for i in range(num_observations)]\n        variables.append(col)\n\n    # Build the correlation matrix\n    matrix = [[0.0] * num_variables for _ in range(num_variables)]\n\n    for i in range(num_variables):\n        for j in range(num_variables):\n            if i == j:\n                matrix[i][j] = 1.0\n            else:\n                matrix[i][j] = Statistics3.correlation(variables[i], variables[j])\n\n    return matrix",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef correlation_matrix(data):\n    \"\"\"\n    calculates the correlation matrix of the given list.\n    :param data: the given list, list.\n    :return: the correlation matrix of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n    [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n    \"\"\"\n    if len(data) == 0 or len(data[0]) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n    num_observations = len(data)\n    num_variables = len(data[0])\n\n    # Transpose data to get variables as rows\n    variables = []\n    for j in range(num_variables):\n        col = [data[i][j] for i in range(num_observations)]\n        variables.append(col)\n\n    # Build the correlation matrix\n    matrix = [[0.0] * num_variables for _ in range(num_variables)]\n\n    for i in range(num_variables):\n        for j in range(num_variables):\n            if i == j:\n                matrix[i][j] = 1.0\n            else:\n                matrix[i][j] = Statistics3.correlation(variables[i], variables[j])\n\n    return matrix\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2034,
+        "cached_tokens": 0,
+        "completion_tokens": 960,
+        "reasoning_tokens": 519,
+        "cost": 0.00029289
+      },
+      "final_code": "@staticmethod\ndef correlation_matrix(data):\n    \"\"\"\n    calculates the correlation matrix of the given list.\n    :param data: the given list, list.\n    :return: the correlation matrix of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n    [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n    \"\"\"\n    if len(data) == 0 or len(data[0]) == 0:\n        raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n    num_observations = len(data)\n    num_variables = len(data[0])\n\n    # Transpose data to get variables as rows\n    variables = []\n    for j in range(num_variables):\n        col = [data[i][j] for i in range(num_observations)]\n        variables.append(col)\n\n    # Build the correlation matrix\n    matrix = [[0.0] * num_variables for _ in range(num_variables)]\n\n    for i in range(num_variables):\n        for j in range(num_variables):\n            if i == j:\n                matrix[i][j] = 1.0\n            else:\n                matrix[i][j] = Statistics3.correlation(variables[i], variables[j])\n\n    return matrix",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "standard_deviation",
+      "first": {
+        "code": "@staticmethod\ndef standard_deviation(data):\n    \"\"\"\n    calculates the standard deviation of the given list.\n    :param data: the given list, list.\n    :return: the standard deviation of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.standard_deviation([1, 2, 3])\n    1.0\n\n    \"\"\"\n    import math\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute standard deviation of empty data\")\n\n    n = len(data)\n    mean = Statistics3.mean(data)\n\n    squared_diffs = [(x - mean) ** 2 for x in data]\n    variance = sum(squared_diffs) / (n - 1) if n > 1 else 0.0\n\n    return math.sqrt(variance)",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef standard_deviation(data):\n    \"\"\"\n    calculates the standard deviation of the given list.\n    :param data: the given list, list.\n    :return: the standard deviation of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.standard_deviation([1, 2, 3])\n    1.0\n\n    \"\"\"\n    import math\n    \n    if len(data) == 0:\n        raise ValueError(\"Cannot compute standard deviation of empty data\")\n    \n    n = len(data)\n    mean = Statistics3.mean(data)\n    \n    squared_diffs = [(x - mean) ** 2 for x in data]\n    variance = sum(squared_diffs) / (n - 1) if n > 1 else 0.0\n    \n    return math.sqrt(variance)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1993,
+        "cached_tokens": 0,
+        "completion_tokens": 625,
+        "reasoning_tokens": 355,
+        "cost": 0.00024753
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method correctly computes the sample standard deviation, matching the documented result of 1.0 for [1, 2, 3], and handles empty input by raising ValueError. It also returns 0.0 for a single value, where the sample standard deviation is undefined but zero is a reasonable convention.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method correctly computes the sample standard deviation, matching the documented result of 1.0 for [1, 2, 3], and handles empty input by raising ValueError. It also returns 0.0 for a single value, where the sample standard deviation is undefined but zero is a reasonable convention.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2122,
+            "cached_tokens": 0,
+            "completion_tokens": 158,
+            "reasoning_tokens": 77,
+            "cost": 0.00029120000000000003
+          }
+        ],
+        "prompt_tokens": 2122,
+        "cached_tokens": 0,
+        "completion_tokens": 158,
+        "reasoning_tokens": 77,
+        "cost": 0.00029120000000000003
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef standard_deviation(data):\n    \"\"\"\n    calculates the standard deviation of the given list.\n    :param data: the given list, list.\n    :return: the standard deviation of the given list, float.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.standard_deviation([1, 2, 3])\n    1.0\n\n    \"\"\"\n    import math\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute standard deviation of empty data\")\n\n    n = len(data)\n    mean = Statistics3.mean(data)\n\n    squared_diffs = [(x - mean) ** 2 for x in data]\n    variance = sum(squared_diffs) / (n - 1) if n > 1 else 0.0\n\n    return math.sqrt(variance)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "z_score",
+      "first": {
+        "code": "@staticmethod\ndef z_score(data):\n    \"\"\"\n    calculates the z-score of the given list.\n    :param data: the given list, list.\n    :return: the z-score of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.z_score([1, 2, 3, 4])\n    [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n    \"\"\"\n    import math\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute z-score of empty data\")\n\n    mean = Statistics3.mean(data)\n    std_dev = Statistics3.standard_deviation(data)\n\n    # Handle case where standard deviation is zero or close to it\n    if std_dev == 0:\n        return [0.0] * len(data)\n\n    return [(x - mean) / std_dev for x in data]",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef z_score(data):\n    \"\"\"\n    calculates the z-score of the given list.\n    :param data: the given list, list.\n    :return: the z-score of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.z_score([1, 2, 3, 4])\n    [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n    \"\"\"\n    import math\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute z-score of empty data\")\n\n    mean = Statistics3.mean(data)\n    std_dev = Statistics3.standard_deviation(data)\n\n    # Handle case where standard deviation is zero or close to it\n    if std_dev == 0:\n        return [0.0] * len(data)\n\n    return [(x - mean) / std_dev for x in data]\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2175,
+        "cached_tokens": 0,
+        "completion_tokens": 805,
+        "reasoning_tokens": 331,
+        "cost": 0.0002855
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method computes each value\u2019s z-score using the class\u2019s mean and sample standard deviation, matching the documented example; it also handles empty and constant data. The comment mentions values \u201cclose to\u201d zero, but exact-zero handling is sufficient for the documented behavior.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method computes each value\u2019s z-score using the class\u2019s mean and sample standard deviation, matching the documented example; it also handles empty and constant data. The comment mentions values \u201cclose to\u201d zero, but exact-zero handling is sufficient for the documented behavior.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2325,
+            "cached_tokens": 0,
+            "completion_tokens": 269,
+            "reasoning_tokens": 199,
+            "cost": 0.000367
+          }
+        ],
+        "prompt_tokens": 2325,
+        "cached_tokens": 0,
+        "completion_tokens": 269,
+        "reasoning_tokens": 199,
+        "cost": 0.000367
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef z_score(data):\n    \"\"\"\n    calculates the z-score of the given list.\n    :param data: the given list, list.\n    :return: the z-score of the given list, list.\n    >>> statistics3 = Statistics3()\n    >>> statistics3.z_score([1, 2, 3, 4])\n    [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n    \"\"\"\n    import math\n\n    if len(data) == 0:\n        raise ValueError(\"Cannot compute z-score of empty data\")\n\n    mean = Statistics3.mean(data)\n    std_dev = Statistics3.standard_deviation(data)\n\n    # Handle case where standard deviation is zero or close to it\n    if std_dev == 0:\n        return [0.0] * len(data)\n\n    return [(x - mean) / std_dev for x in data]",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "Statistics3TestMedian": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "Statistics3TestMode": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "Statistics3TestCorrelation": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "Statistics3TestMean": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "Statistics3TestCorrelationMatrix": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "Statistics3TestStandardDeviation": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "Statistics3TestZScore": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 3,
+      "errors": 0,
+      "passed": false
+    },
+    "Statistics3TestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "Statistics3TestMedian": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "Statistics3TestMode": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "Statistics3TestCorrelation": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "Statistics3TestMean": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "Statistics3TestCorrelationMatrix": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "Statistics3TestStandardDeviation": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "Statistics3TestZScore": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 3,
+      "errors": 0,
+      "passed": false
+    },
+    "Statistics3TestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "import math\n\nclass Statistics3:\n\n    @staticmethod\n    def median(data):\n        \"\"\"\n        calculates the median of the given list.\n        :param data: the given list, list.\n        :return: the median of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.median([1, 2, 3, 4])\n        2.5\n\n        \"\"\"\n        sorted_data = sorted(data)\n        n = len(sorted_data)\n        mid = n // 2\n\n        if n % 2 == 0:\n            return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n        else:\n            return float(sorted_data[mid])\n\n    @staticmethod\n    def mode(data):\n        \"\"\"\n        calculates the mode of the given list.\n        :param data: the given list, list.\n        :return: the mode of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mode([1, 2, 3, 3])\n        [3]\n\n        \"\"\"\n        from collections import Counter\n\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute mode of empty data\")\n\n        counter = Counter(data)\n        max_freq = max(counter.values())\n        modes = [item for item, freq in counter.items() if freq == max_freq]\n\n        return modes\n\n    @staticmethod\n    def correlation(x, y):\n        \"\"\"\n        calculates the correlation of the given list.\n        :param x: the given list, list.\n        :param y: the given list, list.\n        :return: the correlation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n        1.0\n\n        \"\"\"\n        import math\n\n        if len(x) == 0 or len(y) == 0 or len(x) != len(y):\n            raise ValueError(\"Cannot compute correlation of empty data or lists of different lengths\")\n\n        n = len(x)\n        sum_x = sum(x)\n        sum_y = sum(y)\n        sum_xy = sum(a * b for a, b in zip(x, y))\n        sum_x_sq = sum(a ** 2 for a in x)\n        sum_y_sq = sum(b ** 2 for b in y)\n\n        numerator = n * sum_xy - sum_x * sum_y\n        denominator_sq = (n * sum_x_sq - sum_x ** 2) * (n * sum_y_sq - sum_y ** 2)\n\n        if denominator_sq <= 0:\n            return 0.0\n\n        return numerator / math.sqrt(denominator_sq)\n\n    @staticmethod\n    def mean(data):\n        \"\"\"\n        calculates the mean of the given list.\n        :param data: the given list, list.\n        :return: the mean of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mean([1, 2, 3])\n        2.0\n\n        \"\"\"\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute mean of empty data\")\n\n        return float(sum(data) / len(data))\n\n    @staticmethod\n    def correlation_matrix(data):\n        \"\"\"\n        calculates the correlation matrix of the given list.\n        :param data: the given list, list.\n        :return: the correlation matrix of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n        [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n        \"\"\"\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n        if len(data[0]) == 0:\n            raise ValueError(\"Cannot compute correlation matrix of data with no columns\")\n\n        num_rows = len(data)\n        num_cols = len(data[0])\n\n        # Build the correlation matrix\n        matrix = []\n        for i in range(num_cols):\n            row = []\n            col_i = [data[r][i] for r in range(num_rows)]\n            for j in range(num_cols):\n                if i == j:\n                    row.append(1.0)\n                else:\n                    col_j = [data[r][j] for r in range(num_rows)]\n                    row.append(Statistics3.correlation(col_i, col_j))\n            matrix.append(row)\n\n        return matrix\n\n    @staticmethod\n    def standard_deviation(data):\n        \"\"\"\n        calculates the standard deviation of the given list.\n        :param data: the given list, list.\n        :return: the standard deviation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.standard_deviation([1, 2, 3])\n        1.0\n\n        \"\"\"\n        import math\n\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute standard deviation of empty data\")\n\n        n = len(data)\n        mean = Statistics3.mean(data)\n\n        squared_diffs = [(x - mean) ** 2 for x in data]\n        variance = sum(squared_diffs) / (n - 1) if n > 1 else 0.0\n\n        return math.sqrt(variance)\n\n    @staticmethod\n    def z_score(data):\n        \"\"\"\n        calculates the z-score of the given list.\n        :param data: the given list, list.\n        :return: the z-score of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.z_score([1, 2, 3, 4])\n        [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n        \"\"\"\n        import math\n\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute z-score of empty data\")\n\n        mean = Statistics3.mean(data)\n        std_dev = Statistics3.standard_deviation(data)\n\n        # Handle case where standard deviation is zero or close to it\n        if std_dev == 0:\n            return [0.0] * len(data)\n\n        return [(x - mean) / std_dev for x in data]\n",
+  "source": "import math\n\nclass Statistics3:\n\n    @staticmethod\n    def median(data):\n        \"\"\"\n        calculates the median of the given list.\n        :param data: the given list, list.\n        :return: the median of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.median([1, 2, 3, 4])\n        2.5\n\n        \"\"\"\n        sorted_data = sorted(data)\n        n = len(sorted_data)\n        if n == 0:\n            raise ValueError(\"Cannot compute median of empty data\")\n        mid = n // 2\n\n        if n % 2 == 0:\n            return (sorted_data[mid - 1] + sorted_data[mid]) / 2\n        else:\n            return float(sorted_data[mid])\n\n    @staticmethod\n    def mode(data):\n        \"\"\"\n        calculates the mode of the given list.\n        :param data: the given list, list.\n        :return: the mode of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mode([1, 2, 3, 3])\n        [3]\n\n        \"\"\"\n        from collections import Counter\n\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute mode of empty data\")\n\n        counter = Counter(data)\n        max_freq = max(counter.values())\n        modes = [item for item, freq in counter.items() if freq == max_freq]\n\n        return modes\n\n    @staticmethod\n    def correlation(x, y):\n        \"\"\"\n        calculates the correlation of the given list.\n        :param x: the given list, list.\n        :param y: the given list, list.\n        :return: the correlation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n        1.0\n\n        \"\"\"\n        import math\n\n        if len(x) == 0 or len(y) == 0 or len(x) != len(y):\n            raise ValueError(\"Cannot compute correlation of empty data or lists of different lengths\")\n\n        n = len(x)\n        sum_x = sum(x)\n        sum_y = sum(y)\n        sum_xy = sum(a * b for a, b in zip(x, y))\n        sum_x_sq = sum(a ** 2 for a in x)\n        sum_y_sq = sum(b ** 2 for b in y)\n\n        numerator = n * sum_xy - sum_x * sum_y\n        denominator_sq = (n * sum_x_sq - sum_x ** 2) * (n * sum_y_sq - sum_y ** 2)\n\n        if denominator_sq <= 0:\n            return 0.0\n\n        return numerator / math.sqrt(denominator_sq)\n\n    @staticmethod\n    def mean(data):\n        \"\"\"\n        calculates the mean of the given list.\n        :param data: the given list, list.\n        :return: the mean of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mean([1, 2, 3])\n        2.0\n\n        \"\"\"\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute mean of empty data\")\n\n        return float(sum(data) / len(data))\n\n    @staticmethod\n    def correlation_matrix(data):\n        \"\"\"\n        calculates the correlation matrix of the given list.\n        :param data: the given list, list.\n        :return: the correlation matrix of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n        [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n        \"\"\"\n        if len(data) == 0 or len(data[0]) == 0:\n            raise ValueError(\"Cannot compute correlation matrix of empty data\")\n\n        num_observations = len(data)\n        num_variables = len(data[0])\n\n        # Transpose data to get variables as rows\n        variables = []\n        for j in range(num_variables):\n            col = [data[i][j] for i in range(num_observations)]\n            variables.append(col)\n\n        # Build the correlation matrix\n        matrix = [[0.0] * num_variables for _ in range(num_variables)]\n\n        for i in range(num_variables):\n            for j in range(num_variables):\n                if i == j:\n                    matrix[i][j] = 1.0\n                else:\n                    matrix[i][j] = Statistics3.correlation(variables[i], variables[j])\n\n        return matrix\n\n    @staticmethod\n    def standard_deviation(data):\n        \"\"\"\n        calculates the standard deviation of the given list.\n        :param data: the given list, list.\n        :return: the standard deviation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.standard_deviation([1, 2, 3])\n        1.0\n\n        \"\"\"\n        import math\n\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute standard deviation of empty data\")\n\n        n = len(data)\n        mean = Statistics3.mean(data)\n\n        squared_diffs = [(x - mean) ** 2 for x in data]\n        variance = sum(squared_diffs) / (n - 1) if n > 1 else 0.0\n\n        return math.sqrt(variance)\n\n    @staticmethod\n    def z_score(data):\n        \"\"\"\n        calculates the z-score of the given list.\n        :param data: the given list, list.\n        :return: the z-score of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.z_score([1, 2, 3, 4])\n        [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n        \"\"\"\n        import math\n\n        if len(data) == 0:\n            raise ValueError(\"Cannot compute z-score of empty data\")\n\n        mean = Statistics3.mean(data)\n        std_dev = Statistics3.standard_deviation(data)\n\n        # Handle case where standard deviation is zero or close to it\n        if std_dev == 0:\n            return [0.0] * len(data)\n\n        return [(x - mean) / std_dev for x in data]\n"
+}

@@ -1,0 +1,318 @@
+{
+  "task_id": "ClassEval_2",
+  "class_name": "ArgumentParser",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "_convert_type",
+      "first": {
+        "code": "def _convert_type(self, arg, value):\n    \"\"\"\n    Try to convert the type of input value by searching in self.types.\n    :param value: str, the input value in command line\n    :return: return corresponding value in self.types if convert successfully, or the input value oherwise\n    >>> parser.types\n    {'arg1': int}\n    >>> parser._convert_type('arg1', '21')\n    21\n    \"\"\"\n    if arg in self.types:\n        arg_type = self.types[arg]\n        try:\n            if arg_type == str:\n                return str(value)\n            elif arg_type == int:\n                return int(value)\n            elif arg_type == float:\n                return float(value)\n            elif arg_type == bool:\n                return bool(value)\n            else:\n                return arg_type(value)\n        except (ValueError, TypeError):\n            return value\n    else:\n        return value",
+        "valid": true,
+        "reply": "\n\n```python\ndef _convert_type(self, arg, value):\n    \"\"\"\n    Try to convert the type of input value by searching in self.types.\n    :param value: str, the input value in command line\n    :return: return corresponding value in self.types if convert successfully, or the input value oherwise\n    >>> parser.types\n    {'arg1': int}\n    >>> parser._convert_type('arg1', '21')\n    21\n    \"\"\"\n    if arg in self.types:\n        arg_type = self.types[arg]\n        try:\n            if arg_type == str:\n                return str(value)\n            elif arg_type == int:\n                return int(value)\n            elif arg_type == float:\n                return float(value)\n            elif arg_type == bool:\n                return bool(value)\n            else:\n                return arg_type(value)\n        except (ValueError, TypeError):\n            return value\n    else:\n        return value\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 877,
+        "cached_tokens": 0,
+        "completion_tokens": 850,
+        "reasoning_tokens": 695,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The documented `add_argument` example stores `'int'` as a string in `self.types`, but this method then tries to call that string as a converter, catches the resulting `TypeError`, and returns the unconverted value. Resolve type-name strings (or make `add_argument` consistently store actual type objects) before conversion.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The documented `add_argument` example stores `'int'` as a string in `self.types`, but this method then tries to call that string as a converter, catches the resulting `TypeError`, and returns the unconverted value. Resolve type-name strings (or make `add_argument` consistently store actual type objects) before conversion.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1151,
+            "cached_tokens": 0,
+            "completion_tokens": 422,
+            "reasoning_tokens": 336,
+            "cost": 0.0003261
+          }
+        ],
+        "prompt_tokens": 1151,
+        "cached_tokens": 0,
+        "completion_tokens": 422,
+        "reasoning_tokens": 336,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "def _convert_type(self, arg, value):\n    \"\"\"\n    Try to convert the type of input value by searching in self.types.\n    :param value: str, the input value in command line\n    :return: return corresponding value in self.types if convert successfully, or the input value otherwise\n    >>> parser.types\n    {'arg1': 'int'}\n    >>> parser._convert_type('arg1', '21')\n    21\n    \"\"\"\n    if arg in self.types:\n        type_name = self.types[arg]\n        try:\n            if type_name == 'str':\n                return str(value)\n            elif type_name == 'int':\n                return int(value)\n            elif type_name == 'float':\n                return float(value)\n            elif type_name == 'bool':\n                return bool(value)\n            else:\n                return type_name(value)\n        except (ValueError, TypeError):\n            return value\n    else:\n        return value",
+        "valid": true,
+        "reply": "```python\ndef _convert_type(self, arg, value):\n    \"\"\"\n    Try to convert the type of input value by searching in self.types.\n    :param value: str, the input value in command line\n    :return: return corresponding value in self.types if convert successfully, or the input value otherwise\n    >>> parser.types\n    {'arg1': 'int'}\n    >>> parser._convert_type('arg1', '21')\n    21\n    \"\"\"\n    if arg in self.types:\n        type_name = self.types[arg]\n        try:\n            if type_name == 'str':\n                return str(value)\n            elif type_name == 'int':\n                return int(value)\n            elif type_name == 'float':\n                return float(value)\n            elif type_name == 'bool':\n                return bool(value)\n            else:\n                return type_name(value)\n        except (ValueError, TypeError):\n            return value\n    else:\n        return value\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1132,
+        "cached_tokens": 0,
+        "completion_tokens": 659,
+        "reasoning_tokens": 456,
+        "cost": 0.000178595
+      },
+      "final_code": "def _convert_type(self, arg, value):\n    \"\"\"\n    Try to convert the type of input value by searching in self.types.\n    :param value: str, the input value in command line\n    :return: return corresponding value in self.types if convert successfully, or the input value otherwise\n    >>> parser.types\n    {'arg1': 'int'}\n    >>> parser._convert_type('arg1', '21')\n    21\n    \"\"\"\n    if arg in self.types:\n        type_name = self.types[arg]\n        try:\n            if type_name == 'str':\n                return str(value)\n            elif type_name == 'int':\n                return int(value)\n            elif type_name == 'float':\n                return float(value)\n            elif type_name == 'bool':\n                return bool(value)\n            else:\n                return type_name(value)\n        except (ValueError, TypeError):\n            return value\n    else:\n        return value",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "parse_arguments",
+      "first": {
+        "code": "def parse_arguments(self, command_string):\n    \"\"\"\n    Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n    Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n    :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n    :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n        where missing_args is a set of the missing argument names which are str.\n    >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n    (True, None)\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    \"\"\"\n    parts = command_string.split()\n    missing_args = set()\n\n    # Skip program name and script name (first two elements)\n    idx = 2\n    while idx < len(parts):\n        if idx >= len(parts) or parts[idx][0] != '-' or parts[idx] in ['python', 'script.py']:\n            break\n\n        part = parts[idx]\n\n        # Handle --arg=value format\n        if part.startswith('--'):\n            if '=' in part:\n                arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n                value = part.split('=', 1)[1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 1\n            else:\n                arg_name = part[2:]  # Remove '--'\n                # Check if next part is a value\n                if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                    value = parts[idx + 1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 2\n                else:\n                    # Flag-style, no value (default True)\n                    converted = self._convert_type(arg_name, True)\n                    self.arguments[arg_name] = converted\n                    idx += 1\n                continue\n\n        # Handle -arg=value format\n        if part.startswith('-'):\n            if len(part) == 1:\n                idx += 1\n                continue\n\n            if '=' in part:\n                arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n                value = part.split('=', 1)[1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 1\n            else:\n                arg_name = part[1:]  # Remove '-'\n                # Check if next part is a value\n                if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                    value = parts[idx + 1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 2\n                else:\n                    # Flag-style, no value (default True)\n                    converted = self._convert_type(arg_name, True)\n                    self.arguments[arg_name] = converted\n                    idx += 1\n                continue\n\n        idx += 1\n\n    # Check for missing required arguments\n    for req_arg in self.required:\n        if req_arg not in self.arguments:\n            missing_args.add(req_arg)\n\n    if missing_args:\n        return False, missing_args\n\n    return True, None",
+        "valid": true,
+        "reply": "```python\ndef parse_arguments(self, command_string):\n    \"\"\"\n    Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n    Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n    :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n    :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n        where missing_args is a set of the missing argument names which are str.\n    >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n    (True, None)\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    \"\"\"\n    parts = command_string.split()\n    missing_args = set()\n    \n    # Skip program name and script name (first two elements)\n    idx = 2\n    while idx < len(parts):\n        if idx >= len(parts) or parts[idx][0] != '-' or parts[idx] in ['python', 'script.py']:\n            break\n        \n        part = parts[idx]\n        \n        # Handle --arg=value format\n        if part.startswith('--'):\n            if '=' in part:\n                arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n                value = part.split('=', 1)[1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 1\n            else:\n                arg_name = part[2:]  # Remove '--'\n                # Check if next part is a value\n                if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                    value = parts[idx + 1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 2\n                else:\n                    # Flag-style, no value (default True)\n                    converted = self._convert_type(arg_name, True)\n                    self.arguments[arg_name] = converted\n                    idx += 1\n                continue\n        \n        # Handle -arg=value format\n        if part.startswith('-'):\n            if len(part) == 1:\n                idx += 1\n                continue\n            \n            if '=' in part:\n                arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n                value = part.split('=', 1)[1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 1\n            else:\n                arg_name = part[1:]  # Remove '-'\n                # Check if next part is a value\n                if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                    value = parts[idx + 1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 2\n                else:\n                    # Flag-style, no value (default True)\n                    converted = self._convert_type(arg_name, True)\n                    self.arguments[arg_name] = converted\n                    idx += 1\n                continue\n        \n        idx += 1\n    \n    # Check for missing required arguments\n    for req_arg in self.required:\n        if req_arg not in self.arguments:\n            missing_args.add(req_arg)\n    \n    if missing_args:\n        return False, missing_args\n    \n    return True, None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1103,
+        "cached_tokens": 0,
+        "completion_tokens": 2244,
+        "reasoning_tokens": 1575,
+        "cost": 0.000374255
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "For a `--arg=value` token, the first handler increments `idx` but does not continue, so the single-dash handler processes the same token again, stores an extra `-arg` key, and advances past the next token. Add a `continue` after handling the equals form (or make the second handler an `elif`).",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "For a `--arg=value` token, the first handler increments `idx` but does not continue, so the single-dash handler processes the same token again, stores an extra `-arg` key, and advances past the next token. Add a `continue` after handling the equals form (or make the second handler an `elif`).",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1930,
+            "cached_tokens": 0,
+            "completion_tokens": 539,
+            "reasoning_tokens": 450,
+            "cost": 0.0004625
+          }
+        ],
+        "prompt_tokens": 1930,
+        "cached_tokens": 0,
+        "completion_tokens": 539,
+        "reasoning_tokens": 450,
+        "cost": 0.0004625
+      },
+      "revision": {
+        "code": "def parse_arguments(self, command_string):\n    \"\"\"\n    Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n    Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n    :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n    :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n        where missing_args is a set of the missing argument names which are str.\n    >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n    (True, None)\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    \"\"\"\n    parts = command_string.split()\n    missing_args = set()\n\n    idx = 0\n    while idx < len(parts):\n        part = parts[idx]\n\n        # Skip program name and script name\n        if idx >= 2 and (part.startswith('python ') or part.startswith('./') or part.startswith('/') or part == ''):\n            idx += 1\n            continue\n\n        # Only process if it starts with '-'\n        if not part.startswith('-'):\n            idx += 1\n            continue\n\n        # Handle --arg=value format (double dash with value)\n        if part.startswith('--') and '=' in part:\n            arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n            value = part.split('=', 1)[1]\n            converted = self._convert_type(arg_name, value)\n            self.arguments[arg_name] = converted\n            idx += 1\n            continue\n\n        # Handle -arg=value format (single dash with value)\n        if part.startswith('-') and len(part) > 1 and '=' in part:\n            arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n            value = part.split('=', 1)[1]\n            converted = self._convert_type(arg_name, value)\n            self.arguments[arg_name] = converted\n            idx += 1\n            continue\n\n        # Handle standalone flags (--flag or -f)\n        if part.startswith('--') and not '=' in part:\n            arg_name = part[2:]  # Remove '--'\n            self.arguments[arg_name] = self._convert_type(arg_name, True)\n            idx += 1\n            continue\n\n        if part.startswith('-') and len(part) > 1:\n            arg_name = part[1:]  # Remove '-'\n            # Check if next part exists and is not a flag\n            if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                value = parts[idx + 1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 2\n            else:\n                # Flag-style without value\n                self.arguments[arg_name] = self._convert_type(arg_name, True)\n                idx += 1\n            continue\n\n        idx += 1\n\n    # Check for missing required arguments\n    for req_arg in self.required:\n        if req_arg not in self.arguments:\n            missing_args.add(req_arg)\n\n    if missing_args:\n        return False, missing_args\n\n    return True, None",
+        "valid": true,
+        "reply": "```python\ndef parse_arguments(self, command_string):\n    \"\"\"\n    Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n    Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n    :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n    :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n        where missing_args is a set of the missing argument names which are str.\n    >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n    (True, None)\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    \"\"\"\n    parts = command_string.split()\n    missing_args = set()\n    \n    idx = 0\n    while idx < len(parts):\n        part = parts[idx]\n        \n        # Skip program name and script name\n        if idx >= 2 and (part.startswith('python ') or part.startswith('./') or part.startswith('/') or part == ''):\n            idx += 1\n            continue\n            \n        # Only process if it starts with '-'\n        if not part.startswith('-'):\n            idx += 1\n            continue\n        \n        # Handle --arg=value format (double dash with value)\n        if part.startswith('--') and '=' in part:\n            arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n            value = part.split('=', 1)[1]\n            converted = self._convert_type(arg_name, value)\n            self.arguments[arg_name] = converted\n            idx += 1\n            continue\n        \n        # Handle -arg=value format (single dash with value)\n        if part.startswith('-') and len(part) > 1 and '=' in part:\n            arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n            value = part.split('=', 1)[1]\n            converted = self._convert_type(arg_name, value)\n            self.arguments[arg_name] = converted\n            idx += 1\n            continue\n        \n        # Handle standalone flags (--flag or -f)\n        if part.startswith('--') and not '=' in part:\n            arg_name = part[2:]  # Remove '--'\n            self.arguments[arg_name] = self._convert_type(arg_name, True)\n            idx += 1\n            continue\n        \n        if part.startswith('-') and len(part) > 1:\n            arg_name = part[1:]  # Remove '-'\n            # Check if next part exists and is not a flag\n            if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                value = parts[idx + 1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 2\n            else:\n                # Flag-style without value\n                self.arguments[arg_name] = self._convert_type(arg_name, True)\n                idx += 1\n            continue\n        \n        idx += 1\n    \n    # Check for missing required arguments\n    for req_arg in self.required:\n        if req_arg not in self.arguments:\n            missing_args.add(req_arg)\n    \n    if missing_args:\n        return False, missing_args\n    \n    return True, None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1961,
+        "cached_tokens": 1088,
+        "completion_tokens": 2032,
+        "reasoning_tokens": 1407,
+        "cost": 0.000411437
+      },
+      "final_code": "def parse_arguments(self, command_string):\n    \"\"\"\n    Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n    Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n    :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n    :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n        where missing_args is a set of the missing argument names which are str.\n    >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n    (True, None)\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    \"\"\"\n    parts = command_string.split()\n    missing_args = set()\n\n    idx = 0\n    while idx < len(parts):\n        part = parts[idx]\n\n        # Skip program name and script name\n        if idx >= 2 and (part.startswith('python ') or part.startswith('./') or part.startswith('/') or part == ''):\n            idx += 1\n            continue\n\n        # Only process if it starts with '-'\n        if not part.startswith('-'):\n            idx += 1\n            continue\n\n        # Handle --arg=value format (double dash with value)\n        if part.startswith('--') and '=' in part:\n            arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n            value = part.split('=', 1)[1]\n            converted = self._convert_type(arg_name, value)\n            self.arguments[arg_name] = converted\n            idx += 1\n            continue\n\n        # Handle -arg=value format (single dash with value)\n        if part.startswith('-') and len(part) > 1 and '=' in part:\n            arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n            value = part.split('=', 1)[1]\n            converted = self._convert_type(arg_name, value)\n            self.arguments[arg_name] = converted\n            idx += 1\n            continue\n\n        # Handle standalone flags (--flag or -f)\n        if part.startswith('--') and not '=' in part:\n            arg_name = part[2:]  # Remove '--'\n            self.arguments[arg_name] = self._convert_type(arg_name, True)\n            idx += 1\n            continue\n\n        if part.startswith('-') and len(part) > 1:\n            arg_name = part[1:]  # Remove '-'\n            # Check if next part exists and is not a flag\n            if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                value = parts[idx + 1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 2\n            else:\n                # Flag-style without value\n                self.arguments[arg_name] = self._convert_type(arg_name, True)\n                idx += 1\n            continue\n\n        idx += 1\n\n    # Check for missing required arguments\n    for req_arg in self.required:\n        if req_arg not in self.arguments:\n            missing_args.add(req_arg)\n\n    if missing_args:\n        return False, missing_args\n\n    return True, None",
+      "passed_first": false,
+      "passed": true
+    },
+    {
+      "method_name": "get_argument",
+      "first": {
+        "code": "def get_argument(self, key):\n    \"\"\"\n    Retrieves the value of the specified argument from the arguments dictionary and returns it.\n    :param key: str, argument name\n    :return: The value of the argument, or None if the argument does not exist.\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    >>> parser.get_argument('arg2')\n    'value2'\n    \"\"\"\n    return self.arguments.get(key)",
+        "valid": true,
+        "reply": "```python\ndef get_argument(self, key):\n    \"\"\"\n    Retrieves the value of the specified argument from the arguments dictionary and returns it.\n    :param key: str, argument name\n    :return: The value of the argument, or None if the argument does not exist.\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    >>> parser.get_argument('arg2')\n    'value2'\n    \"\"\"\n    return self.arguments.get(key)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1878,
+        "cached_tokens": 0,
+        "completion_tokens": 443,
+        "reasoning_tokens": 331,
+        "cost": 0.000215005
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "`self.arguments` is initialized as a dictionary, and `.get(key)` returns the stored value or `None` when the key is absent, matching the docstring. The method is correct.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "`self.arguments` is initialized as a dictionary, and `.get(key)` returns the stored value or `None` when the key is absent, matching the docstring. The method is correct.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2011,
+            "cached_tokens": 0,
+            "completion_tokens": 55,
+            "reasoning_tokens": 0,
+            "cost": 0.00022860000000000003
+          }
+        ],
+        "prompt_tokens": 2011,
+        "cached_tokens": 0,
+        "completion_tokens": 55,
+        "reasoning_tokens": 0,
+        "cost": 0.00022860000000000003
+      },
+      "revision": null,
+      "final_code": "def get_argument(self, key):\n    \"\"\"\n    Retrieves the value of the specified argument from the arguments dictionary and returns it.\n    :param key: str, argument name\n    :return: The value of the argument, or None if the argument does not exist.\n    >>> parser.arguments\n    {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n    >>> parser.get_argument('arg2')\n    'value2'\n    \"\"\"\n    return self.arguments.get(key)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "add_argument",
+      "first": {
+        "code": "def add_argument(self, arg, required=False, arg_type=str):\n    \"\"\"\n    Adds an argument to self.types and self.required.\n    Check if it is a required argument and store the argument type.\n    If the argument is set as required, it wull be added to the required set.\n    The argument type and name are stored in the types dictionary as key-value pairs.\n    :param arg: str, argument name\n    :param required: bool, whether the argument is required, default is False\n    :param arg_type:str, Argument type, default is str\n    >>> parser.add_argument('arg1', True, 'int')\n    >>> parser.required\n    {'arg1'}\n    >>> parser.types\n    {'arg1': 'int'}\n    \"\"\"\n    self.types[arg] = arg_type\n    if required:\n        self.required.add(arg)",
+        "valid": true,
+        "reply": "```python\ndef add_argument(self, arg, required=False, arg_type=str):\n    \"\"\"\n    Adds an argument to self.types and self.required.\n    Check if it is a required argument and store the argument type.\n    If the argument is set as required, it wull be added to the required set.\n    The argument type and name are stored in the types dictionary as key-value pairs.\n    :param arg: str, argument name\n    :param required: bool, whether the argument is required, default is False\n    :param arg_type:str, Argument type, default is str\n    >>> parser.add_argument('arg1', True, 'int')\n    >>> parser.required\n    {'arg1'}\n    >>> parser.types\n    {'arg1': 'int'}\n    \"\"\"\n    self.types[arg] = arg_type\n    if required:\n        self.required.add(arg)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1998,
+        "cached_tokens": 0,
+        "completion_tokens": 526,
+        "reasoning_tokens": 339,
+        "cost": 0.00023558
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method stores the argument\u2019s type in `self.types` and adds its name to `self.required` when `required` is true, matching the documented behavior and example.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method stores the argument\u2019s type in `self.types` and adds its name to `self.required` when `required` is true, matching the documented behavior and example.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2187,
+            "cached_tokens": 0,
+            "completion_tokens": 137,
+            "reasoning_tokens": 84,
+            "cost": 0.00028720000000000004
+          }
+        ],
+        "prompt_tokens": 2187,
+        "cached_tokens": 0,
+        "completion_tokens": 137,
+        "reasoning_tokens": 84,
+        "cost": 0.00028720000000000004
+      },
+      "revision": null,
+      "final_code": "def add_argument(self, arg, required=False, arg_type=str):\n    \"\"\"\n    Adds an argument to self.types and self.required.\n    Check if it is a required argument and store the argument type.\n    If the argument is set as required, it wull be added to the required set.\n    The argument type and name are stored in the types dictionary as key-value pairs.\n    :param arg: str, argument name\n    :param required: bool, whether the argument is required, default is False\n    :param arg_type:str, Argument type, default is str\n    >>> parser.add_argument('arg1', True, 'int')\n    >>> parser.required\n    {'arg1'}\n    >>> parser.types\n    {'arg1': 'int'}\n    \"\"\"\n    self.types[arg] = arg_type\n    if required:\n        self.required.add(arg)",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": true,
+  "tests_first": {
+    "ArgumentParserTestParseArguments": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "ArgumentParserTestGetArgument": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestAddArgument": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestConvertType": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "ArgumentParserTestParseArguments": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestGetArgument": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestAddArgument": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestConvertType": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArgumentParserTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass ArgumentParser: \n    def __init__(self):\n        \"\"\"\n        Initialize the fields.\n        self.arguments is a dict that stores the args in a command line\n        self.requried is a set that stores the required arguments\n        self.types is a dict that stores type of every arguments.\n        >>> parser.arguments\n        {'key1': 'value1', 'option1': True}\n        >>> parser.required\n        {'arg1'}\n        >>> parser.types\n        {'arg1': 'type1'}\n        \"\"\"\n        self.arguments = {}\n        self.required = set()\n        self.types = {}\n\n    def parse_arguments(self, command_string):\n        \"\"\"\n        Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n        Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n        :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n        :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n            where missing_args is a set of the missing argument names which are str.\n        >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n        (True, None)\n        >>> parser.arguments\n        {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n        \"\"\"\n        parts = command_string.split()\n        missing_args = set()\n\n        # Skip program name and script name (first two elements)\n        idx = 2\n        while idx < len(parts):\n            if idx >= len(parts) or parts[idx][0] != '-' or parts[idx] in ['python', 'script.py']:\n                break\n\n            part = parts[idx]\n\n            # Handle --arg=value format\n            if part.startswith('--'):\n                if '=' in part:\n                    arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n                    value = part.split('=', 1)[1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 1\n                else:\n                    arg_name = part[2:]  # Remove '--'\n                    # Check if next part is a value\n                    if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                        value = parts[idx + 1]\n                        converted = self._convert_type(arg_name, value)\n                        self.arguments[arg_name] = converted\n                        idx += 2\n                    else:\n                        # Flag-style, no value (default True)\n                        converted = self._convert_type(arg_name, True)\n                        self.arguments[arg_name] = converted\n                        idx += 1\n                    continue\n\n            # Handle -arg=value format\n            if part.startswith('-'):\n                if len(part) == 1:\n                    idx += 1\n                    continue\n\n                if '=' in part:\n                    arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n                    value = part.split('=', 1)[1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 1\n                else:\n                    arg_name = part[1:]  # Remove '-'\n                    # Check if next part is a value\n                    if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                        value = parts[idx + 1]\n                        converted = self._convert_type(arg_name, value)\n                        self.arguments[arg_name] = converted\n                        idx += 2\n                    else:\n                        # Flag-style, no value (default True)\n                        converted = self._convert_type(arg_name, True)\n                        self.arguments[arg_name] = converted\n                        idx += 1\n                    continue\n\n            idx += 1\n\n        # Check for missing required arguments\n        for req_arg in self.required:\n            if req_arg not in self.arguments:\n                missing_args.add(req_arg)\n\n        if missing_args:\n            return False, missing_args\n\n        return True, None\n\n    def get_argument(self, key):\n        \"\"\"\n        Retrieves the value of the specified argument from the arguments dictionary and returns it.\n        :param key: str, argument name\n        :return: The value of the argument, or None if the argument does not exist.\n        >>> parser.arguments\n        {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n        >>> parser.get_argument('arg2')\n        'value2'\n        \"\"\"\n        return self.arguments.get(key)\n\n    def add_argument(self, arg, required=False, arg_type=str):\n        \"\"\"\n        Adds an argument to self.types and self.required.\n        Check if it is a required argument and store the argument type.\n        If the argument is set as required, it wull be added to the required set.\n        The argument type and name are stored in the types dictionary as key-value pairs.\n        :param arg: str, argument name\n        :param required: bool, whether the argument is required, default is False\n        :param arg_type:str, Argument type, default is str\n        >>> parser.add_argument('arg1', True, 'int')\n        >>> parser.required\n        {'arg1'}\n        >>> parser.types\n        {'arg1': 'int'}\n        \"\"\"\n        self.types[arg] = arg_type\n        if required:\n            self.required.add(arg)\n\n    def _convert_type(self, arg, value):\n        \"\"\"\n        Try to convert the type of input value by searching in self.types.\n        :param value: str, the input value in command line\n        :return: return corresponding value in self.types if convert successfully, or the input value oherwise\n        >>> parser.types\n        {'arg1': int}\n        >>> parser._convert_type('arg1', '21')\n        21\n        \"\"\"\n        if arg in self.types:\n            arg_type = self.types[arg]\n            try:\n                if arg_type == str:\n                    return str(value)\n                elif arg_type == int:\n                    return int(value)\n                elif arg_type == float:\n                    return float(value)\n                elif arg_type == bool:\n                    return bool(value)\n                else:\n                    return arg_type(value)\n            except (ValueError, TypeError):\n                return value\n        else:\n            return value\n",
+  "source": "\n\nclass ArgumentParser: \n    def __init__(self):\n        \"\"\"\n        Initialize the fields.\n        self.arguments is a dict that stores the args in a command line\n        self.requried is a set that stores the required arguments\n        self.types is a dict that stores type of every arguments.\n        >>> parser.arguments\n        {'key1': 'value1', 'option1': True}\n        >>> parser.required\n        {'arg1'}\n        >>> parser.types\n        {'arg1': 'type1'}\n        \"\"\"\n        self.arguments = {}\n        self.required = set()\n        self.types = {}\n\n    def parse_arguments(self, command_string):\n        \"\"\"\n        Parses the given command line argument string and invoke _convert_type to stores the parsed result in specific type in the arguments dictionary.\n        Checks for missing required arguments, if any, and returns False with the missing argument names, otherwise returns True.\n        :param command_string: str, command line argument string, formatted like \"python script.py --arg1=value1 -arg2 value2 --option1 -option2\"\n        :return tuple: (True, None) if parsing is successful, (False, missing_args) if parsing fails,\n            where missing_args is a set of the missing argument names which are str.\n        >>> parser.parse_arguments(\"python script.py --arg1=value1 -arg2 value2 --option1 -option2\")\n        (True, None)\n        >>> parser.arguments\n        {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n        \"\"\"\n        parts = command_string.split()\n        missing_args = set()\n\n        idx = 0\n        while idx < len(parts):\n            part = parts[idx]\n\n            # Skip program name and script name\n            if idx >= 2 and (part.startswith('python ') or part.startswith('./') or part.startswith('/') or part == ''):\n                idx += 1\n                continue\n\n            # Only process if it starts with '-'\n            if not part.startswith('-'):\n                idx += 1\n                continue\n\n            # Handle --arg=value format (double dash with value)\n            if part.startswith('--') and '=' in part:\n                arg_name = part.split('=', 1)[0][2:]  # Remove '--'\n                value = part.split('=', 1)[1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 1\n                continue\n\n            # Handle -arg=value format (single dash with value)\n            if part.startswith('-') and len(part) > 1 and '=' in part:\n                arg_name = part.split('=', 1)[0][1:]  # Remove '-'\n                value = part.split('=', 1)[1]\n                converted = self._convert_type(arg_name, value)\n                self.arguments[arg_name] = converted\n                idx += 1\n                continue\n\n            # Handle standalone flags (--flag or -f)\n            if part.startswith('--') and not '=' in part:\n                arg_name = part[2:]  # Remove '--'\n                self.arguments[arg_name] = self._convert_type(arg_name, True)\n                idx += 1\n                continue\n\n            if part.startswith('-') and len(part) > 1:\n                arg_name = part[1:]  # Remove '-'\n                # Check if next part exists and is not a flag\n                if idx + 1 < len(parts) and not parts[idx + 1].startswith('-'):\n                    value = parts[idx + 1]\n                    converted = self._convert_type(arg_name, value)\n                    self.arguments[arg_name] = converted\n                    idx += 2\n                else:\n                    # Flag-style without value\n                    self.arguments[arg_name] = self._convert_type(arg_name, True)\n                    idx += 1\n                continue\n\n            idx += 1\n\n        # Check for missing required arguments\n        for req_arg in self.required:\n            if req_arg not in self.arguments:\n                missing_args.add(req_arg)\n\n        if missing_args:\n            return False, missing_args\n\n        return True, None\n\n    def get_argument(self, key):\n        \"\"\"\n        Retrieves the value of the specified argument from the arguments dictionary and returns it.\n        :param key: str, argument name\n        :return: The value of the argument, or None if the argument does not exist.\n        >>> parser.arguments\n        {'arg1': 'value1', 'arg2': 'value2', 'option1': True, 'option2': True}\n        >>> parser.get_argument('arg2')\n        'value2'\n        \"\"\"\n        return self.arguments.get(key)\n\n    def add_argument(self, arg, required=False, arg_type=str):\n        \"\"\"\n        Adds an argument to self.types and self.required.\n        Check if it is a required argument and store the argument type.\n        If the argument is set as required, it wull be added to the required set.\n        The argument type and name are stored in the types dictionary as key-value pairs.\n        :param arg: str, argument name\n        :param required: bool, whether the argument is required, default is False\n        :param arg_type:str, Argument type, default is str\n        >>> parser.add_argument('arg1', True, 'int')\n        >>> parser.required\n        {'arg1'}\n        >>> parser.types\n        {'arg1': 'int'}\n        \"\"\"\n        self.types[arg] = arg_type\n        if required:\n            self.required.add(arg)\n\n    def _convert_type(self, arg, value):\n        \"\"\"\n        Try to convert the type of input value by searching in self.types.\n        :param value: str, the input value in command line\n        :return: return corresponding value in self.types if convert successfully, or the input value otherwise\n        >>> parser.types\n        {'arg1': 'int'}\n        >>> parser._convert_type('arg1', '21')\n        21\n        \"\"\"\n        if arg in self.types:\n            type_name = self.types[arg]\n            try:\n                if type_name == 'str':\n                    return str(value)\n                elif type_name == 'int':\n                    return int(value)\n                elif type_name == 'float':\n                    return float(value)\n                elif type_name == 'bool':\n                    return bool(value)\n                else:\n                    return type_name(value)\n            except (ValueError, TypeError):\n                return value\n        else:\n            return value\n"
+}

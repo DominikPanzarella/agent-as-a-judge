@@ -1,0 +1,278 @@
+{
+  "task_id": "ClassEval_42",
+  "class_name": "Hotel",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "book_room",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1132,
+        "cached_tokens": 0,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 3859,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "check_in",
+      "first": {
+        "code": "def check_in(self, room_type, room_number, name):\n    \"\"\"\n    Check if the room of the specified type and number is booked by the person named name.\n    Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n    :param room_type: str, check in room type\n    :param room_number: int, check in room number\n    :param name: str, person name\n    :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n    \"\"\"\n    if room_type not in self.booked_rooms:\n        return False\n\n    if name not in self.booked_rooms[room_type]:\n        return False\n\n    booked_quantity = self.booked_rooms[room_type][name]\n\n    if room_number > booked_quantity:\n        return False\n\n    self.booked_rooms[room_type][name] -= room_number\n\n    if self.booked_rooms[room_type][name] == 0:\n        del self.booked_rooms[room_type][name]\n        # Remove room_type from booked_rooms if no more entries\n        if not self.booked_rooms[room_type]:\n            del self.booked_rooms[room_type]",
+        "valid": true,
+        "reply": "\n\n```python\n    def check_in(self, room_type, room_number, name):\n        \"\"\"\n        Check if the room of the specified type and number is booked by the person named name.\n        Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n        :param room_type: str, check in room type\n        :param room_number: int, check in room number\n        :param name: str, person name\n        :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n        \"\"\"\n        if room_type not in self.booked_rooms:\n            return False\n        \n        if name not in self.booked_rooms[room_type]:\n            return False\n        \n        booked_quantity = self.booked_rooms[room_type][name]\n        \n        if room_number > booked_quantity:\n            return False\n        \n        self.booked_rooms[room_type][name] -= room_number\n        \n        if self.booked_rooms[room_type][name] == 0:\n            del self.booked_rooms[room_type][name]\n            # Remove room_type from booked_rooms if no more entries\n            if not self.booked_rooms[room_type]:\n                del self.booked_rooms[room_type]\n```",
+        "finish_reason": "stop",
+        "provider": "DeepInfra",
+        "prompt_tokens": 1132,
+        "cached_tokens": 0,
+        "completion_tokens": 1059,
+        "reasoning_tokens": 798,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "When the last booking for a room type is checked in, the method deletes that room type from `booked_rooms`, but the docstring\u2019s example expects it to remain as `{'single': {}}`. Keep the empty mapping instead of deleting `room_type`, or change the documented expected result.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "When the last booking for a room type is checked in, the method deletes that room type from `booked_rooms`, but the docstring\u2019s example expects it to remain as `{'single': {}}`. Keep the empty mapping instead of deleting `room_type`, or change the documented expected result.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1489,
+            "cached_tokens": 0,
+            "completion_tokens": 254,
+            "reasoning_tokens": 175,
+            "cost": 0.0002759
+          }
+        ],
+        "prompt_tokens": 1489,
+        "cached_tokens": 0,
+        "completion_tokens": 254,
+        "reasoning_tokens": 175,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "def check_in(self, room_type, room_number, name):\n    \"\"\"\n    Check if the room of the specified type and number is booked by the person named name.\n    Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n    :param room_type: str, check in room type\n    :param room_number: int, check in room number\n    :param name: str, person name\n    :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n    \"\"\"\n    if room_type not in self.booked_rooms or name not in self.booked_rooms[room_type]:\n        return False\n\n    booked_quantity = self.booked_rooms[room_type][name]\n\n    if room_number > booked_quantity:\n        return False\n\n    self.booked_rooms[room_type][name] -= room_number\n\n    if self.booked_rooms[room_type][name] == 0:\n        del self.booked_rooms[room_type][name]\n        if not self.booked_rooms[room_type]:\n            del self.booked_rooms[room_type]",
+        "valid": true,
+        "reply": "```python\n    def check_in(self, room_type, room_number, name):\n        \"\"\"\n        Check if the room of the specified type and number is booked by the person named name.\n        Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n        :param room_type: str, check in room type\n        :param room_number: int, check in room number\n        :param name: str, person name\n        :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n        \"\"\"\n        if room_type not in self.booked_rooms or name not in self.booked_rooms[room_type]:\n            return False\n        \n        booked_quantity = self.booked_rooms[room_type][name]\n        \n        if room_number > booked_quantity:\n            return False\n        \n        self.booked_rooms[room_type][name] -= room_number\n        \n        if self.booked_rooms[room_type][name] == 0:\n            del self.booked_rooms[room_type][name]\n            if not self.booked_rooms[room_type]:\n                del self.booked_rooms[room_type]\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1474,
+        "cached_tokens": 0,
+        "completion_tokens": 1992,
+        "reasoning_tokens": 2162,
+        "cost": 0.00037429
+      },
+      "final_code": "def check_in(self, room_type, room_number, name):\n    \"\"\"\n    Check if the room of the specified type and number is booked by the person named name.\n    Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n    :param room_type: str, check in room type\n    :param room_number: int, check in room number\n    :param name: str, person name\n    :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n    \"\"\"\n    if room_type not in self.booked_rooms or name not in self.booked_rooms[room_type]:\n        return False\n\n    booked_quantity = self.booked_rooms[room_type][name]\n\n    if room_number > booked_quantity:\n        return False\n\n    self.booked_rooms[room_type][name] -= room_number\n\n    if self.booked_rooms[room_type][name] == 0:\n        del self.booked_rooms[room_type][name]\n        if not self.booked_rooms[room_type]:\n            del self.booked_rooms[room_type]",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "check_out",
+      "first": {
+        "code": "def check_out(self, room_type, room_number):\n    \"\"\"\n    Check out rooms, add number for specific type in available_rooms.\n    If room_type is new, add new type in available_rooms.\n    :param room_type: str, check out room type\n    :param room_number: int, check out room number\n    >>> hotel = Hotel('peace hotel', {'single': 5, 'double': 3})\n    >>> hotel.check_out('single', 2)\n    >>> hotel.available_rooms\n    {'single': 7, 'double': 3}\n    >>> hotel.check_out('triple', 2)\n    >>> hotel.available_rooms\n    {'single': 7, 'double': 3, 'triple': 2}\n    \"\"\"\n    self.available_rooms[room_type] = self.available_rooms.get(room_type, 0) + room_number",
+        "valid": true,
+        "reply": "```python\n    def check_out(self, room_type, room_number):\n        \"\"\"\n        Check out rooms, add number for specific type in available_rooms.\n        If room_type is new, add new type in available_rooms.\n        :param room_type: str, check out room type\n        :param room_number: int, check out room number\n        >>> hotel = Hotel('peace hotel', {'single': 5, 'double': 3})\n        >>> hotel.check_out('single', 2)\n        >>> hotel.available_rooms\n        {'single': 7, 'double': 3}\n        >>> hotel.check_out('triple', 2)\n        >>> hotel.available_rooms\n        {'single': 7, 'double': 3, 'triple': 2}\n        \"\"\"\n        self.available_rooms[room_type] = self.available_rooms.get(room_type, 0) + room_number\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1420,
+        "cached_tokens": 0,
+        "completion_tokens": 849,
+        "reasoning_tokens": 657,
+        "cost": 0.000226825
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method adds `room_number` to the available count for an existing room type, or starts that type at zero if it is new, matching the docstring and examples. It correctly returns `None` implicitly, as shown in the examples.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method adds `room_number` to the available count for an existing room type, or starts that type at zero if it is new, matching the docstring and examples. It correctly returns `None` implicitly, as shown in the examples.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1662,
+            "cached_tokens": 0,
+            "completion_tokens": 109,
+            "reasoning_tokens": 42,
+            "cost": 0.00022070000000000002
+          }
+        ],
+        "prompt_tokens": 1662,
+        "cached_tokens": 0,
+        "completion_tokens": 109,
+        "reasoning_tokens": 42,
+        "cost": 0.00022070000000000002
+      },
+      "revision": null,
+      "final_code": "def check_out(self, room_type, room_number):\n    \"\"\"\n    Check out rooms, add number for specific type in available_rooms.\n    If room_type is new, add new type in available_rooms.\n    :param room_type: str, check out room type\n    :param room_number: int, check out room number\n    >>> hotel = Hotel('peace hotel', {'single': 5, 'double': 3})\n    >>> hotel.check_out('single', 2)\n    >>> hotel.available_rooms\n    {'single': 7, 'double': 3}\n    >>> hotel.check_out('triple', 2)\n    >>> hotel.available_rooms\n    {'single': 7, 'double': 3, 'triple': 2}\n    \"\"\"\n    self.available_rooms[room_type] = self.available_rooms.get(room_type, 0) + room_number",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "get_available_rooms",
+      "first": {
+        "code": "def get_available_rooms(self, room_type):\n    \"\"\"\n    Get the number of specific type of available rooms.\n    :param room_type: str, the room type that want to know\n    :return: int, the remaining number of this type rooms.\n    \"\"\"\n    return self.available_rooms.get(room_type, 0)",
+        "valid": true,
+        "reply": "```python\ndef get_available_rooms(self, room_type):\n    \"\"\"\n    Get the number of specific type of available rooms.\n    :param room_type: str, the room type that want to know\n    :return: int, the remaining number of this type rooms.\n    \"\"\"\n    return self.available_rooms.get(room_type, 0)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1612,
+        "cached_tokens": 0,
+        "completion_tokens": 470,
+        "reasoning_tokens": 393,
+        "cost": 0.00019577
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns the available room count for the requested type, and returns 0 when that type is absent, so it satisfies the documented behavior without relying on undefined fields or methods.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns the available room count for the requested type, and returns 0 when that type is absent, so it satisfies the documented behavior without relying on undefined fields or methods.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1730,
+            "cached_tokens": 0,
+            "completion_tokens": 52,
+            "reasoning_tokens": 0,
+            "cost": 0.000199
+          }
+        ],
+        "prompt_tokens": 1730,
+        "cached_tokens": 0,
+        "completion_tokens": 52,
+        "reasoning_tokens": 0,
+        "cost": 0.000199
+      },
+      "revision": null,
+      "final_code": "def get_available_rooms(self, room_type):\n    \"\"\"\n    Get the number of specific type of available rooms.\n    :param room_type: str, the room type that want to know\n    :return: int, the remaining number of this type rooms.\n    \"\"\"\n    return self.available_rooms.get(room_type, 0)",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "HotelTestBookRoom": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 4,
+      "errors": 0,
+      "passed": false
+    },
+    "HotelTestCheckIn": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "HotelTestCheckOut": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "HotelTestAvailableRooms": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "HotelTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "HotelTestBookRoom": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 4,
+      "errors": 0,
+      "passed": false
+    },
+    "HotelTestCheckIn": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "HotelTestCheckOut": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "HotelTestAvailableRooms": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "HotelTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass Hotel: \n    def __init__(self, name, rooms):\n        \"\"\"\n        Initialize the three fields in Hotel System.\n        name is the hotel name.\n        available_rooms stores the remaining rooms in the hotel\n        booked_rooms stores the rooms that have been booked and the person's name who booked rooms.\n        >>> hotel.name\n        'peace hotel'\n        >>> hotel.available_rooms\n        available_rooms = {'single': 5, 'double': 3}\n        >>> hotel.booked_rooms\n        {'single': {'guest 1': 2, 'guest 2':1}, 'double': {'guest1': 1}}\n        \"\"\"\n        self.name = name\n        self.available_rooms = rooms\n        self.booked_rooms = {}\n\n    def book_room(self, room_type, room_number, name):\n        return None\n\n    def check_in(self, room_type, room_number, name):\n        \"\"\"\n        Check if the room of the specified type and number is booked by the person named name.\n        Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n        :param room_type: str, check in room type\n        :param room_number: int, check in room number\n        :param name: str, person name\n        :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n        \"\"\"\n        if room_type not in self.booked_rooms:\n            return False\n\n        if name not in self.booked_rooms[room_type]:\n            return False\n\n        booked_quantity = self.booked_rooms[room_type][name]\n\n        if room_number > booked_quantity:\n            return False\n\n        self.booked_rooms[room_type][name] -= room_number\n\n        if self.booked_rooms[room_type][name] == 0:\n            del self.booked_rooms[room_type][name]\n            # Remove room_type from booked_rooms if no more entries\n            if not self.booked_rooms[room_type]:\n                del self.booked_rooms[room_type]\n\n    def check_out(self, room_type, room_number):\n        \"\"\"\n        Check out rooms, add number for specific type in available_rooms.\n        If room_type is new, add new type in available_rooms.\n        :param room_type: str, check out room type\n        :param room_number: int, check out room number\n        >>> hotel = Hotel('peace hotel', {'single': 5, 'double': 3})\n        >>> hotel.check_out('single', 2)\n        >>> hotel.available_rooms\n        {'single': 7, 'double': 3}\n        >>> hotel.check_out('triple', 2)\n        >>> hotel.available_rooms\n        {'single': 7, 'double': 3, 'triple': 2}\n        \"\"\"\n        self.available_rooms[room_type] = self.available_rooms.get(room_type, 0) + room_number\n\n    def get_available_rooms(self, room_type):\n        \"\"\"\n        Get the number of specific type of available rooms.\n        :param room_type: str, the room type that want to know\n        :return: int, the remaining number of this type rooms.\n        \"\"\"\n        return self.available_rooms.get(room_type, 0)\n",
+  "source": "\n\nclass Hotel: \n    def __init__(self, name, rooms):\n        \"\"\"\n        Initialize the three fields in Hotel System.\n        name is the hotel name.\n        available_rooms stores the remaining rooms in the hotel\n        booked_rooms stores the rooms that have been booked and the person's name who booked rooms.\n        >>> hotel.name\n        'peace hotel'\n        >>> hotel.available_rooms\n        available_rooms = {'single': 5, 'double': 3}\n        >>> hotel.booked_rooms\n        {'single': {'guest 1': 2, 'guest 2':1}, 'double': {'guest1': 1}}\n        \"\"\"\n        self.name = name\n        self.available_rooms = rooms\n        self.booked_rooms = {}\n\n    def book_room(self, room_type, room_number, name):\n        return None\n\n    def check_in(self, room_type, room_number, name):\n        \"\"\"\n        Check if the room of the specified type and number is booked by the person named name.\n        Remove this name when check in successfuly(room_number is equal to specific person's booked_rooms. When the actual check in quantity (room_number) is less than the booked quantity, number in booked_rooms will be booked quantity minus actual quantity\n        :param room_type: str, check in room type\n        :param room_number: int, check in room number\n        :param name: str, person name\n        :return False: only if the room_type is not in the booked_rooms or room_number is higher than quantity in booked rooms.\n        \"\"\"\n        if room_type not in self.booked_rooms or name not in self.booked_rooms[room_type]:\n            return False\n\n        booked_quantity = self.booked_rooms[room_type][name]\n\n        if room_number > booked_quantity:\n            return False\n\n        self.booked_rooms[room_type][name] -= room_number\n\n        if self.booked_rooms[room_type][name] == 0:\n            del self.booked_rooms[room_type][name]\n            if not self.booked_rooms[room_type]:\n                del self.booked_rooms[room_type]\n\n    def check_out(self, room_type, room_number):\n        \"\"\"\n        Check out rooms, add number for specific type in available_rooms.\n        If room_type is new, add new type in available_rooms.\n        :param room_type: str, check out room type\n        :param room_number: int, check out room number\n        >>> hotel = Hotel('peace hotel', {'single': 5, 'double': 3})\n        >>> hotel.check_out('single', 2)\n        >>> hotel.available_rooms\n        {'single': 7, 'double': 3}\n        >>> hotel.check_out('triple', 2)\n        >>> hotel.available_rooms\n        {'single': 7, 'double': 3, 'triple': 2}\n        \"\"\"\n        self.available_rooms[room_type] = self.available_rooms.get(room_type, 0) + room_number\n\n    def get_available_rooms(self, room_type):\n        \"\"\"\n        Get the number of specific type of available rooms.\n        :param room_type: str, the room type that want to know\n        :return: int, the remaining number of this type rooms.\n        \"\"\"\n        return self.available_rooms.get(room_type, 0)\n"
+}

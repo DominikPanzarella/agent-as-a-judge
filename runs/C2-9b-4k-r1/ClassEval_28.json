@@ -1,0 +1,338 @@
+{
+  "task_id": "ClassEval_28",
+  "class_name": "DatabaseProcessor",
+  "setup": "C2",
+  "name": "C2-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "create_table",
+      "first": {
+        "code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n        conn.commit()\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 654,
+        "cached_tokens": 0,
+        "completion_tokens": 680,
+        "reasoning_tokens": 535,
+        "cost": 0.00014059
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The table and column names are interpolated directly into SQL, so crafted names can alter the query and valid names containing spaces or reserved words can fail. Validate or safely quote these identifiers before constructing the statement.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The table and column names are interpolated directly into SQL, so crafted names can alter the query and valid names containing spaces or reserved words can fail. Validate or safely quote these identifiers before constructing the statement.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 924,
+            "cached_tokens": 0,
+            "completion_tokens": 226,
+            "reasoning_tokens": 166,
+            "cost": 0.0002054
+          }
+        ],
+        "prompt_tokens": 924,
+        "cached_tokens": 0,
+        "completion_tokens": 226,
+        "reasoning_tokens": 166,
+        "cost": 0.0002054
+      },
+      "revision": {
+        "code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name) or \\\n       not _validate_identifier(key1) or \\\n       not _validate_identifier(key2):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    cursor.execute(\n        'CREATE TABLE IF NOT EXISTS ? (id INTEGER PRIMARY KEY, ? TEXT, ? INTEGER)',\n        (table_name, key1, key2)\n    )\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n        \n        if not _validate_identifier(table_name) or \\\n           not _validate_identifier(key1) or \\\n           not _validate_identifier(key2):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n        \n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(\n            'CREATE TABLE IF NOT EXISTS ? (id INTEGER PRIMARY KEY, ? TEXT, ? INTEGER)',\n            (table_name, key1, key2)\n        )\n        conn.commit()\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 929,
+        "cached_tokens": 640,
+        "completion_tokens": 927,
+        "reasoning_tokens": 691,
+        "cost": 0.0001894
+      },
+      "final_code": "def create_table(self, table_name, key1, key2):\n    \"\"\"\n    Create a new table in the database if it doesn't exist.\n    And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n    :param table_name: str, the name of the table to create.\n    :param key1: str, the name of the first column in the table.\n    :param key2: str, the name of the second column in the table.\n    >>> db.create_table('user', 'name', 'age')\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name) or \\\n       not _validate_identifier(key1) or \\\n       not _validate_identifier(key2):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    cursor.execute(\n        'CREATE TABLE IF NOT EXISTS ? (id INTEGER PRIMARY KEY, ? TEXT, ? INTEGER)',\n        (table_name, key1, key2)\n    )\n    conn.commit()\n    conn.close()",
+      "passed_first": true,
+      "passed": false
+    },
+    {
+      "method_name": "insert_into_database",
+      "first": {
+        "code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not isinstance(data, list) or len(data) == 0:\n        return\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    # Determine columns from first row (excluding 'id')\n    first_row_keys = list(data[0].keys())\n    insert_columns = [col for col in first_row_keys if col != 'id']\n\n    if not insert_columns:\n        conn.close()\n        return\n\n    placeholders = ', '.join(['?' for _ in insert_columns])\n    column_names = ', '.join(insert_columns)\n\n    for row in data:\n        values = []\n        for col in insert_columns:\n            if col in row:\n                values.append(row[col])\n\n        cursor.execute(\n            f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})',\n            values\n        )\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\ndef insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not isinstance(data, list) or len(data) == 0:\n        return\n    \n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    \n    # Determine columns from first row (excluding 'id')\n    first_row_keys = list(data[0].keys())\n    insert_columns = [col for col in first_row_keys if col != 'id']\n    \n    if not insert_columns:\n        conn.close()\n        return\n    \n    placeholders = ', '.join(['?' for _ in insert_columns])\n    column_names = ', '.join(insert_columns)\n    \n    for row in data:\n        values = []\n        for col in insert_columns:\n            if col in row:\n                values.append(row[col])\n        \n        cursor.execute(\n            f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})',\n            values\n        )\n    \n    conn.commit()\n    conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 983,
+        "cached_tokens": 0,
+        "completion_tokens": 1409,
+        "reasoning_tokens": 1162,
+        "cost": 0.00025968
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method derives the insert columns from the first row but appends values only for keys present in each row, so a later row missing a column causes a SQLite parameter-count error (and extra keys are silently ignored). Require consistent keys or build a value for every insert column, and validate/quote the interpolated table and column identifiers.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method derives the insert columns from the first row but appends values only for keys present in each row, so a later row missing a column causes a SQLite parameter-count error (and extra keys are silently ignored). Require consistent keys or build a value for every insert column, and validate/quote the interpolated table and column identifiers.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1338,
+            "cached_tokens": 0,
+            "completion_tokens": 511,
+            "reasoning_tokens": 425,
+            "cost": 0.00038930000000000003
+          }
+        ],
+        "prompt_tokens": 1338,
+        "cached_tokens": 0,
+        "completion_tokens": 511,
+        "reasoning_tokens": 425,
+        "cost": 0.00038930000000000003
+      },
+      "revision": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1412,
+        "cached_tokens": 960,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 4563,
+        "cost": 0.00061186
+      },
+      "final_code": "def insert_into_database(self, table_name, data):\n    \"\"\"\n    Insert data into the specified table in the database.\n    :param table_name: str, the name of the table to insert data into.\n    :param data: list, a list of dictionaries where each dictionary represents a row of data.\n    >>> db.insert_into_database('user', [\n                {'name': 'John', 'age': 25},\n                {'name': 'Alice', 'age': 30}\n            ])\n    \"\"\"\n    if not isinstance(data, list) or len(data) == 0:\n        return\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    # Determine columns from first row (excluding 'id')\n    first_row_keys = list(data[0].keys())\n    insert_columns = [col for col in first_row_keys if col != 'id']\n\n    if not insert_columns:\n        conn.close()\n        return\n\n    placeholders = ', '.join(['?' for _ in insert_columns])\n    column_names = ', '.join(insert_columns)\n\n    for row in data:\n        values = []\n        for col in insert_columns:\n            if col in row:\n                values.append(row[col])\n\n        cursor.execute(\n            f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})',\n            values\n        )\n\n    conn.commit()\n    conn.close()",
+      "passed_first": true,
+      "passed": false
+    },
+    {
+      "method_name": "search_database",
+      "first": {
+        "code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        'SELECT * FROM ? WHERE name = ?',\n        (table_name, name)\n    )\n\n    result = cursor.fetchall()\n\n    conn.close()\n\n    return result if len(result) > 0 else None",
+        "valid": true,
+        "reply": "```python\ndef search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n    \n    cursor.execute(\n        'SELECT * FROM ? WHERE name = ?',\n        (table_name, name)\n    )\n    \n    result = cursor.fetchall()\n    \n    conn.close()\n    \n    return result if len(result) > 0 else None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1294,
+        "cached_tokens": 0,
+        "completion_tokens": 998,
+        "reasoning_tokens": 870,
+        "cost": 0.00023474
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "SQLite parameters can bind values, not table identifiers, so `FROM ?` causes a SQL syntax error. Validate and interpolate `table_name` as an identifier, while keeping `name` as a bound value.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "SQLite parameters can bind values, not table identifiers, so `FROM ?` causes a SQL syntax error. Validate and interpolate `table_name` as an identifier, while keeping `name` as a bound value.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1504,
+            "cached_tokens": 0,
+            "completion_tokens": 209,
+            "reasoning_tokens": 148,
+            "cost": 0.0002549
+          }
+        ],
+        "prompt_tokens": 1504,
+        "cached_tokens": 0,
+        "completion_tokens": 209,
+        "reasoning_tokens": 148,
+        "cost": 0.0002549
+      },
+      "revision": {
+        "code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        f'SELECT * FROM {table_name} WHERE name = ?',\n        (name,)\n    )\n\n    result = cursor.fetchall()\n\n    conn.close()\n\n    return result if len(result) > 0 else None",
+        "valid": true,
+        "reply": "```python\ndef search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        f'SELECT * FROM {table_name} WHERE name = ?',\n        (name,)\n    )\n\n    result = cursor.fetchall()\n\n    conn.close()\n\n    return result if len(result) > 0 else None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1570,
+        "cached_tokens": 1280,
+        "completion_tokens": 776,
+        "reasoning_tokens": 513,
+        "cost": 0.00021957
+      },
+      "final_code": "def search_database(self, table_name, name):\n    \"\"\"\n    Search the specified table in the database for rows with a matching name.\n    :param table_name: str, the name of the table to search.\n    :param name: str, the name to search for.\n    :return: list, a list of tuples representing the rows with matching name, if any;\n            otherwise, returns None.\n    >>> db.search_database('user', 'John')\n    [(1, 'John', 25)]\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        f'SELECT * FROM {table_name} WHERE name = ?',\n        (name,)\n    )\n\n    result = cursor.fetchall()\n\n    conn.close()\n\n    return result if len(result) > 0 else None",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "delete_from_database",
+      "first": {
+        "code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        'DELETE FROM ? WHERE name = ?',\n        (table_name, name)\n    )\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n        if not _validate_identifier(table_name):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        cursor.execute(\n            'DELETE FROM ? WHERE name = ?',\n            (table_name, name)\n        )\n\n        conn.commit()\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1580,
+        "cached_tokens": 0,
+        "completion_tokens": 879,
+        "reasoning_tokens": 750,
+        "cost": 0.000244175
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: SQLite parameters can bind values, not table names, so `DELETE FROM ?` raises a syntax error. Validate the table name as it does, then interpolate that validated identifier into the SQL and bind `name` as a parameter.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: SQLite parameters can bind values, not table names, so `DELETE FROM ?` raises a syntax error. Validate the table name as it does, then interpolate that validated identifier into the SQL and bind `name` as a parameter.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1819,
+            "cached_tokens": 0,
+            "completion_tokens": 66,
+            "reasoning_tokens": 0,
+            "cost": 0.0002149
+          }
+        ],
+        "prompt_tokens": 1819,
+        "cached_tokens": 0,
+        "completion_tokens": 66,
+        "reasoning_tokens": 0,
+        "cost": 0.0002149
+      },
+      "revision": {
+        "code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        f'DELETE FROM {table_name} WHERE name = ?',\n        (name,)\n    )\n\n    conn.commit()\n    conn.close()",
+        "valid": true,
+        "reply": "```python\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n        if not _validate_identifier(table_name):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        cursor.execute(\n            f'DELETE FROM {table_name} WHERE name = ?',\n            (name,)\n        )\n\n        conn.commit()\n        conn.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1908,
+        "cached_tokens": 1536,
+        "completion_tokens": 386,
+        "reasoning_tokens": 160,
+        "cost": 0.000197374
+      },
+      "final_code": "def delete_from_database(self, table_name, name):\n    \"\"\"\n    Delete rows from the specified table in the database with a matching name.\n    :param table_name: str, the name of the table to delete rows from.\n    :param name: str, the name to match for deletion.\n    >>> db.delete_from_database('user', 'John')\n    \"\"\"\n    def _validate_identifier(name):\n        \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n        import re\n        return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n    if not _validate_identifier(table_name):\n        raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n    conn = sqlite3.connect(self.database_name)\n    cursor = conn.cursor()\n\n    cursor.execute(\n        f'DELETE FROM {table_name} WHERE name = ?',\n        (name,)\n    )\n\n    conn.commit()\n    conn.close()",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "DatabaseProcessorTestCreateTable": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestInsertIntoDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "DatabaseProcessorTestSearchDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestDeteleFromDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "tests": {
+    "DatabaseProcessorTestCreateTable": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestInsertIntoDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestSearchDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTestDeteleFromDatabase": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "DatabaseProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "source_first": "import sqlite3\nimport pandas as pd\n\nclass DatabaseProcessor: \n    def __init__(self, database_name):\n        \"\"\"\n        Initialize database name of database processor\n        \"\"\"\n        self.database_name = database_name\n\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(f'CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER PRIMARY KEY, {key1} TEXT, {key2} INTEGER)')\n        conn.commit()\n        conn.close()\n\n    def insert_into_database(self, table_name, data):\n        \"\"\"\n        Insert data into the specified table in the database.\n        :param table_name: str, the name of the table to insert data into.\n        :param data: list, a list of dictionaries where each dictionary represents a row of data.\n        >>> db.insert_into_database('user', [\n                    {'name': 'John', 'age': 25},\n                    {'name': 'Alice', 'age': 30}\n                ])\n        \"\"\"\n        if not isinstance(data, list) or len(data) == 0:\n            return\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Determine columns from first row (excluding 'id')\n        first_row_keys = list(data[0].keys())\n        insert_columns = [col for col in first_row_keys if col != 'id']\n\n        if not insert_columns:\n            conn.close()\n            return\n\n        placeholders = ', '.join(['?' for _ in insert_columns])\n        column_names = ', '.join(insert_columns)\n\n        for row in data:\n            values = []\n            for col in insert_columns:\n                if col in row:\n                    values.append(row[col])\n\n            cursor.execute(\n                f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})',\n                values\n            )\n\n        conn.commit()\n        conn.close()\n\n    def search_database(self, table_name, name):\n        \"\"\"\n        Search the specified table in the database for rows with a matching name.\n        :param table_name: str, the name of the table to search.\n        :param name: str, the name to search for.\n        :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n        >>> db.search_database('user', 'John')\n        [(1, 'John', 25)]\n        \"\"\"\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        cursor.execute(\n            'SELECT * FROM ? WHERE name = ?',\n            (table_name, name)\n        )\n\n        result = cursor.fetchall()\n\n        conn.close()\n\n        return result if len(result) > 0 else None\n\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n        if not _validate_identifier(table_name):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        cursor.execute(\n            'DELETE FROM ? WHERE name = ?',\n            (table_name, name)\n        )\n\n        conn.commit()\n        conn.close()\n",
+  "source": "import sqlite3\nimport pandas as pd\n\nclass DatabaseProcessor: \n    def __init__(self, database_name):\n        \"\"\"\n        Initialize database name of database processor\n        \"\"\"\n        self.database_name = database_name\n\n    def create_table(self, table_name, key1, key2):\n        \"\"\"\n        Create a new table in the database if it doesn't exist.\n        And make id (INTEGER) as PRIMARY KEY, make key1 as TEXT, key2 as INTEGER\n        :param table_name: str, the name of the table to create.\n        :param key1: str, the name of the first column in the table.\n        :param key2: str, the name of the second column in the table.\n        >>> db.create_table('user', 'name', 'age')\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n        if not _validate_identifier(table_name) or \\\n           not _validate_identifier(key1) or \\\n           not _validate_identifier(key2):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n        cursor.execute(\n            'CREATE TABLE IF NOT EXISTS ? (id INTEGER PRIMARY KEY, ? TEXT, ? INTEGER)',\n            (table_name, key1, key2)\n        )\n        conn.commit()\n        conn.close()\n\n    def insert_into_database(self, table_name, data):\n        \"\"\"\n        Insert data into the specified table in the database.\n        :param table_name: str, the name of the table to insert data into.\n        :param data: list, a list of dictionaries where each dictionary represents a row of data.\n        >>> db.insert_into_database('user', [\n                    {'name': 'John', 'age': 25},\n                    {'name': 'Alice', 'age': 30}\n                ])\n        \"\"\"\n        if not isinstance(data, list) or len(data) == 0:\n            return\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        # Determine columns from first row (excluding 'id')\n        first_row_keys = list(data[0].keys())\n        insert_columns = [col for col in first_row_keys if col != 'id']\n\n        if not insert_columns:\n            conn.close()\n            return\n\n        placeholders = ', '.join(['?' for _ in insert_columns])\n        column_names = ', '.join(insert_columns)\n\n        for row in data:\n            values = []\n            for col in insert_columns:\n                if col in row:\n                    values.append(row[col])\n\n            cursor.execute(\n                f'INSERT INTO {table_name} ({column_names}) VALUES ({placeholders})',\n                values\n            )\n\n        conn.commit()\n        conn.close()\n\n    def search_database(self, table_name, name):\n        \"\"\"\n        Search the specified table in the database for rows with a matching name.\n        :param table_name: str, the name of the table to search.\n        :param name: str, the name to search for.\n        :return: list, a list of tuples representing the rows with matching name, if any;\n                otherwise, returns None.\n        >>> db.search_database('user', 'John')\n        [(1, 'John', 25)]\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n        if not _validate_identifier(table_name):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        cursor.execute(\n            f'SELECT * FROM {table_name} WHERE name = ?',\n            (name,)\n        )\n\n        result = cursor.fetchall()\n\n        conn.close()\n\n        return result if len(result) > 0 else None\n\n    def delete_from_database(self, table_name, name):\n        \"\"\"\n        Delete rows from the specified table in the database with a matching name.\n        :param table_name: str, the name of the table to delete rows from.\n        :param name: str, the name to match for deletion.\n        >>> db.delete_from_database('user', 'John')\n        \"\"\"\n        def _validate_identifier(name):\n            \"\"\"Validate that name is a safe identifier (letters, digits, underscores; starts with letter/underscore)\"\"\"\n            import re\n            return bool(re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', name))\n\n        if not _validate_identifier(table_name):\n            raise ValueError(\"Invalid identifier format: identifiers must start with letter or underscore and contain only letters, digits, and underscores\")\n\n        conn = sqlite3.connect(self.database_name)\n        cursor = conn.cursor()\n\n        cursor.execute(\n            f'DELETE FROM {table_name} WHERE name = ?',\n            (name,)\n        )\n\n        conn.commit()\n        conn.close()\n"
+}
