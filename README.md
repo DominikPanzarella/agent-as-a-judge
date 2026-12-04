@@ -8,10 +8,11 @@ We measure whether the judge's feedback makes the code pass more tests, and how 
 is wrong. The tasks come from ClassEval. Neither agent sees the tests: the judge works with the
 docstrings and the code written so far, and the tests only give the grade.
 
-In short: when the coder has few output tokens and its first versions are weak, the feedback
-adds 8.4 points of methods passing, and the gain comes from the judge's reason. When the coder
-has more tokens and its first versions are already good, the feedback adds nothing we can tell
-from zero. The numbers are in [Results so far](#6-results-so-far).
+In short: the judge's feedback adds about 3 points of methods passing when the coder has 4000
+output tokens, and nothing we can tell from zero when it has 8000 and its first versions are
+already good. The judge's reason fixes more failing methods than the bare verdict, yet over three
+repetitions the two setups end close. The judge's memory changes nothing we can measure. The
+numbers are in [Results so far](#6-results-so-far).
 
 ## Contents
 
@@ -51,8 +52,8 @@ There is no setup without the judge. The baseline is inside each setup: the firs
 each method, written before any feedback, against the final one. The control separates the
 effect of the judge's reason from that of a second attempt.
 
-All three ran with two limits of output tokens for the coder: 4000 per method, in one run, and
-8000, in three repetitions.
+All three ran three times with each of two limits of output tokens for the coder, 4000 and 8000
+per method. A first run with 4000 tokens came before the repetitions and is reported apart.
 
 **One method in C2.** (1) The coder writes the method. (2) The judge gets the skeleton with the
 docstrings, the methods written so far and the new one, never the tests, and it runs no code.
@@ -72,7 +73,8 @@ harness runs all its tests on the first and on the final versions: that is the g
 - **Coder.** `qwen/qwen3.5-9b` on OpenRouter, with low reasoning effort. It writes one method at
   a time and rewrites it after a NOT OK, without ever seeing the tests or running code. Its limit
   is 8000 output tokens per request; the first run had 4000, and the instructors agreed to double
-  it. The pilot also tried `qwen3.8-27b`, which already passes 82% of the methods.
+  it. `--max-tokens 4000` gives the lower limit back. The pilot also tried `qwen3.8-27b`, which
+  already passes 82% of the methods.
 - **Judge.** `gpt-6-luna` on OpenAI, with medium effort. It answers OK or NOT OK with a reason, and
   the reason is the feedback. The judge of the study is v1: it reads the docstrings and the code,
   runs nothing and never sees the tests. The pilot also tried judges that run code of their own
@@ -96,15 +98,15 @@ harness runs all its tests on the first and on the final versions: that is the g
   which we check by hand after the midway report. It is not part of the loop.
 - **Analysis.** McNemar tests paired by method and bootstrap intervals over classes.
 
-**Where we are** (21 November)
+**Where we are** (4 December)
 
-- The judge's instructions are chosen, and C2, C3 and the control have run on the 61 test
-  classes, once with 4000 tokens and three times with 8000. The
+- C2, C3 and the control have run on the 61 test classes three times with 4000 tokens and three
+  times with 8000, after a first run with 4000 tokens. The
   [midway report](docs/Neural%20Code%20Analysis%20-%20Midway%20Reporting%20-%20Panzarella%20Buser.pdf)
-  describes these runs.
-- Next come our labels of the cases in which judge and tests disagree, three repetitions of C2
-  and its control with 4000 tokens, and one or two variants of the judge. The dates are in the
-  [roadmap](docs/roadmap_midway.md).
+  describes the state of 21 November. The repetitions with 4000 tokens came later and lowered the
+  gain it reports.
+- Next come our labels of the cases in which judge and tests disagree, the final analysis and
+  the final report. The dates are in the [roadmap](docs/roadmap_midway.md).
 
 ## 3. Quick start
 
@@ -142,11 +144,16 @@ the prompt, send nothing) and skip classes already done unless you pass `--force
 # v2 to v5, tried in the pilot, can also run code)
 .venv/bin/python scripts/judge.py C0-9b --all
 
-# C2 and C3: coder and judge together (the runs of 12 November, with 4000 tokens for the coder)
+# C2 and C3: coder and judge together (the first run, of 12 November, with 4000 tokens for the coder)
 .venv/bin/python scripts/loop.py C2 --name C2-9b --classes test --max-tokens 4000
 .venv/bin/python scripts/loop.py C3 --name C3-9b --reuse C2-9b --classes test --max-tokens 4000
 
-# the three repetitions (r1, r2, r3) with 8000 tokens, each with its control without the reason
+# the three repetitions (r1, r2, r3) with 4000 tokens, each with its control without the reason
+.venv/bin/python scripts/loop.py C2 --name C2-9b-4k-r1 --classes test --max-tokens 4000
+.venv/bin/python scripts/loop.py C3 --name C3-9b-4k-r1 --reuse C2-9b-4k-r1 --classes test --max-tokens 4000
+.venv/bin/python scripts/loop.py C2 --no-reason --name C2n-9b-4k-r1 --reuse C2-9b-4k-r1 --classes test --max-tokens 4000
+
+# the three repetitions with 8000 tokens, the default limit
 .venv/bin/python scripts/loop.py C2 --name C2-9b-8k-r1 --classes test
 .venv/bin/python scripts/loop.py C3 --name C3-9b-8k-r1 --reuse C2-9b-8k-r1 --classes test
 .venv/bin/python scripts/loop.py C2 --no-reason --name C2n-9b-8k-r1 --reuse C2-9b-8k-r1 --classes test
@@ -157,7 +164,8 @@ the prompt, send nothing) and skip classes already done unless you pass `--force
 .venv/bin/python scripts/plot_results.py               # charts -> docs/figures/
 .venv/bin/python scripts/compare_judges.py             # the judge's prompts on the pilot classes
 .venv/bin/python scripts/analyze.py --classes test C2-9b C3-9b
-.venv/bin/python scripts/analyze.py --classes test --pool C2-9b-8k C3-9b-8k C2n-9b-8k   # the repetitions together
+.venv/bin/python scripts/analyze.py --classes test --pool C2-9b-4k C3-9b-4k C2n-9b-4k   # the repetitions together
+.venv/bin/python scripts/analyze.py --classes test --pool C2-9b-8k C3-9b-8k C2n-9b-8k
 ```
 
 `analyze.py` reports pass rates before and after the feedback, the judge's TPR and TNR, what a
@@ -188,21 +196,26 @@ chart shows every run: how many methods pass their tests before the feedback and
 
 ![Methods passing before and after the feedback, with 4000 and with 8000 tokens](docs/figures/full_runs_compared.png)
 
-**With 4000 output tokens, one run.** C2 and C3 ran on 12 November. The control ran on
-19 November, on the first versions and reviews of that C2.
+**With 4000 output tokens, three repetitions** (4 December). Methods passing before and after
+the feedback, of 251 per run:
 
 | | C2 | C3 | Control |
 |---|---|---|---|
-| Methods passing before the feedback | 165 (65.7%) | 169 (67.3%) | 164 (65.3%) |
-| Methods passing after the feedback | 186 (74.1%) | 182 (72.5%) | 165 (65.7%) |
-| Gain in points, with 95% interval | +8.4 [+4.4, +12.9] | +5.2 [+1.7, +9.4] | +0.4 [-1.6, +2.5] |
-| Methods fixed, broken | 22, 1 | 14, 1 | 4, 3 |
-| NOT OK and rewrites | 75 | 75 | 83 |
-| Judge against the tests: TPR, TNR, kappa | 0.76, 0.55, 0.30 | 0.77, 0.59, 0.33 | 0.75, 0.61, 0.34 |
-| Cost | 0.18 $ | 0.09 $ | 0.08 $ |
+| Repetition 1 | 168 → 180 | 173 → 184 | 174 → 186 |
+| Repetition 2 | 175 → 180 | 173 → 174 | 165 → 166 |
+| Repetition 3 | 184 → 189 | 183 → 187 | 194 → 190 |
+| Together, of 753 | 527 → 549 | 529 → 545 | 533 → 542 |
+| Gain in points, with 95% interval | +2.9 [+0.4, +5.6] | +2.1 [0.0, +4.5] | +1.2 [-0.6, +2.9] |
+| Methods fixed, broken | 41, 19 | 32, 16 | 27, 18 |
+| NOT OK and rewrites | 239 | 233 | 245 |
+| Cost of the three runs | 0.38 $ | 0.25 $ | 0.19 $ |
 
-**With 8000 output tokens, three repetitions** (16 and 17 November). Methods passing before and
-after the feedback, of 251 per run:
+A first run with 4000 tokens came before the repetitions: C2 and C3 on 12 November, the control
+on 19 November, on another provider of the same model. C2 went from 165 to 186 methods (+8.4
+points [+4.4, +12.9]), C3 from 169 to 182 (+5.2 [+1.7, +9.4]) and the control from 164 to 165
+(+0.4 [-1.6, +2.5]). It is the hollow row of the chart, and the totals above leave it out.
+
+**With 8000 output tokens, three repetitions** (16 and 17 November).
 
 | | C2 | C3 | Control |
 |---|---|---|---|
@@ -217,42 +230,44 @@ after the feedback, of 251 per run:
 
 ![The gain after the feedback, with 4000 and with 8000 tokens](docs/figures/full_differences.png)
 
-- **RQ1, does the feedback improve the code?** With 4000 tokens it does. C2 gains 8.4 points and
-  the control 0.4, so a second attempt alone gives almost nothing and the gain comes from the
-  judge's reason. The control ends 8.4 points below C2 [-13.5, -3.7], McNemar p < 0.001. On the
-  23 failing methods that the same review rejects in both, the coder fixes 8 with the reason and
-  1 without it. With 8000 tokens about 190 methods already pass before any feedback, and the gain
-  of C2 is 1.6 points, with an interval that includes zero. The control ends 1.2 points below C2
-  [-3.0, +0.8]. On the 138 methods that the same review rejects in both, the coder fixes 10 and
-  breaks 11 with the reason, 9 and 8 without it.
-- **RQ2, does the judge's memory help?** It does not, under either limit. C3 against C2 is -1.6
-  points [-4.7, +1.5] with 4000 tokens and -0.5 [-2.0, +1.0] with 8000. On the same code the
-  memory changes 10 of 95 verdicts in the first case and 30 of 359 in the second, about as often
+- **RQ1, does the feedback improve the code?** With 4000 tokens it does, by a little. Over the
+  three repetitions C2 gains 2.9 points [+0.4, +5.6], McNemar p = 0.006. The first run had shown
+  8.4 points and turned out to be the most favourable of the four. With 8000 tokens about 190
+  methods already pass before any feedback, and the gain of C2 is 1.6 points, with an interval
+  that includes zero.
+- **Does that gain come from the judge's reason?** The evidence is weak. With 4000 tokens the
+  control gains 1.2 points [-0.6, +2.9] and ends 0.9 points below C2 [-4.0, +2.2]; with 8000 it
+  ends 1.2 points below [-3.0, +0.8]. On the failing methods that the same review rejects in
+  both, the coder fixes 13 of 50 with the reason and 6 without it under the lower limit, 10 and
+  9 of 49 under the higher one.
+- **RQ2, does the judge's memory help?** It does not, under either limit. C3 against C2 is -0.5
+  points [-3.1, +2.0] with 4000 tokens and -0.5 [-2.0, +1.0] with 8000. On the same code the
+  memory changes 20 of 345 verdicts in the first case and 30 of 359 in the second, about as often
   as two passes of the same judge differ on the pilot (7 of 71).
 - **RQ3, how often is the judge wrong?** Against the tests it accepts about three in four of the
-  methods that pass and rejects a little more than half of those that fail. Its kappa is 0.30
-  with 4000 tokens and 0.31 with 8000, against 0.52 on the pilot classes. More than half of its
-  rejections hit methods that already pass. Whether the judge or the tests are wrong in those
+  methods that pass and rejects about six in ten of those that fail. Its kappa is 0.33 with 4000
+  tokens and 0.31 with 8000, against 0.52 on the pilot classes. More than half of its rejections
+  hit methods that already pass (55% and 58%). Whether the judge or the tests are wrong in those
   cases needs our labels.
 
 ![The judge against the tests](docs/figures/full_judge.png)
 
-Read together, the two limits say that the feedback helps a coder in difficulty and stops
-helping once the first versions are good. With 4000 tokens and the feedback the coder reaches
-186 methods, close to the 190 that 8000 tokens give without any feedback.
+Read together, the two limits say that the feedback helps a little when the first versions are
+weaker and stops helping once they are good. The limit itself matters more: 8000 tokens without
+any feedback give about 190 methods, and 4000 tokens with the feedback give 183 on average.
 
 ### Comparing the setups
 
-The table puts the six conditions side by side. For each it gives the share of the 251 methods
+The table puts the six conditions side by side. For each it gives the share of the 753 methods
 that pass before and after the feedback, the methods the judge rejects, those that go from
-failing to passing (fixed) and those that go from passing to failing (broken). With 8000 tokens
-the three repetitions are added up.
+failing to passing (fixed) and those that go from passing to failing (broken). The three
+repetitions are added up.
 
 | | Pass before | Pass after | Rejected | Fixed | Broken |
 |---|---|---|---|---|---|
-| 4000 tokens, C2 | 65.7% | 74.1% | 75 | 22 | 1 |
-| 4000 tokens, C3 | 67.3% | 72.5% | 75 | 14 | 1 |
-| 4000 tokens, control | 65.3% | 65.7% | 83 | 4 | 3 |
+| 4000 tokens, C2 | 70.0% | 72.9% | 239 | 41 | 19 |
+| 4000 tokens, C3 | 70.3% | 72.4% | 233 | 32 | 16 |
+| 4000 tokens, control | 70.8% | 72.0% | 245 | 27 | 18 |
 | 8000 tokens, C2 | 75.8% | 77.4% | 232 | 34 | 22 |
 | 8000 tokens, C3 | 76.0% | 76.9% | 241 | 29 | 22 |
 | 8000 tokens, control | 75.4% | 76.2% | 243 | 24 | 18 |
@@ -262,30 +277,33 @@ the three repetitions are added up.
 The chart counts the rejected methods alone. In the table, fixed and broken also include a few
 methods whose result changes because another method of their class was rewritten.
 
-- C3 never does better than C2. With 4000 tokens the two judges reject 36 failing and 39 passing
-  methods each, and the rewrite fixes 18 of the failing ones in C2 against 10 in C3. With 8000
-  tokens the two are level.
-- The judge's reason matters when the coder struggles. With 4000 tokens the rewrite fixes half of
-  the rejected failing methods with the reason and 4 of 42 without it. With 8000 tokens the
-  reason still fixes a few more (31% against 24%) but also breaks more passing methods (16%
-  against 12%), so C2 and the control end level.
-- A wrong rejection does more damage with 8000 tokens. The rewrite breaks 1 of 39 passing
-  methods under the lower limit and 21 of 134 under the higher one, and more than half of the
-  judge's rejections fall on passing methods.
-- With 4000 tokens the gain of C2 sits in the methods written later in the class. The first
-  method goes from 69% to 70%, the fourth and later ones from 68% to 82%.
-- The coder changes from one run to the next. Across the three repetitions of C2 with 8000
-  tokens, 163 methods pass at the first attempt every time, 36 never do and 52 change. In the
-  nine runs with 8000 tokens, 25 methods never pass, before or after the feedback.
+- C3 and C2 end level under both limits. In the single repetitions the sign of their difference
+  changes.
+- The judge's reason fixes more failing methods than the bare verdict: 36% of the rejected ones
+  against 21% with 4000 tokens, 31% against 24% with 8000. Passing methods break about as often
+  with the reason as without it, so the final counts stay close.
+- A wrong rejection has a cost under both limits. The rewrite breaks 14 of 132 passing methods
+  with 4000 tokens and 21 of 134 with 8000, and more than half of the judge's rejections fall on
+  passing methods.
+- With 4000 tokens the coder changes a lot from one run to the next. The same command gives
+  between 165 and 184 passing first versions of 251. Across the three repetitions of C2, 128
+  methods pass at the first attempt every time, 35 never do and 88 change; with 8000 tokens they
+  are 163, 36 and 52. One run under the lower limit says little, which is how the first run
+  misled us.
+- 23 methods pass in none of the nine runs with 4000 tokens and 25 in none of the nine with
+  8000, before or after the feedback.
 
-Three things limit these results. The gain with 4000 tokens comes from one run. Its control ran
-a week later, on another provider of the same model. With 4000 tokens, 21 of the 251 first
-replies of C2 (8%) had no usable method because the coder spent the limit on reasoning; they
-get no review and count as failing. With 8000 tokens they are 4 or 5 per run.
+Three things limit these results. The coder is unstable with 4000 tokens, so even three
+repetitions leave wide intervals. A control takes about 170 of its 251 first versions from its
+C2; the others are written again because an earlier method of the class was rewritten
+differently. The cleanest comparison is the one on the methods that the same review rejects in
+both. With 4000 tokens, 16 to 23 of the 251 first replies of C2 had no usable method because
+the coder spent the limit on reasoning; they get no review and count as failing. With 8000
+tokens they are 4 or 5 per run.
 
-The numbers come from `analyze.py --classes test C2-9b C3-9b C2n-9b` and
-`analyze.py --classes test --pool C2-9b-8k C3-9b-8k C2n-9b-8k`. All the runs so far cost
-1.83 $ of the 20 $ available.
+The numbers come from `analyze.py --classes test --pool C2-9b-4k C3-9b-4k C2n-9b-4k`, the same
+command with `8k`, and `analyze.py --classes test C2-9b C3-9b C2n-9b` for the first run. All the
+runs so far cost 2.66 $ of the 20 $ available.
 
 ## 7. References and data
 

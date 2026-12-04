@@ -35,10 +35,15 @@ INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#ffffff"
 JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 # The full runs under the two limits of output tokens for the coder. The control is C2 where the
 # coder gets the verdict without the judge's reason.
-COMPARED = [("4000 tokens, one run", {"C2": ["C2-9b"], "C3": ["C3-9b"], "Control": ["C2n-9b"]}),
+COMPARED = [("4000 tokens, three repetitions", {"C2": [f"C2-9b-4k-r{i}" for i in (1, 2, 3)],
+                                                "C3": [f"C3-9b-4k-r{i}" for i in (1, 2, 3)],
+                                                "Control": [f"C2n-9b-4k-r{i}" for i in (1, 2, 3)]}),
             ("8000 tokens, three repetitions", {"C2": [f"C2-9b-8k-r{i}" for i in (1, 2, 3)],
                                                 "C3": [f"C3-9b-8k-r{i}" for i in (1, 2, 3)],
                                                 "Control": [f"C2n-9b-8k-r{i}" for i in (1, 2, 3)]})]
+# The first run with 4000 tokens, of 12 November, with its control of 19 November. It came before
+# the repetitions and is drawn apart, with hollow points; the totals of the repetitions leave it out.
+EARLIER = {COMPARED[0][0]: {"C2": "C2-9b", "C3": "C3-9b", "Control": "C2n-9b"}}
 
 plt.rcParams.update({
     "font.family": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 11,
@@ -232,8 +237,8 @@ def full_runs():
     fig, axes = plt.subplots(1, len(COMPARED), figsize=(8, height), dpi=200, sharey=True, sharex=True)
     fig.text(0.02, 0.97, "The gain after the feedback, with 4000 and with 8000 tokens", fontsize=14,
              fontweight="bold", va="top")
-    fig.text(0.02, 0.97 - 0.42 / height, "Methods passing after the feedback minus before it, in points of "
-             "251 methods, with 95% interval", fontsize=10.5, color=INK_2, va="top")
+    fig.text(0.02, 0.97 - 0.42 / height, "Points of 251 methods, with 95% interval. Grey: each repetition; "
+             "hollow: the first run, of November", fontsize=10.5, color=INK_2, va="top")
     ys = dict(zip(setups, range(len(setups))[::-1]))
     judged = []  # the judge's verdicts on first versions in C2, one entry per token limit
     for ax, (title, runs) in zip(axes, COMPARED):
@@ -249,11 +254,18 @@ def full_runs():
             first, final, _ = analyze.pooled(names, task_ids)
             d, y = analyze.difference(first, final), ys[setup]
             ax.plot([100 * d["low"], 100 * d["high"]], [y, y], color=BLUE, linewidth=2.5, alpha=0.45, zorder=2)
+            right = d["high"]  # the label goes to the right of every mark of the row
             if len(names) > 1:
                 singles = [analyze.difference(analyze.first_outcomes(r), analyze.outcomes(r))["diff"] for r in loaded]
                 ax.scatter([100 * s for s in singles], [y] * len(singles), s=22, color="#8f8e89", zorder=3)
+                right = max(right, *singles)
             ax.scatter([100 * d["diff"]], [y], s=85, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=4)
-            ax.text(100 * d["high"] + 0.8, y, f"{100 * d['diff']:+.1f}", va="center", fontsize=10, color=INK)
+            if setup in EARLIER.get(title, {}):
+                r = analyze.load_run(EARLIER[title][setup], task_ids)
+                e = analyze.difference(analyze.first_outcomes(r), analyze.outcomes(r))["diff"]
+                ax.scatter([100 * e], [y], s=34, facecolor=SURFACE, edgecolor=INK_2, linewidth=1.2, zorder=3)
+                right = max(right, e)
+            ax.text(100 * right + 0.9, y, f"{100 * d['diff']:+.1f}", va="center", fontsize=10, color=INK)
         ax.tick_params(axis="y", length=0)
         ax.tick_params(axis="x", labelsize=9.5)
         ax.set_xlabel("gain after the feedback, in points", fontsize=9.5)
@@ -301,18 +313,19 @@ def runs_compared():
     shaded bar is the 95% interval of the final count: the first count plus the interval of the gain."""
     task_ids = harness.class_ids("test")
     setups = list(COMPARED[0][1])
-    height = 3.7
+    height = 4.3
     fig, axes = plt.subplots(1, len(COMPARED), figsize=(8, height), dpi=200, sharey=True, sharex=True)
     fig.text(0.02, 0.97, "Methods passing before and after the feedback, with 4000 and with 8000 tokens",
              fontsize=13.5, fontweight="bold", va="top")
-    fig.text(0.02, 0.97 - 0.42 / height, "Of 251 methods. Each row is one run; the three repetitions of a setup "
-             "are stacked", fontsize=10.5, color=INK_2, va="top")
+    fig.text(0.02, 0.97 - 0.42 / height, "Of 251 methods. Each row is one run: three repetitions per setup, "
+             "then the first run of November, hollow", fontsize=10.5, color=INK_2, va="top")
     ys = dict(zip(setups, range(len(setups))[::-1]))
     for ax, (title, runs) in zip(axes, COMPARED):
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left", pad=6)
         for setup, names in runs.items():
-            offsets = [0] if len(names) == 1 else [0.27 * (1 - i) for i in range(len(names))]
-            for name, dy in zip(names, offsets):
+            earlier = EARLIER.get(title, {}).get(setup)
+            for i, name in enumerate(names + ([earlier] if earlier else [])):
+                dy, hollow = 0.33 - 0.22 * i, name == earlier
                 results = analyze.load_run(name, task_ids)
                 if len(results) != len(task_ids):
                     continue
@@ -322,10 +335,10 @@ def runs_compared():
                 ax.plot([a + d["low"] * n, a + d["high"] * n], [y, y], color=ORANGE, linewidth=7, alpha=0.28,
                         solid_capstyle="butt", zorder=1, label="95% interval of the count after")
                 ax.plot([a, b], [y, y], color=INK_2, linewidth=1, zorder=2)
-                ax.scatter([a], [y], s=46, color=BLUE, edgecolor=SURFACE, linewidth=1.2, zorder=3,
-                           label="before the feedback")
-                ax.scatter([b], [y], s=46, color=ORANGE, edgecolor=SURFACE, linewidth=1.2, zorder=4,
-                           label="after the feedback")
+                for x, color, z, label in ((a, BLUE, 3, "before the feedback"), (b, ORANGE, 4, "after the feedback")):
+                    ax.scatter([x], [y], s=46, facecolor=SURFACE if hollow else color,
+                               edgecolor=color if hollow else SURFACE, linewidth=1.3, zorder=z,
+                               label=None if hollow else label)
                 # the two counts, each in a darker shade of the color of its point
                 for text, color, dx in ((str(a), "#1f5fae", 7), ("→", INK_2, 24), (str(b), "#c24e1f", 36)):
                     ax.annotate(text, (a + d["high"] * n, y), xytext=(dx, 0), textcoords="offset points",

@@ -123,9 +123,12 @@ Blue parts are in both setups; the orange part is only in C3. The source is
   (`figures/full_after_rejection.png`, `analyze.py`). C3 never does better than C2, and the
   judge's reason fixes half of the rejected failing methods with 4000 tokens against 4 of 42
   without it. The copy of the midway report in `docs/` has the table too.
-- [ ] **Three repetitions with 4000 tokens** (23 to 29 Nov). C2 and its control, because the gain
-  of 8.4 points with that limit comes from one run. We also read which rewrites fix a method
-  and which break it. Less than 1 $.
+- [x] **Three repetitions with 4000 tokens** (4 Dec, 0.83 $). C2, C3 and the control, because
+  the gain of 8.4 points with that limit came from one run. Together: C2 from 527 to 549 methods
+  of 753, +2.9 points [+0.4, +5.6]; C3 +2.1 [0.0, +4.5]; control +1.2 [-0.6, +2.9]. Control
+  against C2: -0.9 [-4.0, +2.2]; C3 against C2: -0.5 [-3.1, +2.0]. The first run was the most
+  favourable of the four. On the failing methods that the same review rejects in both, the
+  coder fixes 13 of 50 with the reason and 6 without it.
 - [ ] **One or two variants of the judge** (30 Nov to 6 Dec), the ones the instructors accept: a
   judge that writes its own tests from the docstring and runs them, never ClassEval's, and more
   than one rewrite per method, compared with C2 at the same number of attempts.
