@@ -112,6 +112,12 @@ Blue parts are in both setups; the orange part is only in C3. The source is
 - [ ] **Judge vs tests by hand** (20 to 26 Nov). Our labels of 28 pilot methods
   (`label_sheet.py`, two raters, then consensus) and the error analysis of 20 disagreements of C2
   (`analyze.py --sample 20`).
+  - [x] The 28 pilot methods (4 Dec). The two raters agree on 19 of 28 (kappa 0.42); the consensus
+    has 17 correct, 7 wrong, 4 unclear. v1 and the tests disagree on 15 methods: v1 is right on 7,
+    the tests on 5, 3 are unclear (`label_sheet.py --score`). The tests fail 5 correct methods for
+    something the docstring never asks.
+  - [ ] 20 disagreements of `C2-9b-4k-r1`, same criterion and same sheet
+    (`label_sheet.py --run C2-9b-4k-r1`; the cases are in `runs/labels/C2-9b-4k-r1_cases.md`).
 - [x] **Control and repetitions with 8000 tokens** (16 and 17 Nov, 0.96 $), approved by the
   instructors. C2, C3 and the control without the judge's reason, three times each on the 61
   classes (`loop.py --no-reason`, `--max-tokens`; `analyze.py --pool`). Together: C2 from 571 to

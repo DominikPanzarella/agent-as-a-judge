@@ -1,4 +1,4 @@
-"""The sheet for our labels of the pilot: the methods of the 9B to check by hand. Sends no request.
+"""The sheets for our labels: the methods of the 9B to check by hand. Sends no request.
 
 The cases are every method of C0-9b and C0-9b-r2 where a judge and the tests disagree, plus a
 sample of methods where the judge of the study (v1) and the tests agree, shuffled together. For each case
@@ -6,9 +6,15 @@ runs/labels/pilot_9b_cases.md shows the docstring, the 9B's code, the tests with
 failing test and, last, what the judges said. Each rater fills in a separate CSV without looking
 at the other; --merge then gives the agreement between the two and the cases to settle together.
 
+With --run the cases are instead a sample of the methods of one run of the study where the judge
+and the tests disagree on the first version, the same draw as analyze.py --sample. The files are
+then runs/labels/<run>_cases.md and so on.
+
     .venv/bin/python scripts/label_sheet.py           # the cases and the two empty CSVs
     .venv/bin/python scripts/label_sheet.py --merge   # agreement and runs/labels/pilot_9b_consensus.csv
     .venv/bin/python scripts/label_sheet.py --score   # the tests and the judges against our consensus
+    .venv/bin/python scripts/label_sheet.py --run C2-9b-4k-r1             # 20 disagreements of a run
+    .venv/bin/python scripts/label_sheet.py --run C2-9b-4k-r1 --merge     # then --score, as above
 """
 import argparse
 import csv
@@ -22,14 +28,13 @@ import tempfile
 import textwrap
 from pathlib import Path
 
+import analyze
 import compare_judges
 import harness
 
 ROOT = harness.ROOT
 OUT = ROOT / "runs/labels"
-CASES = OUT / "pilot_9b_cases.md"
-RATERS = [OUT / "pilot_9b_rater1.csv", OUT / "pilot_9b_rater2.csv"]
-CONSENSUS = OUT / "pilot_9b_consensus.csv"
+PILOT = "pilot_9b"
 N_AGREEMENTS = 10
 # The judges of round 1 (11 November). A judge tried later must not change the cases.
 JUDGES = ["v1-medium", "v2-medium", "v2-medium-r2", "v3-medium", "v4-medium", "v5-medium"]
@@ -57,6 +62,12 @@ KINDS = """\
 - `other`: say what in the note."""
 
 
+def files(name):
+    """The cases, the two raters' sheets and the consensus of one set of labels."""
+    return (OUT / f"{name}_cases.md", [OUT / f"{name}_rater{i}.csv" for i in (1, 2)],
+            OUT / f"{name}_consensus.csv")
+
+
 def docstring(info):
     """The signature and docstring of a method, with the docstring indented under the def line."""
     first, _, rest = info["method_description"].strip().partition("\n")
@@ -77,7 +88,7 @@ def failing_tests(task, source, name):
     for chunk in proc.stderr.split("=" * 70)[1:]:
         head = chunk.strip().splitlines()[0]
         body = chunk.split("-" * 70)[1] if "-" * 70 in chunk else ""
-        errors = [l.strip() for l in body.splitlines() if re.match(r"^\w*(Error|Exception)\b", l.strip())]
+        errors = [l.strip() for l in body.splitlines() if re.match(r"^[\w.]*(Error|Exception)\b", l.strip())]
         lines.append(f"{head.split(' (')[0]}: {errors[-1][:200] if errors else 'error'}")
     return lines
 
@@ -94,43 +105,78 @@ def cases():
     return [(f"P{i:02d}", k, {n: verdicts[n].get(k) for n in names}) for i, k in enumerate(keys, start=1)]
 
 
-def write_cases():
-    tasks = {t["task_id"]: t for t in harness.load_tasks()}
-    parts = ["# Our labels of the pilot: the 9B's methods", "",
-             "Label each case in your own CSV, without looking at the other one. Read the docstring, "
-             "the code and the tests, write the label, and only then open the judges' part and write "
-             "the kind.", "", "## Criterion", "", CRITERION, "", "## Kinds", "", KINDS, ""]
-    rows = []
+def block(case, task, run, name, code, source, passed, judges, labels):
+    """One case: the docstring, the code, the class, the tests and, closed, what the judge said."""
+    info = next(m for m in task["methods_info"] if m["method_name"] == name)
+    failing = failing_tests(task, source, name)
+    parts = [f"## {case}: {task['class_name']}.{name} ({task['task_id']}, run {run})", "",
+             "Docstring:", "", "```python", docstring(info), "```", "",
+             labels[0], "", "```python", code, "```", "",
+             f"<details><summary>{labels[1]}</summary>", "",
+             "```python", source, "```", "", "</details>", "",
+             f"Tests of the method: **{'pass' if passed else 'fail'}**", "",
+             "```python", info["test_code"].strip(), "```", ""]
+    parts += [f"- {line}" for line in failing] + ([""] if failing else [])
+    return parts + ["<details><summary>The judges (open after the label)</summary>", "", *judges, "</details>", ""]
+
+
+def pilot_blocks(tasks):
+    """The cases of the pilot, with the verdicts of every judge of round 1."""
+    labels = ("The 9B's code:", "The whole class written by the 9B")
     for case, (run, task_id, name), judged in cases():
         task = tasks[task_id]
         result = json.loads((ROOT / "runs" / run / f"{task_id}.json").read_text(encoding="utf-8"))
         methods = {m["method_name"]: m for m in result["methods"]}
         code = {n: m["code"] for n, m in methods.items() if m["valid"]}
-        source = harness.build_class(task, code)
-        info = next(m for m in task["methods_info"] if m["method_name"] == name)
-        failing = failing_tests(task, source, name)
         base = judged[compare_judges.BASE]
-        parts += [f"## {case}: {task['class_name']}.{name} ({task_id}, run {run})", "",
-                  "Docstring:", "", "```python", docstring(info), "```", "",
-                  "The 9B's code:", "", "```python", code[name], "```", "",
-                  "<details><summary>The whole class written by the 9B</summary>", "",
-                  "```python", source, "```", "", "</details>", "",
-                  f"Tests of the method: **{'pass' if methods[name]['passed'] else 'fail'}**", "",
-                  "```python", info["test_code"].strip(), "```", ""]
-        parts += [f"- {line}" for line in failing] + ([""] if failing else [])
-        parts += ["<details><summary>The judges (open after the label)</summary>", "",
-                  "Verdicts: " + ", ".join(f"{n.replace('-medium', '')} {m['verdict'] if m else '-'}"
+        judges = ["Verdicts: " + ", ".join(f"{n.replace('-medium', '')} {m['verdict'] if m else '-'}"
                                            for n, m in judged.items()), "",
                   f"Reason of {compare_judges.BASE}: {base['reason']}", ""]
         for r in base.get("runs", []):
-            parts += ["```python", r["code"], "```", "", "```text", r["output"].strip(), "```", ""]
-        parts += ["</details>", ""]
-        rows.append({"case": case, "run": run, "task_id": task_id, "method_name": name,
-                     "label": "", "kind": "", "note": ""})
+            judges += ["```python", r["code"], "```", "", "```text", r["output"].strip(), "```", ""]
+        yield (case, run, task_id, name), block(case, task, run, name, code[name], harness.build_class(task, code),
+                                                 methods[name]["passed"], judges, labels)
+
+
+def disagreements(run):
+    """Reviews of a run of the study whose verdict the tests of the first version contradict."""
+    results = analyze.load_run(run, harness.class_ids("test"))
+    return results, [r for r in analyze.judge_rows(results) if (r["verdict"] == "OK") != bool(r["passed"])]
+
+
+def run_blocks(run, n, tasks):
+    """A sample of the disagreements of a run of the study, the same draw as analyze.py --sample."""
+    labels = ("The 9B's first version:", "The whole class, with the first version of every method")
+    results, rows = disagreements(run)
+    for i, r in enumerate(random.Random(analyze.SEED).sample(rows, min(n, len(rows))), start=1):
+        result = results[r["task_id"]]
+        first = next(m for m in result["methods"] if m["method_name"] == r["method_name"])["first"]["code"]
+        judges = [f"Verdict of {result['judge']}: {r['verdict']}", "", f"Reason: {r['reason']}", ""]
+        if r["revised"]:
+            judges += [f"The 9B rewrote the method; tests of the new version: "
+                       f"{'pass' if r['passed_final'] else 'fail'}", ""]
+        yield (f"D{i:02d}", run, r["task_id"], r["method_name"]), block(
+            f"D{i:02d}", tasks[r["task_id"]], run, r["method_name"], first, result["source_first"],
+            r["passed"], judges, labels)
+
+
+def write_cases(name, n):
+    tasks = {t["task_id"]: t for t in harness.load_tasks()}
+    cases_file, raters, _ = files(name)
+    title, blocks = ("Our labels of the pilot: the 9B's methods", pilot_blocks(tasks)) if name == PILOT else (
+        f"Our labels of {name}: methods where the judge and the tests disagree", run_blocks(name, n, tasks))
+    parts = [f"# {title}", "",
+             "Label each case in your own CSV, without looking at the other one. Read the docstring, "
+             "the code and the tests, write the label, and only then open the judges' part and write "
+             "the kind.", "", "## Criterion", "", CRITERION, "", "## Kinds", "", KINDS, ""]
+    rows = []
+    for key, lines in blocks:
+        parts += lines
+        rows.append({**dict(zip(FIELDS, key)), "label": "", "kind": "", "note": ""})
     OUT.mkdir(parents=True, exist_ok=True)
-    CASES.write_text("\n".join(parts), encoding="utf-8")
-    print(f"{len(rows)} cases -> {CASES.relative_to(ROOT)}")
-    for path in RATERS:
+    cases_file.write_text("\n".join(parts), encoding="utf-8")
+    print(f"{len(rows)} cases -> {cases_file.relative_to(ROOT)}")
+    for path in raters:
         if path.exists():
             print(f"{path.relative_to(ROOT)} already exists: left as it is")
             continue
@@ -149,9 +195,10 @@ def kappa(a, b):
     return (observed - chance) / (1 - chance) if chance < 1 else float("nan")
 
 
-def merge():
+def merge(name):
+    _, raters, consensus = files(name)
     filled = []
-    for path in RATERS:
+    for path in raters:
         with path.open(encoding="utf-8") as f:
             filled.append({r["case"]: r for r in csv.DictReader(f)})
     one, two = filled
@@ -162,7 +209,10 @@ def merge():
     a, b = [one[c]["label"] for c in done], [two[c]["label"] for c in done]
     print(f"{len(done)} cases labelled by both: same label {sum(x == y for x, y in zip(a, b))}, "
           f"Cohen's kappa {kappa(a, b):.2f}")
-    with CONSENSUS.open("w", newline="", encoding="utf-8") as f:
+    if consensus.exists():
+        print(f"{consensus.relative_to(ROOT)} already exists: left as it is")
+        return
+    with consensus.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS[:4] + ["label_1", "label_2", "kind_1", "kind_2",
                                                              "label", "kind", "note"])
         writer.writeheader()
@@ -171,7 +221,7 @@ def merge():
             writer.writerow({**{k: one[c][k] for k in FIELDS[:4]}, "label_1": one[c]["label"],
                              "label_2": two[c]["label"], "kind_1": one[c]["kind"], "kind_2": two[c]["kind"],
                              "label": one[c]["label"] if same else "", "kind": "", "note": ""})
-    print(f"-> {CONSENSUS.relative_to(ROOT)}: settle together the cases with an empty label")
+    print(f"-> {consensus.relative_to(ROOT)}: settle together the cases with an empty label")
 
 
 def tally(labels):
@@ -179,21 +229,25 @@ def tally(labels):
     return ", ".join(f"{count[label]} {label}" for label in LABELS if count[label])
 
 
-def score():
+def score(name):
     """The tests and the judges against our consensus: who is right, and who when they disagree."""
-    with CONSENSUS.open(encoding="utf-8") as f:
+    with files(name)[2].open(encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["label"] in LABELS]
-    verdicts = {name: compare_judges.verdicts(name) for name in JUDGES}
     key = lambda r: (r["run"], r["task_id"], r["method_name"])
-    base = compare_judges.BASE
+    if name == PILOT:
+        verdicts, base = {judge: compare_judges.verdicts(judge) for judge in JUDGES}, compare_judges.BASE
+    else:
+        results, _ = disagreements(name)
+        base = next(iter(results.values()))["judge"]
+        verdicts = {base: {(name, r["task_id"], r["method_name"]): r for r in analyze.judge_rows(results)}}
     short = base.replace("-medium", "")
     print(f"{len(rows)} cases with a consensus label: {tally(r['label'] for r in rows)}")
     clear = [r for r in rows if r["label"] != "unclear"]
     tests = sum(bool(verdicts[base][key(r)]["passed"]) == (r["label"] == "correct") for r in clear)
     print(f"right on the {len(clear)} cases with a clear label: tests {tests}, " + ", ".join(
-        f"{name.replace('-medium', '')} "
-        f"{sum((verdicts[name][key(r)]['verdict'] == 'OK') == (r['label'] == 'correct') for r in clear)}"
-        for name in JUDGES))
+        f"{judge.replace('-medium', '')} "
+        f"{sum((verdicts[judge][key(r)]['verdict'] == 'OK') == (r['label'] == 'correct') for r in clear)}"
+        for judge in verdicts))
     groups = {}
     for r in rows:
         m = verdicts[base][key(r)]
@@ -210,16 +264,18 @@ def score():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="The sheet for our labels of the 9B's pilot methods.")
+    parser = argparse.ArgumentParser(description="The sheets for our labels of the 9B's methods.")
     parser.add_argument("--merge", action="store_true", help="compare the two filled CSVs")
     parser.add_argument("--score", action="store_true", help="the tests and the judges against the consensus")
+    parser.add_argument("--run", default=PILOT, help="a run of the study, such as C2-9b-4k-r1, instead of the pilot")
+    parser.add_argument("--sample", type=int, default=20, help="disagreements to draw from --run (default 20)")
     args = parser.parse_args()
     if args.merge:
-        merge()
+        merge(args.run)
     elif args.score:
-        score()
+        score(args.run)
     else:
-        write_cases()
+        write_cases(args.run, args.sample)
 
 
 if __name__ == "__main__":
