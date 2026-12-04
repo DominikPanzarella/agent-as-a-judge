@@ -8,9 +8,11 @@ at the other; --merge then gives the agreement between the two and the cases to 
 
     .venv/bin/python scripts/label_sheet.py           # the cases and the two empty CSVs
     .venv/bin/python scripts/label_sheet.py --merge   # agreement and runs/labels/pilot_9b_consensus.csv
+    .venv/bin/python scripts/label_sheet.py --score   # the tests and the judges against our consensus
 """
 import argparse
 import csv
+from collections import Counter
 import json
 import random
 import re
@@ -172,11 +174,50 @@ def merge():
     print(f"-> {CONSENSUS.relative_to(ROOT)}: settle together the cases with an empty label")
 
 
+def tally(labels):
+    count = Counter(labels)
+    return ", ".join(f"{count[label]} {label}" for label in LABELS if count[label])
+
+
+def score():
+    """The tests and the judges against our consensus: who is right, and who when they disagree."""
+    with CONSENSUS.open(encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["label"] in LABELS]
+    verdicts = {name: compare_judges.verdicts(name) for name in JUDGES}
+    key = lambda r: (r["run"], r["task_id"], r["method_name"])
+    base = compare_judges.BASE
+    short = base.replace("-medium", "")
+    print(f"{len(rows)} cases with a consensus label: {tally(r['label'] for r in rows)}")
+    clear = [r for r in rows if r["label"] != "unclear"]
+    tests = sum(bool(verdicts[base][key(r)]["passed"]) == (r["label"] == "correct") for r in clear)
+    print(f"right on the {len(clear)} cases with a clear label: tests {tests}, " + ", ".join(
+        f"{name.replace('-medium', '')} "
+        f"{sum((verdicts[name][key(r)]['verdict'] == 'OK') == (r['label'] == 'correct') for r in clear)}"
+        for name in JUDGES))
+    groups = {}
+    for r in rows:
+        m = verdicts[base][key(r)]
+        groups.setdefault((m["verdict"], "pass" if m["passed"] else "fail"), []).append(r)
+    apart = [r for (verdict, tests), g in groups.items() for r in g if (verdict == "OK") != (tests == "pass")]
+    with_judge = sum((r["label"] == "correct") == (verdicts[base][key(r)]["verdict"] == "OK")
+                     for r in apart if r["label"] != "unclear")
+    unclear = sum(r["label"] == "unclear" for r in apart)
+    print(f"{short} and the tests disagree on {len(apart)}: {short} is right on {with_judge}, the tests on "
+          f"{len(apart) - with_judge - unclear}, {unclear} unclear")
+    for (verdict, tests), g in sorted(groups.items()):
+        print(f"  {short} {verdict}, tests {tests} ({len(g)}): {tally(r['label'] for r in g)}; "
+              + ", ".join(f"{n} {kind}" for kind, n in Counter(r["kind"] for r in g).most_common()))
+
+
 def main():
     parser = argparse.ArgumentParser(description="The sheet for our labels of the 9B's pilot methods.")
     parser.add_argument("--merge", action="store_true", help="compare the two filled CSVs")
-    if parser.parse_args().merge:
+    parser.add_argument("--score", action="store_true", help="the tests and the judges against the consensus")
+    args = parser.parse_args()
+    if args.merge:
         merge()
+    elif args.score:
+        score()
     else:
         write_cases()
 

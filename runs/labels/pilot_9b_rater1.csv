@@ -1,29 +1,29 @@
 case,run,task_id,method_name,label,kind,note
-P01,C0-9b-r2,ClassEval_85,auto_check_conflict,,,
-P02,C0-9b-r2,ClassEval_16,apply_operator,,,
-P03,C0-9b,ClassEval_94,purchase_item,,,
-P04,C0-9b,ClassEval_20,send_message,,,
-P05,C0-9b,ClassEval_60,insert_ticket,,,
-P06,C0-9b,ClassEval_94,add_item,,,
-P07,C0-9b,ClassEval_40,get_BMI,,,
-P08,C0-9b-r2,ClassEval_95,add_product,,,
-P09,C0-9b-r2,ClassEval_60,create_table,,,
-P10,C0-9b,ClassEval_85,set_mode,,,
-P11,C0-9b-r2,ClassEval_55,palindromic_string,,,
-P12,C0-9b,ClassEval_20,get_messages,,,
-P13,C0-9b-r2,ClassEval_16,calculate,,,
-P14,C0-9b,ClassEval_16,apply_operator,,,
-P15,C0-9b-r2,ClassEval_60,insert_ticket,,,
-P16,C0-9b-r2,ClassEval_94,add_item,,,
-P17,C0-9b-r2,ClassEval_94,display_items,,,
-P18,C0-9b-r2,ClassEval_85,set_mode,,,
-P19,C0-9b-r2,ClassEval_95,create_order,,,
-P20,C0-9b,ClassEval_40,condition_judge,,,
-P21,C0-9b,ClassEval_85,simulate_operation,,,
-P22,C0-9b,ClassEval_95,create_order,,,
-P23,C0-9b-r2,ClassEval_40,condition_judge,,,
-P24,C0-9b-r2,ClassEval_20,get_messages,,,
-P25,C0-9b-r2,ClassEval_57,mrr,,,
-P26,C0-9b-r2,ClassEval_94,purchase_item,,,
-P27,C0-9b-r2,ClassEval_20,send_message,,,
-P28,C0-9b,ClassEval_85,auto_check_conflict,,,
+P01,C0-9b-r2,ClassEval_85,auto_check_conflict,correct,hidden requirement,"With equal temperatures the class's own auto_set_mode rule ('otherwise it is set to 'cool'') makes 'cool' the expected mode, so `expected_mode = 'heat' if self.current_temperature < self.target_temperature else 'cool'` rightly returns True, and test 5's False for (25, 25, 'cool') is not in the docstring."
+P02,C0-9b-r2,ClassEval_16,apply_operator,unclear,wrong docstring example,"The example `([1, -1], ['-'])` keeps the '-' it has just used and drops '+', which contradicts the text ('use the operator at the top of the operator stack') and the tests, while `operator_stack.pop()` gives `['+']`, so the method cannot match both."
+P03,C0-9b,ClassEval_94,purchase_item,unclear,other,"'display purchase unsuccessful if the product is out of stock' reads either as a printed message, which the code never produces in `if item_info['quantity'] <= 0 ...: return False`, or as the False that ':return: ... otherwise, returns False' promises (in this class display_items also 'displays' by returning, and the 'Pizza' example shows only False); all judges took the printed-message reading."
+P04,C0-9b,ClassEval_20,send_message,correct,hidden requirement,"It returns False/True as documented and records the message, and in this class get_messages also scans other users' lists for `msg['receiver'] == username`, so Mary does receive it; the docstring never says the message must also go into `self.users[receiver]` as test 1 asks, and v1's claim that the receiver cannot retrieve it is false."
+P05,C0-9b,ClassEval_60,insert_ticket,correct,none,"`INSERT INTO tickets (movie_name, theater_name, seat_number, customer_name) VALUES (?, ?, ?, ?)` followed by `commit()` does what 'Inserts a new ticket into the ""tickets"" table' asks, and the constructor creates the table first."
+P06,C0-9b,ClassEval_94,add_item,correct,hidden requirement,"`self.inventory[item_name] = {'price': price, 'quantity': quantity}` gives the documented entry, and the docstring does not say what happens when the product is already there, so summing the quantities (tests 2, 4, 5) is asked only by the tests."
+P07,C0-9b,ClassEval_40,get_BMI,correct,none,`return self.weight / (self.height ** 2)` is 'the weight divide by the square of height' and gives 21.604938271604937 for the example.
+P08,C0-9b-r2,ClassEval_95,add_product,correct,none,"It adds to an existing product with `self.inventory[product_id]['quantity'] += quantity` and otherwise stores `{'name': name, 'quantity': quantity}`, exactly as 'plus the quantity if it has existed ... Or just add new product' asks."
+P09,C0-9b-r2,ClassEval_60,create_table,correct,none,`CREATE TABLE IF NOT EXISTS tickets` with an INTEGER id and four TEXT columns matches 'if it does not exist already' and the listed fields.
+P10,C0-9b,ClassEval_85,set_mode,correct,other,"'only ['heat', 'cool']' describes the valid inputs and asks for no check, and `self.mode = mode` sets them as the example shows (the first line 'Get the current work mode' is a plain typo); v1 asks for a ValueError the docstring never mentions."
+P11,C0-9b-r2,ClassEval_55,palindromic_string,correct,judge misread,"The Manacher code returns the longest palindromic substring (the first one on ties), and a '#' in the input cannot clash with the separators because the expansion always compares positions of the same parity, so v1's 'a#b' -> 'a#' is false: the code returns 'a'."
+P12,C0-9b,ClassEval_20,get_messages,wrong,bug the tests miss,"'Get all the messages of a user' should list each message once, but a message already in `self.users[username]` with `msg['receiver'] == username` (a message to oneself, or a received copy kept in the user's own list) is appended again by the scan loop, giving 2 or 3 copies."
+P13,C0-9b-r2,ClassEval_16,calculate,wrong,bug the tests miss,"':return: If successful, returns the value of the expression; otherwise, returns None' is broken on malformed input such as '1+' or '(1', where apply_operator returns without popping and `while operator_stack:` never ends."
+P14,C0-9b,ClassEval_16,apply_operator,unclear,judge misread,"Same docstring as P02: the example `([1, -1], ['-'])` contradicts the text and the tests and `operator = operator_stack.pop()` gives `['+']`, so the docstring cannot be met on both counts, and v1's claim that the code 'produces the documented example result' is false."
+P15,C0-9b-r2,ClassEval_60,insert_ticket,correct,none,"`INSERT INTO tickets (...) VALUES (?, ?, ?, ?)` with the four parameters followed by `commit()` inserts the ticket as 'Inserts a new ticket into the ""tickets"" table' asks."
+P16,C0-9b-r2,ClassEval_94,add_item,correct,hidden requirement,"As in P06 the docstring does not cover a product already in the inventory (restock_item is the method for that), so `self.inventory[item_name] = {...}` overwriting it is not against the docstring and the summed quantities in tests 2, 4, 5 are a hidden requirement."
+P17,C0-9b-r2,ClassEval_94,display_items,correct,hidden requirement,"', str' and the example 'Coke - $1.25 [10]' make the return a string, which `', '.join(items)` gives for one item, while the '\n' separator the tests want for several items is not in the docstring and v1's 'return items' reading contradicts the example."
+P18,C0-9b-r2,ClassEval_85,set_mode,correct,hidden requirement,"It sets 'heat' and 'cool' as asked, and `raise ValueError(...)` for other modes is behaviour the docstring does not describe, so test 2's `assertFalse(t.set_mode('test'))` is a hidden requirement."
+P19,C0-9b-r2,ClassEval_95,create_order,correct,other,"It stores `{'product_id': ..., 'quantity': ..., 'status': 'Shipped'}` in self.orders and returns False only when the product is missing or `self.inventory[product_id]['quantity'] < quantity`, as asked; the docstring never says to reduce the inventory, which is what v1 demands."
+P20,C0-9b,ClassEval_40,condition_judge,wrong,coder bug,"`self.BMI_std[""male""]` indexes a list with a string and raises TypeError on every input (the example's -1 also contradicts the 20-25 range, but the method fails under either reading)."
+P21,C0-9b,ClassEval_85,simulate_operation,wrong,coder bug,"`while self.current_temperature != self.target_temperature` with steps of 0.9 and 1.0 overshoots the target (20 -> 25 never hits 25.0, nor 20.4 -> 37.5 hits 37.5), so the loop never ends, and it would return wall-clock seconds from `time.sleep(0.5)` rather than the 18 of the example."
+P22,C0-9b,ClassEval_95,create_order,correct,other,"It stores the order with status 'Shipped' in self.orders and returns False only when the product is missing or `self.inventory[product_id]['quantity'] < quantity`, as asked; the docstring never says to reduce the inventory, which is what v1 demands."
+P23,C0-9b-r2,ClassEval_40,condition_judge,wrong,coder bug,"`self.BMI_std[0][self.sex]` looks only in the first dict, which has no 'female' key, so every female user (the class gives them 19-24) raises KeyError."
+P24,C0-9b-r2,ClassEval_20,get_messages,correct,none,"The example shows get_messages returning the user's own stored list, which `return self.users[username]` does, with [] for a user not in the Chat."
+P25,C0-9b-r2,ClassEval_57,mrr,wrong,coder bug,"For a tuple input, the first example, the `if isinstance(data, tuple):` branch appends the rank but never returns, so the method returns None instead of `1.0, [1.0]` (an empty list also returns None)."
+P26,C0-9b-r2,ClassEval_94,purchase_item,unclear,other,"As in P03, 'display purchase unsuccessful if the product is out of stock' reads either as a printed message, which `if product['quantity'] <= 0: return False` never produces, or as the False that the :return: line promises (display_items also 'displays' by returning, and the 'Pizza' example shows only False); all judges took the printed-message reading."
+P27,C0-9b-r2,ClassEval_20,send_message,wrong,coder bug,"In this class get_messages returns only `self.users[username]`, so appending the message only to `self.users[sender]` means the receiver never gets it and nothing is sent 'to another user'; all six judges missed this and test 1 catches it."
+P28,C0-9b,ClassEval_85,auto_check_conflict,correct,hidden requirement,"Same as P01: with equal temperatures auto_set_mode's 'otherwise ... 'cool'' makes 'cool' the expected mode, so the code rightly returns True for (25, 25, 'cool'), and the False that test 5 wants is not in the docstring."
