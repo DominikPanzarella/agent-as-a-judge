@@ -1,21 +1,21 @@
 case,run,task_id,method_name,label,kind,note
-D01,C2-9b-4k-r1,ClassEval_18,__getitem__,,,
-D02,C2-9b-4k-r1,ClassEval_77,random_food_position,,,
-D03,C2-9b-4k-r1,ClassEval_14,return_book,,,
-D04,C2-9b-4k-r1,ClassEval_89,_generate_cards,,,
-D05,C2-9b-4k-r1,ClassEval_18,_convert_key,,,
-D06,C2-9b-4k-r1,ClassEval_92,insert_user,,,
-D07,C2-9b-4k-r1,ClassEval_72,generate_email_pattern,,,
-D08,C2-9b-4k-r1,ClassEval_72,validate_phone_number,,,
-D09,C2-9b-4k-r1,ClassEval_59,book_ticket,,,
-D10,C2-9b-4k-r1,ClassEval_41,_check_five_in_a_row,,,
-D11,C2-9b-4k-r1,ClassEval_82,remove_stock,,,
-D12,C2-9b-4k-r1,ClassEval_64,decimal_to_binary,,,
-D13,C2-9b-4k-r1,ClassEval_98,read_xml,,,
-D14,C2-9b-4k-r1,ClassEval_81,correlation,,,
-D15,C2-9b-4k-r1,ClassEval_82,add_stock,,,
-D16,C2-9b-4k-r1,ClassEval_82,sell_stock,,,
-D17,C2-9b-4k-r1,ClassEval_50,read_json,,,
-D18,C2-9b-4k-r1,ClassEval_81,standard_deviation,,,
-D19,C2-9b-4k-r1,ClassEval_68,get_page_info,,,
-D20,C2-9b-4k-r1,ClassEval_42,get_available_rooms,,,
+D01,C2-9b-4k-r1,ClassEval_18,__getitem__,wrong,coder bug,"`self._data[self._convert_key(key)]` cannot find a key already in camel case, because `_convert_key` lowercases the first part ('firstName' -> 'firstname'), so the map's own keys as __iter__ gives them do not 'return the value corresponding to the key', which test 5 catches."
+D02,C2-9b-4k-r1,ClassEval_77,random_food_position,wrong,bug the tests miss,"`random.randint(0, self.SCREEN_WIDTH // self.BLOCK_SIZE) * self.BLOCK_SIZE` can return SCREEN_WIDTH (or SCREEN_HEIGHT), one cell past the screen that move() bounds with `new_x >= self.SCREEN_WIDTH`, so the 'new food position' can lie off the screen where the snake never reaches it, and the tests accept values up to 100."
+D03,C2-9b-4k-r1,ClassEval_14,return_book,correct,hidden requirement,"`UPDATE books SET availability = 1 WHERE id = ?` marks the book as returned in the field that add_book's docstring calls 'availability', and the column name `available` that the test reads is in no docstring."
+D04,C2-9b-4k-r1,ClassEval_89,_generate_cards,correct,other,"`self.nums = [random.randint(1, 9) for _ in range(4)]` generates numbers between 1 and 9 for the four cards as asked, and the failing tests call get_my_cards, which in this class is a stub returning None, so they never run this method."
+D05,C2-9b-4k-r1,ClassEval_18,_convert_key,wrong,other,"`parts[0].lower()` turns a key already in camel case into lower case ('firstName' -> 'firstname'), which is not 'convert key string into camel case' and breaks lookups by the map's own keys, while no test checks it and the failing test 6 asks for an int key that ':param key:str' does not describe."
+D06,C2-9b-4k-r1,ClassEval_92,insert_user,correct,hidden requirement,"`INSERT INTO users (username, password) VALUES (?, ?)` followed by `commit()` inserts the user as asked, and the tests fail only because they read `user[0]` as the username although search_user_by_username documents a 'list of tuples'."
+D07,C2-9b-4k-r1,ClassEval_72,generate_email_pattern,correct,other,"The method returns exactly the pattern of the docstring example, `[A-Z|a-z]` included, so it does what the docstring asks, and v1's request to drop the '|' contradicts that example."
+D08,C2-9b-4k-r1,ClassEval_72,validate_phone_number,wrong,bug the tests miss,"'Verify if the phone number is valid' is broken by `re.match(pattern, phone_number)`, which anchors only the start, so strings that are not valid phone numbers such as '123-456-7890 extra' return True, and the tests never try trailing text."
+D09,C2-9b-4k-r1,ClassEval_59,book_ticket,correct,other,"It returns 'Movie not found.', checks every seat before `seats[row, col] = 1.0` and returns 'Booking success.' or 'Booking failed.' as documented, and the docstring says nothing about a seat listed twice, which is what v1 asks to reject."
+D10,C2-9b-4k-r1,ClassEval_41,_check_five_in_a_row,wrong,bug the tests miss,"The loops count only `self.board[r][c] == 'X'`, so five 'O' of 'the same player' are never found, and they walk both ways from the cell counting it twice, so four X in a row return True, while the tests only try runs of five X."
+D11,C2-9b-4k-r1,ClassEval_82,remove_stock,correct,hidden requirement,"It removes the stock with the given name and returns True, or False when there is none, as the example shows, and the docstring never says that a different 'quantity' in the argument must make the removal fail, as test 3 asks."
+D12,C2-9b-4k-r1,ClassEval_64,decimal_to_binary,wrong,bug the tests miss,"':param decimal_num: int' includes negative integers, which the class's other converters write with a leading '-', but `bin(decimal_num)[2:]` turns -5 into 'b101', which is not a binary representation, and the tests use only positive numbers."
+D13,C2-9b-4k-r1,ClassEval_98,read_xml,correct,hidden requirement,"`ET.parse(self.file_name).getroot()` returns and stores the root element as asked, and the docstring does not say what happens when the file is missing, so returning None for '' is asked only by test 6."
+D14,C2-9b-4k-r1,ClassEval_81,correlation,correct,hidden requirement,"It computes the Pearson correlation and gives 1.0 for the example, and the docstring does not say what to return for constant lists, so `if denominator == 0: return 0.0` is not against it and the None of tests 4 and 5 is not in the docstring."
+D15,C2-9b-4k-r1,ClassEval_82,add_stock,correct,hidden requirement,"`self.portfolio.append(stock)` adds the stock as the example shows, and the docstring never says that a stock already held must be merged by summing quantities, as tests 2, 4 and 5 ask."
+D16,C2-9b-4k-r1,ClassEval_82,sell_stock,correct,other,"It sells the requested quantity, removes the stock when none is left, adds `quantity_to_sell * stock[""price""]` to the cash and returns False when `available_quantity >= quantity_to_sell` fails, as asked, and a negative quantity, which v1 wants rejected, is not a 'quantity of the stock to sell' the docstring describes."
+D17,C2-9b-4k-r1,ClassEval_50,read_json,wrong,bug the tests miss,"'return -1 if an error occurs during the reading process' is broken for a file whose bytes are not valid text, because `except (IOError, json.JSONDecodeError, FileNotFoundError)` does not catch the UnicodeDecodeError that `json.load(f)` raises, and the tests try no such file."
+D18,C2-9b-4k-r1,ClassEval_81,standard_deviation,correct,other,"With the n - 1 convention that the example fixes ([1, 2, 3] -> 1.0) the standard deviation of a one-element list is undefined and the docstring gives no value for it, so the ZeroDivisionError that v1 points to breaks nothing the docstring asks."
+D19,C2-9b-4k-r1,ClassEval_68,get_page_info,correct,hidden requirement,"For pages that exist it returns the documented fields with the slice `self.data[start_index:end_index]` and the right flags, and the docstring does not cover a page out of range, so the empty dict of test 5 is asked only by the test."
+D20,C2-9b-4k-r1,ClassEval_42,get_available_rooms,correct,other,"`return self.available_rooms[room_type]` gives the remaining rooms of the type as asked, and tests 2 and 3 fail because book_room, which should lower the count, is a stub returning None in this class."
