@@ -7,9 +7,10 @@ before and after the feedback (setups_first_final.png), and the judge's TPR and 
 intervals (judge_rates.png, from pilot_controls.py). For the full runs on the 61 test classes,
 with 4000 and with 8000 tokens for the coder: the methods passing before and after the feedback
 in every run (full_runs_compared.png), the gain of each setup with its 95% interval
-(full_differences.png), what a rewrite does after a NOT OK (full_after_rejection.png) and the
-judge against the tests (full_judge.png). The colors are checked
-for color blindness, and every mark carries its value.
+(full_differences.png), what a rewrite does after a NOT OK (full_after_rejection.png), the
+judge against the tests (full_judge.png) and, from our labels, who is right when the two disagree
+(labels_who_is_right.png). The colors are checked for color blindness, and every mark carries its
+value.
 
     .venv/bin/python scripts/plot_results.py
 """
@@ -44,6 +45,8 @@ COMPARED = [("4000 tokens, three repetitions", {"C2": [f"C2-9b-4k-r{i}" for i in
 # The first run with 4000 tokens, of 12 November, with its control of 19 November. It came before
 # the repetitions and is drawn apart, with hollow points; the totals of the repetitions leave it out.
 EARLIER = {COMPARED[0][0]: {"C2": "C2-9b", "C3": "C3-9b", "Control": "C2n-9b"}}
+# The sheets of label_sheet.py that have our consensus labels.
+LABELLED = [("Pilot, 10 development classes", "pilot_9b"), ("C2 with 4000 tokens, repetition 1", "C2-9b-4k-r1")]
 
 plt.rcParams.update({
     "font.family": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 11,
@@ -401,6 +404,59 @@ def after_rejection():
     print("docs/figures/full_after_rejection.png")
 
 
+def labelled(name):
+    """One sheet of our labels: the disagreements between judge v1 and the tests in its runs, and
+    for those we labelled the judge's verdict with our consensus label."""
+    with (ROOT / "runs/labels" / f"{name}_consensus.csv").open(encoding="utf-8") as f:
+        ours = {(r["run"], r["task_id"], r["method_name"]): r["label"] for r in csv.DictReader(f)}
+    task_ids, apart = harness.class_ids("all"), {}
+    for run in sorted({key[0] for key in ours}):
+        reviews = analyze.judge_rows(analyze.load_run(run, task_ids)) or [
+            dict(m, task_id=t) for t, r in pilot_report.load(judge.folder(run, "v1", "medium"), task_ids).items()
+            for m in r["methods"] if not m.get("auto")]
+        apart.update({(run, m["task_id"], m["method_name"]): m["verdict"] for m in reviews
+                      if (m["verdict"] == "OK") != bool(m["passed"])})
+    return len(apart), [(verdict, ours[key]) for key, verdict in apart.items() if ours.get(key)]
+
+
+def who_is_right():
+    """Our labels of the methods on which judge v1 and the tests disagree, one panel per sheet: how
+    many times the judge is right, the tests are right, or the docstring does not decide."""
+    sides = [("the judge is right", ORANGE, 0.25), ("the tests are right", BLUE, 0), ("unclear", AQUA, -0.25)]
+    rows = [("OK", "the judge says OK,\nthe tests fail"), ("NOT OK", "the judge says NOT OK,\nthe tests pass")]
+    height = 3.6
+    fig, axes = plt.subplots(1, len(LABELLED), figsize=(8, height), dpi=200, sharey=True, sharex=True)
+    fig.text(0.02, 0.97, "When the judge and the tests disagree, who is right?", fontsize=13.5,
+             fontweight="bold", va="top")
+    fig.text(0.02, 0.97 - 0.42 / height, "Our labels of the methods: two raters, then a consensus",
+             fontsize=10.5, color=INK_2, va="top")
+    for ax, (title, name) in zip(axes, LABELLED):
+        total, pairs = labelled(name)
+        ax.set_title(f"{title}\n{len(pairs)} of {total} disagreements", fontsize=10.5, fontweight="bold",
+                     loc="left", pad=6)
+        for y, (verdict, _) in enumerate(reversed(rows)):
+            labels = [label for v, label in pairs if v == verdict]
+            judge_right = labels.count("correct" if verdict == "OK" else "wrong")
+            counts = [judge_right, len(labels) - judge_right - labels.count("unclear"), labels.count("unclear")]
+            for (side, color, dy), n in zip(sides, counts):
+                ax.barh(y + dy, n, height=0.21, color=color, label=side)
+                ax.text(n + 0.15, y + dy, str(n), va="center", fontsize=9, color=INK_2)
+        ax.tick_params(axis="y", length=0)
+        ax.tick_params(axis="x", labelsize=9.5)
+        ax.set_xlabel("methods", fontsize=9.5)
+    axes[0].set_yticks(range(len(rows)), [text for _, text in reversed(rows)], fontsize=10)
+    axes[0].set_ylim(-0.55, len(rows) - 0.45)
+    axes[0].set_xlim(0, 10.5)
+    axes[0].set_xticks(range(0, 11, 2))
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles[:3], labels[:3], loc="lower center", fontsize=9, ncol=3, bbox_to_anchor=(0.6, -0.01),
+               handletextpad=0.4, columnspacing=1.4)
+    fig.subplots_adjust(left=0.215, right=0.985, top=1 - 1.15 / height, bottom=0.82 / height, wspace=0.07)
+    fig.savefig(OUT / "labels_who_is_right.png")
+    plt.close(fig)
+    print("docs/figures/labels_who_is_right.png")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     task_ids = pilot_report.dev_classes()
@@ -412,6 +468,7 @@ def main():
     full_runs()
     runs_compared()
     after_rejection()
+    who_is_right()
 
 
 if __name__ == "__main__":

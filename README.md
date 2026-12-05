@@ -11,8 +11,11 @@ docstrings and the code written so far, and the tests only give the grade.
 In short: the judge's feedback adds about 3 points of methods passing when the coder has 4000
 output tokens, and nothing we can tell from zero when it has 8000 and its first versions are
 already good. The judge's reason fixes more failing methods than the bare verdict, yet over three
-repetitions the two setups end close. The judge's memory changes nothing we can measure. The
-numbers are in [Results so far](#6-results-so-far).
+repetitions the two setups end close. The judge's memory changes nothing we can measure. We
+labelled by hand 35 methods on which the judge and the tests disagree: the judge is right on 20
+and the tests on 11, so the tests understate the judge. Its weak side is the rejections, since 8
+of the 18 passing methods it rejects are correct. The numbers are in
+[Results so far](#6-results-so-far).
 
 ## Contents
 
@@ -94,19 +97,22 @@ harness runs all its tests on the first and on the final versions: that is the g
   stub, so it fails only its own tests. 4 methods pass even as stubs; we report results with and
   without them.
 - **Judge vs tests.** After a run, the judge's verdict on each first version is set next to the
-  grade of the same version. It gives TPR, TNR and Cohen's kappa, and the list of disagreements,
-  which we check by hand after the midway report. It is not part of the loop.
+  grade of the same version. It gives TPR, TNR and Cohen's kappa, and the list of disagreements.
+  We label a part of them by hand: two raters work apart, then settle a consensus
+  (`label_sheet.py`). None of this is part of the loop.
 - **Analysis.** McNemar tests paired by method and bootstrap intervals over classes.
 
-**Where we are** (4 December)
+**Where we are** (5 December)
 
 - C2, C3 and the control have run on the 61 test classes three times with 4000 tokens and three
   times with 8000, after a first run with 4000 tokens. The
   [midway report](docs/Neural%20Code%20Analysis%20-%20Midway%20Reporting%20-%20Panzarella%20Buser.pdf)
   describes the state of 21 November. The repetitions with 4000 tokens came later and lowered the
   gain it reports.
-- Next come our labels of the cases in which judge and tests disagree, the final analysis and
-  the final report. The dates are in the [roadmap](docs/roadmap_midway.md).
+- Our labels of the methods on which judge and tests disagree are done: 28 methods of the pilot
+  and 20 of a C2 run (4 and 5 December).
+- Next come the final analysis and the final report. The dates are in the
+  [roadmap](docs/roadmap_midway.md).
 
 ## 3. Quick start
 
@@ -166,11 +172,15 @@ the prompt, send nothing) and skip classes already done unless you pass `--force
 .venv/bin/python scripts/analyze.py --classes test C2-9b C3-9b
 .venv/bin/python scripts/analyze.py --classes test --pool C2-9b-4k C3-9b-4k C2n-9b-4k   # the repetitions together
 .venv/bin/python scripts/analyze.py --classes test --pool C2-9b-8k C3-9b-8k C2n-9b-8k
+.venv/bin/python scripts/label_sheet.py --score                     # our labels of the pilot against tests and judges
+.venv/bin/python scripts/label_sheet.py --run C2-9b-4k-r1 --score   # our labels of 20 disagreements of C2
 ```
 
 `analyze.py` reports pass rates before and after the feedback, the judge's TPR and TNR, what a
 rewrite does after a NOT OK, McNemar tests and bootstrap intervals between runs; `--sample 20`
-draws disagreements for the error analysis.
+draws disagreements for the error analysis. `label_sheet.py` writes the cases and the two raters'
+sheets in `runs/labels/`; `--merge` gives the agreement between the raters and `--score` sets the
+consensus against the tests and the judges.
 
 ## 5. Project layout
 
@@ -184,6 +194,7 @@ scripts/
   label_sheet.py, plot_results.py, analyze.py                                  results
 data/selection/  the kept classes, method order, development classes, weak tests
 runs/            one folder per run with a JSON file per class, plus cost_log.csv
+runs/labels/     our labels: the cases, the two raters' sheets and the consensus
 ```
 
 Each JSON file in `runs/` holds, per method, the code, the judge's review and revision when there
@@ -247,8 +258,9 @@ points [+4.4, +12.9]), C3 from 169 to 182 (+5.2 [+1.7, +9.4]) and the control fr
 - **RQ3, how often is the judge wrong?** Against the tests it accepts about three in four of the
   methods that pass and rejects about six in ten of those that fail. Its kappa is 0.33 with 4000
   tokens and 0.31 with 8000, against 0.52 on the pilot classes. More than half of its rejections
-  hit methods that already pass (55% and 58%). Whether the judge or the tests are wrong in those
-  cases needs our labels.
+  hit methods that already pass (55% and 58%). The tests are not always right in those cases:
+  by [our labels](#the-judge-against-our-labels) the judge is right on 20 of 35 disagreements
+  and the tests on 11.
 
 ![The judge against the tests](docs/figures/full_judge.png)
 
@@ -304,6 +316,50 @@ tokens they are 4 or 5 per run.
 The numbers come from `analyze.py --classes test --pool C2-9b-4k C3-9b-4k C2n-9b-4k`, the same
 command with `8k`, and `analyze.py --classes test C2-9b C3-9b C2n-9b` for the first run. All the
 runs so far cost 2.66 $ of the 20 $ available.
+
+### The judge against our labels
+
+Some ClassEval tests ask for behaviour the docstring never mentions, so a disagreement between
+the judge and the tests does not say who is wrong. The two of us labelled the methods by hand.
+Each read the docstring, the code and the tests, and wrote correct, wrong or unclear before
+opening the judge's verdict. The criterion was written before reading any case: a method is
+correct if it does what its docstring and the rest of the class ask, on the inputs the docstring
+describes. We then settled together the methods on which we differed.
+
+There are two sets. The first has 28 methods of the pilot: the 18 on which any judge of the pilot
+disagrees with the tests, and 10 drawn among those on which v1 agrees with them. The second has
+20 of the 66 disagreements of the first C2 repetition with 4000 tokens, drawn at random. We gave
+the same label to 19 of the 28 pilot methods (Cohen's kappa 0.42) and to 18 of the 20 of C2
+(kappa 0.76).
+
+| Judge v1 against the tests | Methods | Judge right | Tests right | Unclear |
+|---|---|---|---|---|
+| Pilot: judge says OK, tests fail | 6 | 5 | 1 | 0 |
+| Pilot: judge says NOT OK, tests pass | 9 | 2 | 4 | 3 |
+| C2: judge says OK, tests fail | 11 | 9 | 2 | 0 |
+| C2: judge says NOT OK, tests pass | 9 | 4 | 4 | 1 |
+| Together | 35 | 20 | 11 | 4 |
+
+![When the judge and the tests disagree, who is right?](docs/figures/labels_who_is_right.png)
+
+- When the judge accepts a method that fails its tests, the judge is right on 14 of 17. In 12
+  of them a test asks for something the docstring does not say, such as merging a stock that is
+  already in the portfolio. In the other 2 the test fails inside another method of the class.
+- When the judge rejects a method that passes its tests, it is right on 6 of 18: these are bugs
+  that no test checks. On 8 it rejects a correct method, 7 times by asking for something the
+  docstring does not ask for. The last 4 are unclear because the docstring can be read both ways.
+- The kappa against the tests therefore understates the judge. Its rejections remain the weak
+  side, since they are what sends a passing method back to the coder.
+- On the 10 pilot methods drawn among the agreements, our labels confirm both the judge and the
+  tests.
+- On the 24 pilot methods with a clear label the tests are right on 15, v1 on 17, and the pilot
+  judges that can run code (v2 to v5) on 21 to 23. These methods were chosen because a judge and
+  the tests disagree on them, so the counts say nothing about all the methods.
+
+The samples are small, and the C2 sample comes from one repetition. Both raters saw the result of
+the tests before labelling. The labels, the two raters' sheets and the notes on each decision are
+in `runs/labels/`; the numbers come from `label_sheet.py --score` and
+`label_sheet.py --run C2-9b-4k-r1 --score`.
 
 ## 7. References and data
 
