@@ -113,8 +113,8 @@ Blue parts are in both setups; the orange part is only in C3. The source is
   (`label_sheet.py`, two raters, then consensus) and the error analysis of 20 disagreements of C2
   (`analyze.py --sample 20`).
   - [x] The 28 pilot methods (4 Dec). The two raters agree on 19 of 28 (kappa 0.42); the consensus
-    has 17 correct, 7 wrong, 4 unclear. v1 and the tests disagree on 15 methods: v1 is right on 7,
-    the tests on 5, 3 are unclear (`label_sheet.py --score`). The tests fail 5 correct methods for
+    has 15 correct, 9 wrong, 4 unclear. v1 and the tests disagree on 15 methods: v1 is right on 9,
+    the tests on 3, 3 are unclear (`label_sheet.py --score`). The tests fail 5 correct methods for
     something the docstring never asks.
   - [x] 20 disagreements of `C2-9b-4k-r1`, same criterion and same sheet (5 Dec;
     `label_sheet.py --run C2-9b-4k-r1`). The two raters agree on 18 of 20 (kappa 0.76); the
