@@ -74,25 +74,20 @@ def confidence(name, v):
 
 
 def chart(rows):
-    height = 1.5 + 0.5 * len(rows)
+    """Kappa, TPR and TNR of every prompt, one panel each, as bars from zero with their value."""
     low, high = min(r["kappa"] for r in rows), max(r["kappa"] for r in rows)
-    fig, ax = plot.figure(f"Every prompt of the judge has a kappa between {low:.2f} and {high:.2f}",
-                          "The 9B's methods of the two pilot runs; TPR: passing methods called OK, "
-                          "TNR: failing methods called NOT OK", height)
-    for y, r in enumerate(reversed(rows)):
-        for key, color, dy, label in [("tpr", plot.BLUE, 0.12, "TPR"), ("tnr", plot.ORANGE, -0.12, "TNR")]:
-            ax.scatter([r[key]], [y + dy], s=60, color=color, edgecolor=plot.SURFACE, linewidth=1.5,
-                       zorder=3, label=label if y == 0 else None)
-            ax.text(r[key] + 0.02, y + dy, f"{r[key]:.2f}", va="center", fontsize=8.5, color=plot.INK_2)
-        ax.text(1.08, y, f"kappa {r['kappa']:.2f}", va="center", fontsize=9, color=plot.INK)
-    ax.set_yticks(range(len(rows)), [r["judge"] for r in reversed(rows)])
-    ax.set_xlim(0, 1.3)
-    ax.set_xticks([0, 0.25, 0.5, 0.75, 1])
-    ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.set_xlabel("share of methods")
-    ax.legend(loc="lower right", fontsize=9.5, ncol=2, bbox_to_anchor=(1.0, 1.0), handletextpad=0.3)
+    fig, axes = plot.figure(f"Every prompt of the judge has a kappa between {low:.2f} and {high:.2f}",
+                            1.3 + 0.36 * len(rows), ncols=3, sharey=True)
+    names = [r["judge"] for r in rows]
+    for ax, key, title in ((axes[0], "kappa", "Cohen's kappa against the tests"),
+                           (axes[1], "tpr", "TPR: passing methods called OK"),
+                           (axes[2], "tnr", "TNR: failing methods called NOT OK")):
+        plot.rows(ax, names, [(title, plot.BLUE if key == "kappa" else plot.PALE_BLUE, [r[key] for r in rows])],
+                  label=lambda v: f"{v:.2f}")
+        ax.set_xlim(0, 1.15)
+        ax.set_title(title, fontsize=10, color=plot.INK_2, loc="left")
     plot.OUT.mkdir(parents=True, exist_ok=True)
-    plot.save(fig, "judge_variants.png", 1 - 1.05 / height, left=0.2)
+    plot.save(fig, "judge_variants.png")
 
 
 def main():

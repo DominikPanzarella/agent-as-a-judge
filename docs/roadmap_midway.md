@@ -6,8 +6,7 @@ title, the team, the changes to the plan, the status with numbers, and a schedul
 
 ![Architecture](architecture_base.png)
 
-Blue parts are in both setups; the orange part is only in C3. The source is
-`architecture_base.svg`.
+The judge's memory, with the dashed border, is only in C3. The source is `architecture.tex`.
 
 ## Course dates
 
@@ -143,7 +142,14 @@ Blue parts are in both setups; the orange part is only in C3. The source is
   than one rewrite per method, compared with C2 at the same number of attempts.
 - [ ] **C3 as a flywheel**, if time and budget allow. Rounds of classes; between rounds the judge
   keeps a memory of its mistakes, confirmed by hand. Today's C3 has no rounds and no such check.
-- [ ] **Full analysis** (7 to 11 Dec), answering RQ1, RQ2 and RQ3.
+- [x] **Full analysis** (6 Dec), answering RQ1, RQ2 and RQ3. Every command of the README's
+  results ran again and gave the same numbers. With 4000 tokens the three repetitions are the
+  result and the first run is reported apart. The answers are in the README, section 6.
+- [x] **Charts and diagram redrawn** (7 Dec) with the rules of the Visual Analytics course: bars
+  from zero, one bar per part and no stacks, grey with one stronger colour, red for 4000 tokens
+  and grey for 8000 in every chart of the full runs. The 95% intervals are now in
+  `figures/full_differences.png`; `figures/full_runs_compared.png` shows the two counts of each
+  run.
 - [ ] **Final report** (7 to 16 Dec), with a draft at the lab of 14 December.
 - [ ] **Presentation** (17 Dec).
 

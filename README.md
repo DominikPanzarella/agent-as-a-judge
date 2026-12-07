@@ -15,7 +15,7 @@ repetitions the two setups end close. The judge's memory changes nothing we can 
 labelled by hand 35 methods on which the judge and the tests disagree: the judge is right on 22
 and the tests on 9, so the tests understate the judge. Its weak side is the rejections, since 6
 of the 18 passing methods it rejects are correct. The numbers are in
-[Results so far](#6-results-so-far).
+[Results](#6-results).
 
 ## Contents
 
@@ -24,7 +24,7 @@ of the 18 passing methods it rejects are correct. The numbers are in
 3. [Quick start](#3-quick-start)
 4. [Usage](#4-usage)
 5. [Project layout](#5-project-layout)
-6. [Results so far](#6-results-so-far)
+6. [Results](#6-results)
 7. [References and data](#7-references-and-data)
 
 ## 1. Idea
@@ -41,7 +41,7 @@ worker improve each other (a "flywheel"). We test both ideas on tasks with real 
 
 ![Architecture](docs/architecture_base.png)
 
-Blue parts are in every setup; the orange part is only in C3.
+The judge's memory, with the dashed border, is only in C3.
 
 Every setup has a coder and a judge:
 
@@ -102,7 +102,7 @@ harness runs all its tests on the first and on the final versions: that is the g
   (`label_sheet.py`). None of this is part of the loop.
 - **Analysis.** McNemar tests paired by method and bootstrap intervals over classes.
 
-**Where we are** (5 December)
+**Where we are** (6 December)
 
 - C2, C3 and the control have run on the 61 test classes three times with 4000 tokens and three
   times with 8000, after a first run with 4000 tokens. The
@@ -111,8 +111,10 @@ harness runs all its tests on the first and on the final versions: that is the g
   gain it reports.
 - Our labels of the methods on which judge and tests disagree are done: 28 methods of the pilot
   and 20 of a C2 run (4 and 5 December).
-- Next come the final analysis and the final report. The dates are in the
-  [roadmap](docs/roadmap_midway.md).
+- The analysis is closed. On 6 December we ran again every command listed in
+  [Results](#6-results) and the numbers are the same. For the 4000 tokens the three repetitions
+  are the result, and the first run is reported apart.
+- Next comes the final report. The dates are in the [roadmap](docs/roadmap_midway.md).
 
 ## 3. Quick start
 
@@ -200,7 +202,7 @@ runs/labels/     our labels: the cases, the two raters' sheets and the consensus
 Each JSON file in `runs/` holds, per method, the code, the judge's review and revision when there
 is one, the token counts, the cost and the test result.
 
-## 6. Results so far
+## 6. Results
 
 All runs are on the 61 test classes (251 methods), with coder `qwen3.5-9b` and judge v1. The
 chart shows every run: how many methods pass their tests before the feedback and after it.
@@ -224,7 +226,7 @@ the feedback, of 251 per run:
 A first run with 4000 tokens came before the repetitions: C2 and C3 on 12 November, the control
 on 19 November, on another provider of the same model. C2 went from 165 to 186 methods (+8.4
 points [+4.4, +12.9]), C3 from 169 to 182 (+5.2 [+1.7, +9.4]) and the control from 164 to 165
-(+0.4 [-1.6, +2.5]). It is the hollow row of the chart, and the totals above leave it out.
+(+0.4 [-1.6, +2.5]). It is the row named first run in the chart, and the totals above leave it out.
 
 **With 8000 output tokens, three repetitions** (16 and 17 November).
 

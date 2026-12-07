@@ -1,0 +1,68 @@
+% The diagram of the setup in the README. To rebuild architecture_base.png and .svg:
+%   pdflatex architecture.tex && pdftoppm -png -r 300 -singlefile architecture.pdf architecture_base \
+%     && pdftocairo -svg architecture.pdf architecture_base.svg
+% Grey lines and no fills, so the text carries the diagram. The three stages are set apart by
+% position, the loop is enclosed by a pale background, and the one part that is only in C3 has a
+% dashed border.
+\documentclass[10pt,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,fit,positioning}
+\definecolor{line}{HTML}{7F8589}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{pale}{HTML}{F1F1EF}
+\newcommand{\sub}[1]{{\footnotesize\color{ink2}#1}}
+\begin{document}
+\begin{tikzpicture}[
+    box/.style={draw=line, line width=0.5pt, rounded corners=2pt, fill=white, align=center,
+                inner xsep=5pt, inner ysep=4pt, minimum height=0.95cm, font=\small},
+    flow/.style={-{Stealth[length=4pt,width=3.5pt]}, draw=ink2, line width=0.5pt},
+    note/.style={font=\footnotesize\itshape, text=ink2, inner sep=2pt},
+    stage/.style={font=\small\bfseries, anchor=west, inner sep=0pt}]
+
+  % data
+  \node[box, minimum width=3.7cm] (sources) at (1.85, 1.5) {ClassEval, benchmarks+};
+  \node[box, minimum width=3.7cm] (selection) at (1.85, 0)
+    {\textbf{Class selection}\\[-1pt] \sub{71 classes, 289 methods}};
+
+  % generation loop
+  \node[box, minimum width=2.5cm] (coder) at (6.7, 0) {\textbf{Coder}\\[-1pt] \sub{Qwen 3.5 9B}};
+  \node[box, minimum width=4.7cm] (judge) at (11.6, 0)
+    {\textbf{Judge}\\[-1pt] \sub{GPT-6 Luna}\\[-2pt] \sub{reads docstrings and code so far,}\\[-2pt]
+     \sub{sees no tests, runs no code}};
+  \node[box, dashed, minimum width=4.7cm] (memory) at (11.6, 1.85)
+    {\textbf{Judge memory}, only in C3\\[-1pt] \sub{its earlier reviews of the class}};
+  \node[box, minimum width=2.5cm] (class) at (6.7, -1.75) {\textbf{Generated class}};
+
+  % evaluation
+  \node[box, minimum width=3.7cm] (analysis) at (17.3, 1.5)
+    {\textbf{Analysis}\\[-1pt] \sub{first against final versions}};
+  \node[box, minimum width=3.7cm] (agreement) at (17.3, 0)
+    {\textbf{Judge against tests}\\[-1pt] \sub{TPR, TNR, kappa}};
+  \node[box, minimum width=3.7cm] (harness) at (17.3, -1.75)
+    {\textbf{Test harness}\\[-1pt] \sub{ClassEval tests, only for the grade}};
+
+  \begin{scope}[on background layer]
+    \node[fill=pale, rounded corners=3pt, inner xsep=8pt, inner ysep=7pt, fit=(coder)(judge)(memory)] (loop) {};
+  \end{scope}
+
+  \node[stage] at (0, 2.75) {1\quad Data};
+  \node[stage] at (loop.west |- 0, 2.75) {2\quad Generation loop, one method at a time};
+  \node[stage] at (15.45, 2.75) {3\quad Evaluation};
+
+  \draw[flow] (sources) -- (selection);
+  \draw[flow] (selection) -- node[note, above] {prompt} (coder);
+  \draw[flow] ([yshift=5pt]coder.east) -- node[note, above] {method} ([yshift=5pt]judge.west);
+  \draw[flow] ([yshift=-5pt]judge.west) -- node[note, below] {feedback} ([yshift=-5pt]coder.east);
+  \draw[flow] ([xshift=-12pt]judge.north) -- node[note, left] {review} ([xshift=-12pt]memory.south);
+  \draw[flow] ([xshift=12pt]memory.south) -- ([xshift=12pt]judge.north);
+  \draw[flow] (coder) -- (class);
+  \draw[flow] (class) -- (harness);
+  \draw[flow] (judge) -- node[note, above] {verdicts} (agreement);
+  \draw[flow] (harness) -- (agreement);
+  \draw[flow] (agreement) -- (analysis);
+  \draw[flow] (harness.east) -- ++(0.35, 0) |- (analysis.east);
+\end{tikzpicture}
+\end{document}
