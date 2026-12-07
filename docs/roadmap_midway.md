@@ -150,7 +150,8 @@ The judge's memory, with the dashed border, is only in C3. The source is `archit
   and grey for 8000 in every chart of the full runs. The 95% intervals are now in
   `figures/full_differences.png`; `figures/full_runs_compared.png` shows the two counts of each
   run.
-- [ ] **Final report** (7 to 16 Dec), with a draft at the lab of 14 December.
+- [x] **Final report** (7 Dec), in the ACM sigplan template, 6 pages:
+  `Neural Code Analysis - Final Project Report - Panzarella Buser.pdf`. Due on 16 December.
 - [ ] **Presentation** (17 Dec).
 
 ## Feedback at the lesson of 19 November

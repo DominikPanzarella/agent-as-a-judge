@@ -102,7 +102,7 @@ harness runs all its tests on the first and on the final versions: that is the g
   (`label_sheet.py`). None of this is part of the loop.
 - **Analysis.** McNemar tests paired by method and bootstrap intervals over classes.
 
-**Where we are** (6 December)
+**Where we are** (7 December)
 
 - C2, C3 and the control have run on the 61 test classes three times with 4000 tokens and three
   times with 8000, after a first run with 4000 tokens. The
@@ -114,7 +114,9 @@ harness runs all its tests on the first and on the final versions: that is the g
 - The analysis is closed. On 6 December we ran again every command listed in
   [Results](#6-results) and the numbers are the same. For the 4000 tokens the three repetitions
   are the result, and the first run is reported apart.
-- Next comes the final report. The dates are in the [roadmap](docs/roadmap_midway.md).
+- The [final report](docs/Neural%20Code%20Analysis%20-%20Final%20Project%20Report%20-%20Panzarella%20Buser.pdf)
+  is written (7 December). The presentation of 17 December comes next; the dates are in the
+  [roadmap](docs/roadmap_midway.md).
 
 ## 3. Quick start
 
