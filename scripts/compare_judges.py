@@ -82,7 +82,7 @@ def chart(rows):
     for ax, key, title in ((axes[0], "kappa", "Cohen's kappa against the tests"),
                            (axes[1], "tpr", "TPR: passing methods called OK"),
                            (axes[2], "tnr", "TNR: failing methods called NOT OK")):
-        plot.rows(ax, names, [(title, plot.BLUE if key == "kappa" else plot.PALE_BLUE, [r[key] for r in rows])],
+        plot.rows(ax, names, [(title, plot.RED if key == "kappa" else plot.GREY, [r[key] for r in rows])],
                   label=lambda v: f"{v:.2f}")
         ax.set_xlim(0, 1.15)
         ax.set_title(title, fontsize=10, color=plot.INK_2, loc="left")

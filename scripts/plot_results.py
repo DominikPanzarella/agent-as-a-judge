@@ -12,10 +12,10 @@ judge against the tests (full_judge.png) and, from our labels, who is right when
 (labels_who_is_right.png).
 
 The design follows the Visual Analytics course (after Few and Tufte): bars from zero with no
-border, one bar per part and no stacks, points only where the scale cannot start at zero, grey
-or pale fills with one stronger colour for what has to stand out, a legend with no border or
-labels on the bars, thin grid lines. A colour keeps its meaning: red is 4000 tokens and grey is
-8000 in every chart of the full runs. The colors are checked for color blindness.
+border, one bar per part and no stacks, points only where the scale cannot start at zero, a
+legend with no border or labels on the bars, thin grid lines. Every chart has the same three
+colours: red for what has to stand out, grey for what it is compared with, pale grey for the
+rest. In the charts of the full runs red is 4000 tokens and grey is 8000.
 
     .venv/bin/python scripts/plot_results.py
 """
@@ -37,8 +37,9 @@ import pilot_report  # noqa: E402
 
 ROOT = harness.ROOT
 OUT = ROOT / "docs/figures"
-RED, GREY, PALE = "#a8261c", "#7f8589", "#b5babd"  # 4000 tokens, 8000 tokens, the pilot
-BLUE, PALE_BLUE, FAINT = "#2f5f9e", "#a9b4bf", "#d3d8dd"  # the series to notice, the one next to it, the rest
+# One palette for every chart: red for what has to stand out, grey for what it is compared with,
+# pale grey for the rest. In the full runs red is 4000 tokens, grey 8000 and pale grey the pilot.
+RED, GREY, PALE = "#a8261c", "#7f8589", "#b5babd"
 INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#dddcd8", "#ffffff"
 JUDGES = [("v1", "low"), ("v1", "medium"), ("v2", "low"), ("v2", "medium")]
 # The full runs under the two limits of output tokens for the coder. The control is C2 where the
@@ -150,7 +151,7 @@ def judge_kappa(task_ids):
         k_labels.append(judge.agreement(corrected)["kappa"])
 
     fig, ax = figure("Against our corrected labels the judges agree much more", 3.4)
-    series = [("against the tests", PALE_BLUE, k_tests), ("against our corrected labels", BLUE, k_labels)]
+    series = [("against the tests", GREY, k_tests), ("against our corrected labels", RED, k_labels)]
     rows(ax, names, series, label=lambda v: f"{v:.2f}")
     ax.set_xlim(min(0, *k_tests, *k_labels) - 0.08, 1)
     ax.set_title("Cohen's kappa of each judge on the 38 methods of the pilot\n(0 is chance, 1 is full agreement)",
@@ -170,7 +171,7 @@ def judge_claims():
         false.append(len(mine) - true[-1])
 
     fig, ax = figure("With medium effort every claim we ran was true", 3.4)
-    series = [("true claims", PALE_BLUE, true), ("false claims", BLUE, false)]
+    series = [("true claims", GREY, true), ("false claims", RED, false)]
     rows(ax, names, series, label=str)
     ax.set_xlim(0, max(true + false) * 1.1)
     ax.set_title("Concrete claims in the NOT OK reasons of each judge, checked by running the code",
@@ -187,8 +188,8 @@ def disagreements():
              "bug the tests miss": "a real bug that\nno test checks",
              "coder bug": "a coder bug that\nthe tests catch",
              "edge case outside the docstring": "an edge case outside\nthe docstring"}
-    sides = {"judge": ("the judge is right", BLUE), "tests": ("the tests are right", PALE_BLUE),
-             "unclear": ("unclear", FAINT)}
+    sides = {"judge": ("the judge is right", RED), "tests": ("the tests are right", GREY),
+             "unclear": ("unclear", PALE)}
     counts = Counter((r["category"], r["who_is_right"]) for r in cases)
     order = sorted(counts, key=lambda k: -counts[k])
 
@@ -223,7 +224,7 @@ def setups_first_final(task_ids):
         final.append(sum(m["passed"] for m in methods))
 
     fig, ax = figure("The first versions vary more than the feedback changes them", 3.0)
-    series = [("first versions", PALE_BLUE, first), ("final versions", BLUE, final)]
+    series = [("first versions", GREY, first), ("final versions", RED, final)]
     rows(ax, names, series, label=str)
     ax.set_xlim(0, 38 * 1.08)
     ax.set_title("Methods passing their tests, of 38, on the 10 development classes", fontsize=10, color=INK_2,
@@ -239,8 +240,8 @@ def judge_rates():
         return
     rates = json.loads(path.read_text(encoding="utf-8"))["judge_v2_medium"]
     names = [f"{label}\n{r['n_passing']} passing, {r['n_failing']} failing" for label, r in rates.items()]
-    series = [("TPR: passing methods\ncalled OK", PALE_BLUE, [r["tpr"] for r in rates.values()]),
-              ("TNR: failing methods\ncalled NOT OK", BLUE, [r["tnr"] for r in rates.values()])]
+    series = [("TPR: passing methods\ncalled OK", GREY, [r["tpr"] for r in rates.values()]),
+              ("TNR: failing methods\ncalled NOT OK", RED, [r["tnr"] for r in rates.values()])]
     intervals = [[r["tpr_ci"] for r in rates.values()], [r["tnr_ci"] for r in rates.values()]]
 
     fig, ax = figure("The judge catches the 9B's failures better than the 27B's", 1.6 + 0.75 * len(names))
@@ -318,7 +319,7 @@ def runs_compared():
             places[(setup, row)] = y
             y -= 1
         y -= 0.9
-    for ax, (title, runs) in zip(axes, COMPARED):
+    for ax, (title, runs), colour in zip(axes, COMPARED, (RED, GREY)):
         ax.set_title(title, fontsize=10, color=INK_2, loc="left")
         for setup, names in runs.items():
             earlier = EARLIER.get(title, {}).get(setup)
@@ -328,9 +329,9 @@ def runs_compared():
                     continue
                 a, b = sum(analyze.first_outcomes(results).values()), sum(analyze.outcomes(results).values())
                 y = places[(setup, "first run" if name == earlier else f"repetition {i + 1}")]
-                ax.plot([a, b], [y, y], color=GREY, linewidth=1.2, zorder=2)
-                ax.scatter([a], [y], s=42, facecolor=SURFACE, edgecolor=BLUE, linewidth=1.4, zorder=3)
-                ax.scatter([b], [y], s=42, color=BLUE, linewidth=0, zorder=4)
+                ax.plot([a, b], [y, y], color=colour, linewidth=1.2, zorder=2)
+                ax.scatter([a], [y], s=42, facecolor=SURFACE, edgecolor=colour, linewidth=1.4, zorder=3)
+                ax.scatter([b], [y], s=42, color=colour, linewidth=0, zorder=4)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
         ax.spines["left"].set_visible(False)
@@ -342,8 +343,8 @@ def runs_compared():
         axes[0].annotate(setup, (0, places[(setup, "repetition 1")] + 0.85), xycoords=("figure fraction", "data"),
                          xytext=(10, 0), textcoords="offset points", va="center", fontsize=10.5, fontweight="bold")
     handles = [plt.Line2D([], [], marker="o", linestyle="", markersize=7, markerfacecolor=SURFACE,
-                          markeredgecolor=BLUE, markeredgewidth=1.4),
-               plt.Line2D([], [], marker="o", linestyle="", markersize=7, color=BLUE)]
+                          markeredgecolor=INK_2, markeredgewidth=1.4),
+               plt.Line2D([], [], marker="o", linestyle="", markersize=7, color=INK_2)]
     legend(fig, [("before the feedback", None), ("after the feedback", None)], handles)
     save(fig, "full_runs_compared.png")
 
@@ -407,7 +408,7 @@ def who_is_right():
         ax.annotate(f"{heading} ({len(labels)} methods)", (0, y + 0.85), xycoords=("figure fraction", "data"),
                     xytext=(10, 0), textcoords="offset points", va="center", fontsize=10.5, fontweight="bold")
         for side, n in zip(sides, counts):
-            ax.barh(y, n, height=0.62, color=BLUE if side == sides[0] else PALE_BLUE, linewidth=0, zorder=2)
+            ax.barh(y, n, height=0.62, color=RED if side == sides[0] else GREY, linewidth=0, zorder=2)
             ax.annotate(str(n), (n, y), xytext=(4, 0), textcoords="offset points", va="center", fontsize=10)
             ticks.append((y, side))
             y -= 1

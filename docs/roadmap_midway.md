@@ -144,12 +144,14 @@ The judge's memory, with the dashed border, is only in C3. The source is `archit
   keeps a memory of its mistakes, confirmed by hand. Today's C3 has no rounds and no such check.
 - [x] **Full analysis** (6 Dec), answering RQ1, RQ2 and RQ3. Every command of the README's
   results ran again and gave the same numbers. With 4000 tokens the three repetitions are the
-  result and the first run is reported apart. The answers are in the README, section 6.
+  result and the first run is reported apart. The answers are in the README.
 - [x] **Charts and diagram redrawn** (7 Dec) with the rules of the Visual Analytics course: bars
   from zero, one bar per part and no stacks, grey with one stronger colour, red for 4000 tokens
   and grey for 8000 in every chart of the full runs. The 95% intervals are now in
   `figures/full_differences.png`; `figures/full_runs_compared.png` shows the two counts of each
   run.
+- [x] **One palette and a shorter README** (8 Dec). Every chart uses red, grey and pale grey.
+  The README keeps the results, the setup and the commands; the rest is in the final report.
 - [x] **Final report** (7 Dec), in the ACM sigplan template, 6 pages:
   `Neural Code Analysis - Final Project Report - Panzarella Buser.pdf`. Due on 16 December.
 - [ ] **Presentation** (17 Dec).
