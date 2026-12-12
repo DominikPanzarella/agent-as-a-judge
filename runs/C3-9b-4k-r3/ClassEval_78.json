@@ -1,0 +1,265 @@
+{
+  "task_id": "ClassEval_78",
+  "class_name": "SplitSentence",
+  "setup": "C3",
+  "name": "C3-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r3",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "split_sentences",
+      "first": {
+        "code": "def split_sentences(self, sentences_string):\n    return [s.strip() for s in re.findall(r'[^.!?]*[.!?]', sentences_string)]",
+        "valid": true,
+        "reply": "```python\ndef split_sentences(self, sentences_string):\n    return [s.strip() for s in re.findall(r'[^.!?]*[.!?]', sentences_string)]\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 484,
+        "cached_tokens": 0,
+        "completion_tokens": 3737,
+        "reasoning_tokens": 3522,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: The pattern treats `!` as a sentence ending and splits at `Mr.`, although the docstring allows only `.` or `?` and says `Mr.` is not a sentence ending. Exclude `!` and handle `Mr.` specially when identifying sentence boundaries.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: The pattern treats `!` as a sentence ending and splits at `Mr.`, although the docstring allows only `.` or `?` and says `Mr.` is not a sentence ending. Exclude `!` and handle `Mr.` specially when identifying sentence boundaries.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 637,
+            "cached_tokens": 0,
+            "completion_tokens": 267,
+            "reasoning_tokens": 189,
+            "cost": 0.0001972
+          }
+        ],
+        "prompt_tokens": 637,
+        "cached_tokens": 0,
+        "completion_tokens": 267,
+        "reasoning_tokens": 189,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r3"
+      },
+      "revision": {
+        "code": "def split_sentences(self, sentences_string):\n    import re\n    def split_with_mr(text):\n        mr_placeholder = '\\x00MR\\x00'\n        return [s.strip() for s in re.findall(rf'[^.!?\\x00]{re.escape(mr_placeholder)}*\\.|[^.\\?\\x00]+(?=\\s|$)', \n                                             re.sub(r'Mr\\.\\b', mr_placeholder, text))][0] if '.' in text else []\n\n    # Simpler approach: replace Mr. temporarily, split on . or ?, then restore\n    text = re.sub(r'\\bMr\\.\\s*', lambda m: 'M' + m.group().replace('Mr.', ''), sentences_string)\n    text = sentences_string.replace('Mr.', 'M')  # Simple replacement\n\n    # Better approach: use a callback to handle Mr. specially\n    def process_match(match):\n        full_match = match.group(0)\n        if 'Mr.' in full_match:\n            # Don't split at Mr., keep it together until proper sentence end\n            return full_match.rsplit(' ', 1)[-1].strip()\n        return match.group(0).strip()\n\n    matches = re.finditer(r'[A-Z]\\w+\\.?\\s*|\\s+', sentences_string)\n\n    # Actually, simplest fix: only treat . as sentence end when not preceded by word like Mr\n    result = []\n    i = 0\n    current = ''\n    while i < len(sentences_string):\n        current += sentences_string[i]\n        i += 1\n        if sentences_string[i:i+2] == '. ':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i:i+2] == '? ':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i:i+3] == '?\\n':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i-1] == '.' and i > 0 and sentences_string[i-2:i-1] != 'r' and not sentences_string.endswith('.'):\n            pass\n\n    # Most straightforward fix based on review feedback\n    temp = sentences_string.replace('Mr.', ' M ')\n    result = re.split(r'([.?])\\s+', temp)[::2] if len(re.split(r'([.?])\\s+', temp)) % 2 == 1 else re.split(r'([.?])\\s+', temp)[:-1]\n\n    final_result = []\n    for item in result:\n        if '. ' in item or '? ' in item or '.\\n' in item or '?\\n' in item:\n            final_result.append(item.strip())\n        else:\n            final_result.append(item.strip())\n\n    return final_result",
+        "valid": true,
+        "reply": "```python\ndef split_sentences(self, sentences_string):\n    import re\n    def split_with_mr(text):\n        mr_placeholder = '\\x00MR\\x00'\n        return [s.strip() for s in re.findall(rf'[^.!?\\x00]{re.escape(mr_placeholder)}*\\.|[^.\\?\\x00]+(?=\\s|$)', \n                                             re.sub(r'Mr\\.\\b', mr_placeholder, text))][0] if '.' in text else []\n    \n    # Simpler approach: replace Mr. temporarily, split on . or ?, then restore\n    text = re.sub(r'\\bMr\\.\\s*', lambda m: 'M' + m.group().replace('Mr.', ''), sentences_string)\n    text = sentences_string.replace('Mr.', 'M')  # Simple replacement\n    \n    # Better approach: use a callback to handle Mr. specially\n    def process_match(match):\n        full_match = match.group(0)\n        if 'Mr.' in full_match:\n            # Don't split at Mr., keep it together until proper sentence end\n            return full_match.rsplit(' ', 1)[-1].strip()\n        return match.group(0).strip()\n    \n    matches = re.finditer(r'[A-Z]\\w+\\.?\\s*|\\s+', sentences_string)\n    \n    # Actually, simplest fix: only treat . as sentence end when not preceded by word like Mr\n    result = []\n    i = 0\n    current = ''\n    while i < len(sentences_string):\n        current += sentences_string[i]\n        i += 1\n        if sentences_string[i:i+2] == '. ':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i:i+2] == '? ':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i:i+3] == '?\\n':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i-1] == '.' and i > 0 and sentences_string[i-2:i-1] != 'r' and not sentences_string.endswith('.'):\n            pass\n        \n    # Most straightforward fix based on review feedback\n    temp = sentences_string.replace('Mr.', ' M ')\n    result = re.split(r'([.?])\\s+', temp)[::2] if len(re.split(r'([.?])\\s+', temp)) % 2 == 1 else re.split(r'([.?])\\s+', temp)[:-1]\n    \n    final_result = []\n    for item in result:\n        if '. ' in item or '? ' in item or '.\\n' in item or '?\\n' in item:\n            final_result.append(item.strip())\n        else:\n            final_result.append(item.strip())\n    \n    return final_result\n```\n\nActually, let me simplify this based on the requirements more carefully:\n\n```python\ndef split_sentences(self, sentences_string):\n    import re\n    \n    # Temporarily replace Mr. to prevent incorrect splitting\n    text = re.sub(r'\\bMr\\.\\s*(?=[a-zA-Z])', 'M', sentences_string)\n    \n    # Split on . or ? followed by space or newline\n    result = re.findall(r'[A-Za-z]+(?:\\s+[A-Za-z]+)*\\.(?:[ \\t]*(?:\\n|$))?[A-Za-z]+(?:\\s+[A-Za-z]+)*(?:\\.[A-Za-z]+(?:\\s+[A-Za-z]+)*)?|\\?.*(?=\\s|$)', text)\n    \n    # Simplified: Just find all segments ending with . or ? that aren't Mr.\n    result = []\n    temp = sentences_string.replace('Mr.', ' MR ')\n    \n    # Find sentences ending with . or ?\n    parts = re.split(r'([.!\\?])\\s+', temp)\n    \n    current = ''\n    for part in parts:\n        current += part\n        if part in ['.', '?', '!']:\n            result.append(current.strip())\n            current = ''\n    \n    if current:\n        result.append(current.strip())\n    \n    return result\n```\n\nLet me write a clean, working version:\n\n```python\ndef split_sentences(self, sentences_string):\n    import re\n    \n    # First, protect Mr. by temporarily replacing it\n    temp = re.sub(r'\\bMr\\.\\b', ' MR ', sentences_string)\n    \n    # Split on sentence boundaries (. or ?) followed by space or end of text\n    result = []\n    current_sentence = \"\"\n    \n    # Use a simpler approach - split and then filter\n    parts = re.split(r'([.!?])\\s+', temp)\n    \n    sentence_parts = []\n    for part in parts:\n        if part in ['.!', '?', '!']:\n            if sentence_parts:\n                sentence_parts.append(part)\n                result.append(''.join(sentence_parts).strip())\n                sentence_parts = []\n            else:\n                continue\n        else:\n            sentence_parts.append(part)\n    \n    # Handle last sentence\n    if sentence_parts:\n        result.append(''.join(sentence_parts).strip())\n    \n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 620,
+        "cached_tokens": 0,
+        "completion_tokens": 1851,
+        "reasoning_tokens": 800,
+        "cost": 0.000284075
+      },
+      "final_code": "def split_sentences(self, sentences_string):\n    import re\n    def split_with_mr(text):\n        mr_placeholder = '\\x00MR\\x00'\n        return [s.strip() for s in re.findall(rf'[^.!?\\x00]{re.escape(mr_placeholder)}*\\.|[^.\\?\\x00]+(?=\\s|$)', \n                                             re.sub(r'Mr\\.\\b', mr_placeholder, text))][0] if '.' in text else []\n\n    # Simpler approach: replace Mr. temporarily, split on . or ?, then restore\n    text = re.sub(r'\\bMr\\.\\s*', lambda m: 'M' + m.group().replace('Mr.', ''), sentences_string)\n    text = sentences_string.replace('Mr.', 'M')  # Simple replacement\n\n    # Better approach: use a callback to handle Mr. specially\n    def process_match(match):\n        full_match = match.group(0)\n        if 'Mr.' in full_match:\n            # Don't split at Mr., keep it together until proper sentence end\n            return full_match.rsplit(' ', 1)[-1].strip()\n        return match.group(0).strip()\n\n    matches = re.finditer(r'[A-Z]\\w+\\.?\\s*|\\s+', sentences_string)\n\n    # Actually, simplest fix: only treat . as sentence end when not preceded by word like Mr\n    result = []\n    i = 0\n    current = ''\n    while i < len(sentences_string):\n        current += sentences_string[i]\n        i += 1\n        if sentences_string[i:i+2] == '. ':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i:i+2] == '? ':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i:i+3] == '?\\n':\n            result.append(current.strip())\n            current = ''\n        elif sentences_string[i-1] == '.' and i > 0 and sentences_string[i-2:i-1] != 'r' and not sentences_string.endswith('.'):\n            pass\n\n    # Most straightforward fix based on review feedback\n    temp = sentences_string.replace('Mr.', ' M ')\n    result = re.split(r'([.?])\\s+', temp)[::2] if len(re.split(r'([.?])\\s+', temp)) % 2 == 1 else re.split(r'([.?])\\s+', temp)[:-1]\n\n    final_result = []\n    for item in result:\n        if '. ' in item or '? ' in item or '.\\n' in item or '?\\n' in item:\n            final_result.append(item.strip())\n        else:\n            final_result.append(item.strip())\n\n    return final_result",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "count_words",
+      "first": {
+        "code": "def count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    words = re.findall(r'[A-Za-z]+', sentence)\n    return len(words)",
+        "valid": true,
+        "reply": "```python\ndef count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    words = re.findall(r'[A-Za-z]+', sentence)\n    return len(words)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1095,
+        "cached_tokens": 0,
+        "completion_tokens": 1390,
+        "reasoning_tokens": 1521,
+        "cost": 0.000266825
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: The regex treats punctuation as a word separator, so a space-delimited token like `abc,def` is counted as two words even though the docstring says words are separated by spaces. Split on spaces and apply the punctuation/number rule to each resulting token instead.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: The regex treats punctuation as a word separator, so a space-delimited token like `abc,def` is counted as two words even though the docstring says words are separated by spaces. Split on spaces and apply the punctuation/number rule to each resulting token instead.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1384,
+            "cached_tokens": 0,
+            "completion_tokens": 470,
+            "reasoning_tokens": 394,
+            "cost": 0.00037339999999999997
+          }
+        ],
+        "prompt_tokens": 1384,
+        "cached_tokens": 0,
+        "completion_tokens": 470,
+        "reasoning_tokens": 394,
+        "cost": 0.00037339999999999997
+      },
+      "revision": {
+        "code": "def count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    # Split by whitespace first (words are space-separated)\n    tokens = sentence.split()\n    count = 0\n    for token in tokens:\n        # Only count token if it contains at least one letter\n        # This excludes pure punctuation and pure numbers\n        if any(c.isalpha() for c in token):\n            count += 1\n    return count",
+        "valid": true,
+        "reply": "```python\ndef count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    # Split by whitespace first (words are space-separated)\n    tokens = sentence.split()\n    count = 0\n    for token in tokens:\n        # Only count token if it contains at least one letter\n        # This excludes pure punctuation and pure numbers\n        if any(c.isalpha() for c in token):\n            count += 1\n    return count\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1309,
+        "cached_tokens": 0,
+        "completion_tokens": 761,
+        "reasoning_tokens": 642,
+        "cost": 0.00020639
+      },
+      "final_code": "def count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    # Split by whitespace first (words are space-separated)\n    tokens = sentence.split()\n    count = 0\n    for token in tokens:\n        # Only count token if it contains at least one letter\n        # This excludes pure punctuation and pure numbers\n        if any(c.isalpha() for c in token):\n            count += 1\n    return count",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "process_text_file",
+      "first": {
+        "code": "def process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split the text into sentences\n    sentences = self.split_sentences(sentences_string)\n\n    # Handle empty case\n    if not sentences or len(sentences) == 0:\n        return 0\n\n    # Count words in each sentence and find the maximum\n    max_count = 0\n    for sentence in sentences:\n        word_count = self.count_words(sentence)\n        if word_count > max_count:\n            max_count = word_count\n\n    return max_count",
+        "valid": true,
+        "reply": "```python\ndef process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split the text into sentences\n    sentences = self.split_sentences(sentences_string)\n    \n    # Handle empty case\n    if not sentences or len(sentences) == 0:\n        return 0\n    \n    # Count words in each sentence and find the maximum\n    max_count = 0\n    for sentence in sentences:\n        word_count = self.count_words(sentence)\n        if word_count > max_count:\n            max_count = word_count\n    \n    return max_count\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1267,
+        "cached_tokens": 0,
+        "completion_tokens": 710,
+        "reasoning_tokens": 491,
+        "cost": 0.000196445
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: `process_text_file` relies on `split_sentences`, whose `Mr.` replacement inserts spaces and can change the word count; for `Mr.Smith is here. A.`, it counts the longest sentence as 4 instead of 3 space-separated words. Fix the splitter to protect `Mr.` without adding spaces or otherwise changing the original tokens.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: `process_text_file` relies on `split_sentences`, whose `Mr.` replacement inserts spaces and can change the word count; for `Mr.Smith is here. A.`, it counts the longest sentence as 4 instead of 3 space-separated words. Fix the splitter to protect `Mr.` without adding spaces or otherwise changing the original tokens.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1710,
+            "cached_tokens": 0,
+            "completion_tokens": 2456,
+            "reasoning_tokens": 2363,
+            "cost": 0.001399
+          }
+        ],
+        "prompt_tokens": 1710,
+        "cached_tokens": 0,
+        "completion_tokens": 2456,
+        "reasoning_tokens": 2363,
+        "cost": 0.001399
+      },
+      "revision": {
+        "code": "def process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split the text into sentences without modifying token structure\n    import re\n\n    # Find all potential sentence endings (period or question mark followed by space or newline)\n    # But exclude those preceded by \"Mr\" (like \"Mr.\")\n    sentences = []\n\n    # Pattern matches content until a sentence-ending punctuation (. or ?) followed by space/newline\n    # We need to avoid splitting on '.' when it's part of \"Mr.\"\n    pattern = r'([^.\\?\\x00]+|\\w+[^.\\?\\x00])((\\.|?)\\s*)'\n\n    # Simple character-by-character parsing that respects Mr. \n    current = ''\n    i = 0\n    n = len(sentences_string)\n    in_mr = False\n\n    while i < n:\n        current += sentences_string[i]\n\n        # Check if we've just added a period or question mark followed by space/newline\n        if sentences_string[i] == '.' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n            # This is a sentence end candidate - verify it's not after Mr.\n            # Look back to see if this . is part of Mr.\n            temp_i = i - 1\n            is_mr_dot = False\n            while temp_i >= 0 and sentences_string[temp_i].isalpha():\n                temp_i -= 1\n\n            # If the last word before . started with Mr and ended with t (i.e., Smith), then skip\n            if i > 1 and sentences_string[i-1:i+1] == '.':\n                # Check surrounding context for \"Mr.\" specifically\n                pass\n\n            # Extract the sentence (need to look back to find word boundaries)\n            sentences.append(current.strip())\n            current = ''\n\n        elif sentences_string[i] == '?' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n            sentences.append(current.strip())\n            current = ''\n\n        i += 1\n\n    # Better approach using regex that handles Mr. correctly\n    temp = sentences_string.replace('Mr.', 'MR.')\n    parts = re.split(r'\\.(?=\\s|$)|\\?(?=\\s|$)', temp)\n    final_sentences = []\n    for part in parts:\n        final_sentences.append(part.replace('MR.', 'Mr.'))\n\n    # Filter out empty strings and keep only those ending with . or ?\n    result = [s.strip() for s in final_sentences if s.strip() and (s.endswith('.') or s.endswith('?'))]\n\n    # Count words in each sentence and find maximum\n    if not result:\n        return 0\n\n    max_count = 0\n    for sentence in result:\n        word_count = self.count_words(sentence)\n        if word_count > max_count:\n            max_count = word_count\n\n    return max_count",
+        "valid": true,
+        "reply": "```python\ndef process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split the text into sentences without modifying token structure\n    import re\n    \n    # Find all potential sentence endings (period or question mark followed by space or newline)\n    # But exclude those preceded by \"Mr\" (like \"Mr.\")\n    sentences = []\n    \n    # Pattern matches content until a sentence-ending punctuation (. or ?) followed by space/newline\n    # We need to avoid splitting on '.' when it's part of \"Mr.\"\n    pattern = r'([^.\\?\\x00]+|\\w+[^.\\?\\x00])((\\.|?)\\s*)'\n    \n    # Simple character-by-character parsing that respects Mr. \n    current = ''\n    i = 0\n    n = len(sentences_string)\n    in_mr = False\n    \n    while i < n:\n        current += sentences_string[i]\n        \n        # Check if we've just added a period or question mark followed by space/newline\n        if sentences_string[i] == '.' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n            # This is a sentence end candidate - verify it's not after Mr.\n            # Look back to see if this . is part of Mr.\n            temp_i = i - 1\n            is_mr_dot = False\n            while temp_i >= 0 and sentences_string[temp_i].isalpha():\n                temp_i -= 1\n            \n            # If the last word before . started with Mr and ended with t (i.e., Smith), then skip\n            if i > 1 and sentences_string[i-1:i+1] == '.':\n                # Check surrounding context for \"Mr.\" specifically\n                pass\n            \n            # Extract the sentence (need to look back to find word boundaries)\n            sentences.append(current.strip())\n            current = ''\n        \n        elif sentences_string[i] == '?' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n            sentences.append(current.strip())\n            current = ''\n        \n        i += 1\n    \n    # Better approach using regex that handles Mr. correctly\n    temp = sentences_string.replace('Mr.', 'MR.')\n    parts = re.split(r'\\.(?=\\s|$)|\\?(?=\\s|$)', temp)\n    final_sentences = []\n    for part in parts:\n        final_sentences.append(part.replace('MR.', 'Mr.'))\n    \n    # Filter out empty strings and keep only those ending with . or ?\n    result = [s.strip() for s in final_sentences if s.strip() and (s.endswith('.') or s.endswith('?'))]\n    \n    # Count words in each sentence and find maximum\n    if not result:\n        return 0\n    \n    max_count = 0\n    for sentence in result:\n        word_count = self.count_words(sentence)\n        if word_count > max_count:\n            max_count = word_count\n    \n    return max_count\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1583,
+        "cached_tokens": 0,
+        "completion_tokens": 1237,
+        "reasoning_tokens": 474,
+        "cost": 0.00028918
+      },
+      "final_code": "def process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split the text into sentences without modifying token structure\n    import re\n\n    # Find all potential sentence endings (period or question mark followed by space or newline)\n    # But exclude those preceded by \"Mr\" (like \"Mr.\")\n    sentences = []\n\n    # Pattern matches content until a sentence-ending punctuation (. or ?) followed by space/newline\n    # We need to avoid splitting on '.' when it's part of \"Mr.\"\n    pattern = r'([^.\\?\\x00]+|\\w+[^.\\?\\x00])((\\.|?)\\s*)'\n\n    # Simple character-by-character parsing that respects Mr. \n    current = ''\n    i = 0\n    n = len(sentences_string)\n    in_mr = False\n\n    while i < n:\n        current += sentences_string[i]\n\n        # Check if we've just added a period or question mark followed by space/newline\n        if sentences_string[i] == '.' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n            # This is a sentence end candidate - verify it's not after Mr.\n            # Look back to see if this . is part of Mr.\n            temp_i = i - 1\n            is_mr_dot = False\n            while temp_i >= 0 and sentences_string[temp_i].isalpha():\n                temp_i -= 1\n\n            # If the last word before . started with Mr and ended with t (i.e., Smith), then skip\n            if i > 1 and sentences_string[i-1:i+1] == '.':\n                # Check surrounding context for \"Mr.\" specifically\n                pass\n\n            # Extract the sentence (need to look back to find word boundaries)\n            sentences.append(current.strip())\n            current = ''\n\n        elif sentences_string[i] == '?' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n            sentences.append(current.strip())\n            current = ''\n\n        i += 1\n\n    # Better approach using regex that handles Mr. correctly\n    temp = sentences_string.replace('Mr.', 'MR.')\n    parts = re.split(r'\\.(?=\\s|$)|\\?(?=\\s|$)', temp)\n    final_sentences = []\n    for part in parts:\n        final_sentences.append(part.replace('MR.', 'Mr.'))\n\n    # Filter out empty strings and keep only those ending with . or ?\n    result = [s.strip() for s in final_sentences if s.strip() and (s.endswith('.') or s.endswith('?'))]\n\n    # Count words in each sentence and find maximum\n    if not result:\n        return 0\n\n    max_count = 0\n    for sentence in result:\n        word_count = self.count_words(sentence)\n        if word_count > max_count:\n            max_count = word_count\n\n    return max_count",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "SplitSentenceTestSplitSentences": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "SplitSentenceTestCountWords": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SplitSentenceTestProcessTextFile": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "SplitSentenceTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "SplitSentenceTestSplitSentences": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "SplitSentenceTestCountWords": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SplitSentenceTestProcessTextFile": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "SplitSentenceTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "import re\n\nclass SplitSentence:\n\n    def split_sentences(self, sentences_string):\n        return [s.strip() for s in re.findall(r'[^.!?]*[.!?]', sentences_string)]\n\n    def count_words(self, sentence):\n        \"\"\"\n        Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n        :param sentence:string, sentence to be counted, where words are separated by spaces\n        :return:int, number of words in the sentence\n        >>> ss.count_words(\"abc def\")\n        2\n        \"\"\"\n        import re\n        words = re.findall(r'[A-Za-z]+', sentence)\n        return len(words)\n\n    def process_text_file(self, sentences_string):\n        \"\"\"\n        Given a text, return the number of words in the longest sentence\n        :param sentences_string: string, undivided long sentence\n        :return:int, the number of words in the longest sentence\n        >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n        4\n        \"\"\"\n        # Split the text into sentences\n        sentences = self.split_sentences(sentences_string)\n\n        # Handle empty case\n        if not sentences or len(sentences) == 0:\n            return 0\n\n        # Count words in each sentence and find the maximum\n        max_count = 0\n        for sentence in sentences:\n            word_count = self.count_words(sentence)\n            if word_count > max_count:\n                max_count = word_count\n\n        return max_count\n",
+  "source": "import re\n\nclass SplitSentence:\n\n    def split_sentences(self, sentences_string):\n        import re\n        def split_with_mr(text):\n            mr_placeholder = '\\x00MR\\x00'\n            return [s.strip() for s in re.findall(rf'[^.!?\\x00]{re.escape(mr_placeholder)}*\\.|[^.\\?\\x00]+(?=\\s|$)', \n                                                 re.sub(r'Mr\\.\\b', mr_placeholder, text))][0] if '.' in text else []\n\n        # Simpler approach: replace Mr. temporarily, split on . or ?, then restore\n        text = re.sub(r'\\bMr\\.\\s*', lambda m: 'M' + m.group().replace('Mr.', ''), sentences_string)\n        text = sentences_string.replace('Mr.', 'M')  # Simple replacement\n\n        # Better approach: use a callback to handle Mr. specially\n        def process_match(match):\n            full_match = match.group(0)\n            if 'Mr.' in full_match:\n                # Don't split at Mr., keep it together until proper sentence end\n                return full_match.rsplit(' ', 1)[-1].strip()\n            return match.group(0).strip()\n\n        matches = re.finditer(r'[A-Z]\\w+\\.?\\s*|\\s+', sentences_string)\n\n        # Actually, simplest fix: only treat . as sentence end when not preceded by word like Mr\n        result = []\n        i = 0\n        current = ''\n        while i < len(sentences_string):\n            current += sentences_string[i]\n            i += 1\n            if sentences_string[i:i+2] == '. ':\n                result.append(current.strip())\n                current = ''\n            elif sentences_string[i:i+2] == '? ':\n                result.append(current.strip())\n                current = ''\n            elif sentences_string[i:i+3] == '?\\n':\n                result.append(current.strip())\n                current = ''\n            elif sentences_string[i-1] == '.' and i > 0 and sentences_string[i-2:i-1] != 'r' and not sentences_string.endswith('.'):\n                pass\n\n        # Most straightforward fix based on review feedback\n        temp = sentences_string.replace('Mr.', ' M ')\n        result = re.split(r'([.?])\\s+', temp)[::2] if len(re.split(r'([.?])\\s+', temp)) % 2 == 1 else re.split(r'([.?])\\s+', temp)[:-1]\n\n        final_result = []\n        for item in result:\n            if '. ' in item or '? ' in item or '.\\n' in item or '?\\n' in item:\n                final_result.append(item.strip())\n            else:\n                final_result.append(item.strip())\n\n        return final_result\n\n    def count_words(self, sentence):\n        \"\"\"\n        Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n        :param sentence:string, sentence to be counted, where words are separated by spaces\n        :return:int, number of words in the sentence\n        >>> ss.count_words(\"abc def\")\n        2\n        \"\"\"\n        import re\n        # Split by whitespace first (words are space-separated)\n        tokens = sentence.split()\n        count = 0\n        for token in tokens:\n            # Only count token if it contains at least one letter\n            # This excludes pure punctuation and pure numbers\n            if any(c.isalpha() for c in token):\n                count += 1\n        return count\n\n    def process_text_file(self, sentences_string):\n        \"\"\"\n        Given a text, return the number of words in the longest sentence\n        :param sentences_string: string, undivided long sentence\n        :return:int, the number of words in the longest sentence\n        >>> ss.process_text_file(\"aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n        4\n        \"\"\"\n        # Split the text into sentences without modifying token structure\n        import re\n\n        # Find all potential sentence endings (period or question mark followed by space or newline)\n        # But exclude those preceded by \"Mr\" (like \"Mr.\")\n        sentences = []\n\n        # Pattern matches content until a sentence-ending punctuation (. or ?) followed by space/newline\n        # We need to avoid splitting on '.' when it's part of \"Mr.\"\n        pattern = r'([^.\\?\\x00]+|\\w+[^.\\?\\x00])((\\.|?)\\s*)'\n\n        # Simple character-by-character parsing that respects Mr. \n        current = ''\n        i = 0\n        n = len(sentences_string)\n        in_mr = False\n\n        while i < n:\n            current += sentences_string[i]\n\n            # Check if we've just added a period or question mark followed by space/newline\n            if sentences_string[i] == '.' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n                # This is a sentence end candidate - verify it's not after Mr.\n                # Look back to see if this . is part of Mr.\n                temp_i = i - 1\n                is_mr_dot = False\n                while temp_i >= 0 and sentences_string[temp_i].isalpha():\n                    temp_i -= 1\n\n                # If the last word before . started with Mr and ended with t (i.e., Smith), then skip\n                if i > 1 and sentences_string[i-1:i+1] == '.':\n                    # Check surrounding context for \"Mr.\" specifically\n                    pass\n\n                # Extract the sentence (need to look back to find word boundaries)\n                sentences.append(current.strip())\n                current = ''\n\n            elif sentences_string[i] == '?' and i + 1 < n and sentences_string[i+1] in ' \\t\\n':\n                sentences.append(current.strip())\n                current = ''\n\n            i += 1\n\n        # Better approach using regex that handles Mr. correctly\n        temp = sentences_string.replace('Mr.', 'MR.')\n        parts = re.split(r'\\.(?=\\s|$)|\\?(?=\\s|$)', temp)\n        final_sentences = []\n        for part in parts:\n            final_sentences.append(part.replace('MR.', 'Mr.'))\n\n        # Filter out empty strings and keep only those ending with . or ?\n        result = [s.strip() for s in final_sentences if s.strip() and (s.endswith('.') or s.endswith('?'))]\n\n        # Count words in each sentence and find maximum\n        if not result:\n            return 0\n\n        max_count = 0\n        for sentence in result:\n            word_count = self.count_words(sentence)\n            if word_count > max_count:\n                max_count = word_count\n\n        return max_count\n"
+}

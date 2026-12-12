@@ -1,0 +1,402 @@
+{
+  "task_id": "ClassEval_54",
+  "class_name": "MahjongConnect",
+  "setup": "C2",
+  "name": "C2-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "create_board",
+      "first": {
+        "code": "def create_board(self):\n    \"\"\"\n    create the game board with the given board size and icons\n    :return: 2-dimensional list, the game board\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    >>> mc.create_board()\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    board = []\n\n    # Create one row\n    first_row = []\n    for i in range(num_cols):\n        first_row.append(self.ICONS[i % len(self.ICONS)])\n\n    # Duplicate the first row for each row\n    for _ in range(num_rows):\n        board.append(first_row[:])\n\n    return board",
+        "valid": true,
+        "reply": "```python\ndef create_board(self):\n    \"\"\"\n    create the game board with the given board size and icons\n    :return: 2-dimensional list, the game board\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    >>> mc.create_board()\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    board = []\n    \n    # Create one row\n    first_row = []\n    for i in range(num_cols):\n        first_row.append(self.ICONS[i % len(self.ICONS)])\n    \n    # Duplicate the first row for each row\n    for _ in range(num_rows):\n        board.append(first_row[:])\n    \n    return board\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1253,
+        "cached_tokens": 0,
+        "completion_tokens": 700,
+        "reasoning_tokens": 418,
+        "cost": 0.000194005
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method matches the documented example, but if `ICONS` is empty and there are columns to fill, `i % len(self.ICONS)` raises `ZeroDivisionError`. Reject an empty icon list or handle it explicitly before building the rows.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method matches the documented example, but if `ICONS` is empty and there are columns to fill, `i % len(self.ICONS)` raises `ZeroDivisionError`. Reject an empty icon list or handle it explicitly before building the rows.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1529,
+            "cached_tokens": 0,
+            "completion_tokens": 245,
+            "reasoning_tokens": 176,
+            "cost": 0.00027539999999999997
+          }
+        ],
+        "prompt_tokens": 1529,
+        "cached_tokens": 0,
+        "completion_tokens": 245,
+        "reasoning_tokens": 176,
+        "cost": 0.00027539999999999997
+      },
+      "revision": {
+        "code": "def create_board(self):\n    \"\"\"\n    create the game board with the given board size and icons\n    :return: 2-dimensional list, the game board\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    >>> mc.create_board()\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    if not self.ICONS:\n        raise ValueError(\"ICONS list cannot be empty\")\n\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    first_row = []\n    for i in range(num_cols):\n        first_row.append(self.ICONS[i % len(self.ICONS)])\n\n    board = [first_row[:] for _ in range(num_rows)]\n\n    return board",
+        "valid": true,
+        "reply": "```python\ndef create_board(self):\n    \"\"\"\n    create the game board with the given board size and icons\n    :return: 2-dimensional list, the game board\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    >>> mc.create_board()\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    if not self.ICONS:\n        raise ValueError(\"ICONS list cannot be empty\")\n    \n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    \n    first_row = []\n    for i in range(num_cols):\n        first_row.append(self.ICONS[i % len(self.ICONS)])\n    \n    board = [first_row[:] for _ in range(num_rows)]\n    \n    return board\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1573,
+        "cached_tokens": 1216,
+        "completion_tokens": 1088,
+        "reasoning_tokens": 840,
+        "cost": 0.000259369
+      },
+      "final_code": "def create_board(self):\n    \"\"\"\n    create the game board with the given board size and icons\n    :return: 2-dimensional list, the game board\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    >>> mc.create_board()\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    if not self.ICONS:\n        raise ValueError(\"ICONS list cannot be empty\")\n\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    first_row = []\n    for i in range(num_cols):\n        first_row.append(self.ICONS[i % len(self.ICONS)])\n\n    board = [first_row[:] for _ in range(num_rows)]\n\n    return board",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "has_path",
+      "first": {
+        "code": "def has_path(self, pos1, pos2):\n    \"\"\"\n    check if there is a path between two icons\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return: True or False ,representing whether there is a path between the two icons\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.has_path((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    # Direct horizontal path (same row)\n    if x1 == x2:\n        start, end = min(y1, y2) + 1, max(y1, y2) - 1\n        for c in range(start, end + 1):\n            if self.board[x1][c] != ' ':\n                return False\n        return True\n\n    # Direct vertical path (same column)\n    if y1 == y2:\n        start, end = min(x1, x2) + 1, max(x1, x2) - 1\n        for r in range(start, end + 1):\n            if self.board[r][y1] != ' ':\n                return False\n        return True\n\n    # L-shaped path - two possible corners\n    # Corner 1: (x1, y2) - horizontal then vertical\n    can_pass_corner1_x = True\n    if x1 != x2:\n        for r in range(min(x1, x2) + 1, max(x1, x2)):\n            if self.board[r][y2] != ' ':\n                can_pass_corner1_x = False\n                break\n    can_pass_corner1_y = True\n    if y1 != y2:\n        for c in range(min(y1, y2) + 1, max(y1, y2)):\n            if self.board[x1][c] != ' ':\n                can_pass_corner1_y = False\n                break\n    if can_pass_corner1_x and can_pass_corner1_y:\n        return True\n\n    # Corner 2: (x2, y1) - vertical then horizontal\n    can_pass_corner2_x = True\n    if x1 != x2:\n        for r in range(min(x1, x2) + 1, max(x1, x2)):\n            if self.board[r][y1] != ' ':\n                can_pass_corner2_x = False\n                break\n    can_pass_corner2_y = True\n    if y1 != y2:\n        for c in range(min(y1, y2) + 1, max(y1, y2)):\n            if self.board[x2][c] != ' ':\n                can_pass_corner2_y = False\n                break\n    if can_pass_corner2_x and can_pass_corner2_y:\n        return True\n\n    return False",
+        "valid": true,
+        "reply": "```python\ndef has_path(self, pos1, pos2):\n    \"\"\"\n    check if there is a path between two icons\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return: True or False ,representing whether there is a path between the two icons\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.has_path((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n    \n    # Direct horizontal path (same row)\n    if x1 == x2:\n        start, end = min(y1, y2) + 1, max(y1, y2) - 1\n        for c in range(start, end + 1):\n            if self.board[x1][c] != ' ':\n                return False\n        return True\n    \n    # Direct vertical path (same column)\n    if y1 == y2:\n        start, end = min(x1, x2) + 1, max(x1, x2) - 1\n        for r in range(start, end + 1):\n            if self.board[r][y1] != ' ':\n                return False\n        return True\n    \n    # L-shaped path - two possible corners\n    # Corner 1: (x1, y2) - horizontal then vertical\n    can_pass_corner1_x = True\n    if x1 != x2:\n        for r in range(min(x1, x2) + 1, max(x1, x2)):\n            if self.board[r][y2] != ' ':\n                can_pass_corner1_x = False\n                break\n    can_pass_corner1_y = True\n    if y1 != y2:\n        for c in range(min(y1, y2) + 1, max(y1, y2)):\n            if self.board[x1][c] != ' ':\n                can_pass_corner1_y = False\n                break\n    if can_pass_corner1_x and can_pass_corner1_y:\n        return True\n    \n    # Corner 2: (x2, y1) - vertical then horizontal\n    can_pass_corner2_x = True\n    if x1 != x2:\n        for r in range(min(x1, x2) + 1, max(x1, x2)):\n            if self.board[r][y1] != ' ':\n                can_pass_corner2_x = False\n                break\n    can_pass_corner2_y = True\n    if y1 != y2:\n        for c in range(min(y1, y2) + 1, max(y1, y2)):\n            if self.board[x2][c] != ' ':\n                can_pass_corner2_y = False\n                break\n    if can_pass_corner2_x and can_pass_corner2_y:\n        return True\n    \n    return False\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1485,
+        "cached_tokens": 0,
+        "completion_tokens": 2669,
+        "reasoning_tokens": 1804,
+        "cost": 0.00045985
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2234,
+            "cached_tokens": 0,
+            "completion_tokens": 276,
+            "reasoning_tokens": 254,
+            "cost": 0.0003614
+          }
+        ],
+        "prompt_tokens": 2234,
+        "cached_tokens": 0,
+        "completion_tokens": 276,
+        "reasoning_tokens": 254,
+        "cost": 0.0003614
+      },
+      "revision": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2253,
+        "cached_tokens": 1472,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 4159,
+        "cost": 0.000678993
+      },
+      "final_code": "def has_path(self, pos1, pos2):\n    \"\"\"\n    check if there is a path between two icons\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return: True or False ,representing whether there is a path between the two icons\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.has_path((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    # Direct horizontal path (same row)\n    if x1 == x2:\n        start, end = min(y1, y2) + 1, max(y1, y2) - 1\n        for c in range(start, end + 1):\n            if self.board[x1][c] != ' ':\n                return False\n        return True\n\n    # Direct vertical path (same column)\n    if y1 == y2:\n        start, end = min(x1, x2) + 1, max(x1, x2) - 1\n        for r in range(start, end + 1):\n            if self.board[r][y1] != ' ':\n                return False\n        return True\n\n    # L-shaped path - two possible corners\n    # Corner 1: (x1, y2) - horizontal then vertical\n    can_pass_corner1_x = True\n    if x1 != x2:\n        for r in range(min(x1, x2) + 1, max(x1, x2)):\n            if self.board[r][y2] != ' ':\n                can_pass_corner1_x = False\n                break\n    can_pass_corner1_y = True\n    if y1 != y2:\n        for c in range(min(y1, y2) + 1, max(y1, y2)):\n            if self.board[x1][c] != ' ':\n                can_pass_corner1_y = False\n                break\n    if can_pass_corner1_x and can_pass_corner1_y:\n        return True\n\n    # Corner 2: (x2, y1) - vertical then horizontal\n    can_pass_corner2_x = True\n    if x1 != x2:\n        for r in range(min(x1, x2) + 1, max(x1, x2)):\n            if self.board[r][y1] != ' ':\n                can_pass_corner2_x = False\n                break\n    can_pass_corner2_y = True\n    if y1 != y2:\n        for c in range(min(y1, y2) + 1, max(y1, y2)):\n            if self.board[x2][c] != ' ':\n                can_pass_corner2_y = False\n                break\n    if can_pass_corner2_x and can_pass_corner2_y:\n        return True\n\n    return False",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "is_valid_move",
+      "first": {
+        "code": "def is_valid_move(self, pos1, pos2):\n    \"\"\"\n    check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return:True or False ,representing whether the move of two icons is valid\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.is_valid_move((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    # Check if positions are within bounds\n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return False\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return False\n\n    # Check if positions are the same\n    if pos1 == pos2:\n        return False\n\n    # Get the icons at these positions\n    icon1 = self.board[x1][y1]\n    icon2 = self.board[x2][y2]\n\n    # Both positions must have non-empty icons with the same value\n    if icon1 == '' or icon2 == '' or icon1 != icon2:\n        return False\n\n    # Check if there is a valid path between the two positions\n    return self.has_path(pos1, pos2)",
+        "valid": true,
+        "reply": "```python\ndef is_valid_move(self, pos1, pos2):\n    \"\"\"\n    check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return:True or False ,representing whether the move of two icons is valid\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.is_valid_move((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n    \n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    \n    # Check if positions are within bounds\n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return False\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return False\n    \n    # Check if positions are the same\n    if pos1 == pos2:\n        return False\n    \n    # Get the icons at these positions\n    icon1 = self.board[x1][y1]\n    icon2 = self.board[x2][y2]\n    \n    # Both positions must have non-empty icons with the same value\n    if icon1 == '' or icon2 == '' or icon1 != icon2:\n        return False\n    \n    # Check if there is a valid path between the two positions\n    return self.has_path(pos1, pos2)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2208,
+        "cached_tokens": 0,
+        "completion_tokens": 1129,
+        "reasoning_tokens": 633,
+        "cost": 0.000328805
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "Empty board cells are represented by `' '` (as shown in `remove_icons`), but this method only rejects `''`. Consequently, two empty cells can be treated as a matching pair and accepted if `has_path` returns true; reject `' '` as well.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "Empty board cells are represented by `' '` (as shown in `remove_icons`), but this method only rejects `''`. Consequently, two empty cells can be treated as a matching pair and accepted if `has_path` returns true; reject `' '` as well.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2669,
+            "cached_tokens": 0,
+            "completion_tokens": 194,
+            "reasoning_tokens": 122,
+            "cost": 0.0003639
+          }
+        ],
+        "prompt_tokens": 2669,
+        "cached_tokens": 0,
+        "completion_tokens": 194,
+        "reasoning_tokens": 122,
+        "cost": 0.0003639
+      },
+      "revision": {
+        "code": "def is_valid_move(self, pos1, pos2):\n    \"\"\"\n    check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return:True or False ,representing whether the move of two icons is valid\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.is_valid_move((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    # Check if positions are within bounds\n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return False\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return False\n\n    # Check if positions are the same\n    if pos1 == pos2:\n        return False\n\n    # Get the icons at these positions\n    icon1 = self.board[x1][y1]\n    icon2 = self.board[x2][y2]\n\n    # Both positions must have non-empty icons with the same value\n    # Reject both empty string '' and space ' ' (empty cell indicator)\n    if icon1 == ' ' or icon2 == ' ' or icon1 != icon2:\n        return False\n\n    # Check if there is a valid path between the two positions\n    return self.has_path(pos1, pos2)",
+        "valid": true,
+        "reply": "```python\ndef is_valid_move(self, pos1, pos2):\n    \"\"\"\n    check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return:True or False ,representing whether the move of two icons is valid\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.is_valid_move((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n    \n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    \n    # Check if positions are within bounds\n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return False\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return False\n    \n    # Check if positions are the same\n    if pos1 == pos2:\n        return False\n    \n    # Get the icons at these positions\n    icon1 = self.board[x1][y1]\n    icon2 = self.board[x2][y2]\n    \n    # Both positions must have non-empty icons with the same value\n    # Reject both empty string '' and space ' ' (empty cell indicator)\n    if icon1 == ' ' or icon2 == ' ' or icon1 != icon2:\n        return False\n    \n    # Check if there is a valid path between the two positions\n    return self.has_path(pos1, pos2)\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2760,
+        "cached_tokens": 2176,
+        "completion_tokens": 599,
+        "reasoning_tokens": 121,
+        "cost": 0.000290979
+      },
+      "final_code": "def is_valid_move(self, pos1, pos2):\n    \"\"\"\n    check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n    :param pos1: position tuple(x, y) of the first icon\n    :param pos2: position tuple(x, y) of the second icon\n    :return:True or False ,representing whether the move of two icons is valid\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.is_valid_move((0, 0), (1, 0))\n    True\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    # Check if positions are within bounds\n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return False\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return False\n\n    # Check if positions are the same\n    if pos1 == pos2:\n        return False\n\n    # Get the icons at these positions\n    icon1 = self.board[x1][y1]\n    icon2 = self.board[x2][y2]\n\n    # Both positions must have non-empty icons with the same value\n    # Reject both empty string '' and space ' ' (empty cell indicator)\n    if icon1 == ' ' or icon2 == ' ' or icon1 != icon2:\n        return False\n\n    # Check if there is a valid path between the two positions\n    return self.has_path(pos1, pos2)",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "remove_icons",
+      "first": {
+        "code": "def remove_icons(self, pos1, pos2):\n    \"\"\"\n    remove the connected icons on the game board\n    :param pos1: position tuple(x, y) of the first icon to be removed\n    :param pos2: position tuple(x, y) of the second icon to be removed\n    :return: None\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.remove_icons((0, 0), (1, 0))\n    mc.board = [[' ', 'b', 'c', 'a'],\n                [' ', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    # Check if positions are within bounds\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return\n\n    # Remove the icons by setting them to space\n    self.board[x1][y1] = ' '\n    self.board[x2][y2] = ' '\n\n    return None",
+        "valid": true,
+        "reply": "```python\ndef remove_icons(self, pos1, pos2):\n    \"\"\"\n    remove the connected icons on the game board\n    :param pos1: position tuple(x, y) of the first icon to be removed\n    :param pos2: position tuple(x, y) of the second icon to be removed\n    :return: None\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.remove_icons((0, 0), (1, 0))\n    mc.board = [[' ', 'b', 'c', 'a'],\n                [' ', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    x1, y1 = pos1\n    x2, y2 = pos2\n    \n    # Check if positions are within bounds\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    \n    if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n        return\n    if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n        return\n    \n    # Remove the icons by setting them to space\n    self.board[x1][y1] = ' '\n    self.board[x2][y2] = ' '\n    \n    return None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 2677,
+        "cached_tokens": 0,
+        "completion_tokens": 846,
+        "reasoning_tokens": 381,
+        "cost": 0.000333295
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "It removes any two in-bounds cells, even if they contain different icons or have no valid connecting path, so it does not ensure the icons are connected as the docstring requires. Check `self.is_valid_move(pos1, pos2)` before clearing either cell.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "It removes any two in-bounds cells, even if they contain different icons or have no valid connecting path, so it does not ensure the icons are connected as the docstring requires. Check `self.is_valid_move(pos1, pos2)` before clearing either cell.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 3042,
+            "cached_tokens": 0,
+            "completion_tokens": 202,
+            "reasoning_tokens": 129,
+            "cost": 0.0004052
+          }
+        ],
+        "prompt_tokens": 3042,
+        "cached_tokens": 0,
+        "completion_tokens": 202,
+        "reasoning_tokens": 129,
+        "cost": 0.0004052
+      },
+      "revision": {
+        "code": "def remove_icons(self, pos1, pos2):\n    \"\"\"\n    remove the connected icons on the game board\n    :param pos1: position tuple(x, y) of the first icon to be removed\n    :param pos2: position tuple(x, y) of the second icon to be removed\n    :return: None\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.remove_icons((0, 0), (1, 0))\n    mc.board = [[' ', 'b', 'c', 'a'],\n                [' ', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    # Check if the move is valid (icons must be connected)\n    if not self.is_valid_move(pos1, pos2):\n        return\n\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    # Remove the icons by setting them to space\n    self.board[x1][y1] = ' '\n    self.board[x2][y2] = ' '\n\n    return None",
+        "valid": true,
+        "reply": "```python\ndef remove_icons(self, pos1, pos2):\n    \"\"\"\n    remove the connected icons on the game board\n    :param pos1: position tuple(x, y) of the first icon to be removed\n    :param pos2: position tuple(x, y) of the second icon to be removed\n    :return: None\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.remove_icons((0, 0), (1, 0))\n    mc.board = [[' ', 'b', 'c', 'a'],\n                [' ', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    # Check if the move is valid (icons must be connected)\n    if not self.is_valid_move(pos1, pos2):\n        return\n    \n    x1, y1 = pos1\n    x2, y2 = pos2\n    \n    # Remove the icons by setting them to space\n    self.board[x1][y1] = ' '\n    self.board[x2][y2] = ' '\n    \n    return None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 3152,
+        "cached_tokens": 2624,
+        "completion_tokens": 736,
+        "reasoning_tokens": 335,
+        "cost": 0.000337616
+      },
+      "final_code": "def remove_icons(self, pos1, pos2):\n    \"\"\"\n    remove the connected icons on the game board\n    :param pos1: position tuple(x, y) of the first icon to be removed\n    :param pos2: position tuple(x, y) of the second icon to be removed\n    :return: None\n    >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n    mc.board = [['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    >>> mc.remove_icons((0, 0), (1, 0))\n    mc.board = [[' ', 'b', 'c', 'a'],\n                [' ', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a'],\n                ['a', 'b', 'c', 'a']]\n    \"\"\"\n    # Check if the move is valid (icons must be connected)\n    if not self.is_valid_move(pos1, pos2):\n        return\n\n    x1, y1 = pos1\n    x2, y2 = pos2\n\n    # Remove the icons by setting them to space\n    self.board[x1][y1] = ' '\n    self.board[x2][y2] = ' '\n\n    return None",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "is_game_over",
+      "first": {
+        "code": "def is_game_over(self):\n    \"\"\"\n    Check if the game is over (i.e., if there are no more icons on the game board)\n    :return: True or False ,representing whether the game is over\n    >>> mc = MahjongConnect([4, 4] ['a', 'b', 'c'])\n    >>> mc.board = [[' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' ']]\n    >>> mc.is_game_over()\n    True\n    \"\"\"\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    for row in range(num_rows):\n        for col in range(num_cols):\n            if self.board[row][col] != ' ':\n                return False\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef is_game_over(self):\n    \"\"\"\n    Check if the game is over (i.e., if there are no more icons on the game board)\n    :return: True or False ,representing whether the game is over\n    >>> mc = MahjongConnect([4, 4] ['a', 'b', 'c'])\n    >>> mc.board = [[' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' ']]\n    >>> mc.is_game_over()\n    True\n    \"\"\"\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n    \n    for row in range(num_rows):\n        for col in range(num_cols):\n            if self.board[row][col] != ' ':\n                return False\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 3002,
+        "cached_tokens": 0,
+        "completion_tokens": 680,
+        "reasoning_tokens": 439,
+        "cost": 0.00034017
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method checks every cell in the board dimensions and returns False as soon as it finds a non-empty cell; otherwise it returns True. This matches the class\u2019s convention of marking removed cells with a space (`' '`).",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method checks every cell in the board dimensions and returns False as soon as it finds a non-empty cell; otherwise it returns True. This matches the class\u2019s convention of marking removed cells with a space (`' '`).",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 3176,
+            "cached_tokens": 0,
+            "completion_tokens": 783,
+            "reasoning_tokens": 720,
+            "cost": 0.0007091
+          }
+        ],
+        "prompt_tokens": 3176,
+        "cached_tokens": 0,
+        "completion_tokens": 783,
+        "reasoning_tokens": 720,
+        "cost": 0.0007091
+      },
+      "revision": null,
+      "final_code": "def is_game_over(self):\n    \"\"\"\n    Check if the game is over (i.e., if there are no more icons on the game board)\n    :return: True or False ,representing whether the game is over\n    >>> mc = MahjongConnect([4, 4] ['a', 'b', 'c'])\n    >>> mc.board = [[' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' '],\n                    [' ', ' ', ' ', ' ']]\n    >>> mc.is_game_over()\n    True\n    \"\"\"\n    num_rows = self.BOARD_SIZE[0]\n    num_cols = self.BOARD_SIZE[1]\n\n    for row in range(num_rows):\n        for col in range(num_cols):\n            if self.board[row][col] != ' ':\n                return False\n\n    return True",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "MahjongConnectTestCreateBoard": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTestIsValidMove": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTestHasPath": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 3,
+      "errors": 0,
+      "passed": false
+    },
+    "MahjongConnectTestRemoveIcons": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTestIsGameOver": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "MahjongConnectTestCreateBoard": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTestIsValidMove": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTestHasPath": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 3,
+      "errors": 0,
+      "passed": false
+    },
+    "MahjongConnectTestRemoveIcons": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTestIsGameOver": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "MahjongConnectTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "import random\n\nclass MahjongConnect: \n    def __init__(self, BOARD_SIZE, ICONS):\n        \"\"\"\n        initialize the board size and the icon list, create the game board\n        :param BOARD_SIZE: list of two integer numbers, representing the number of rows and columns of the game board\n        :param ICONS: list of string, representing the icons\n        >>>mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.BOARD_SIZE = [4, 4]\n        mc.ICONS = ['a', 'b', 'c']\n        mc.board = mc.create_board()\n        \"\"\"\n        self.BOARD_SIZE = BOARD_SIZE\n        self.ICONS = ICONS\n        self.board = self.create_board()\n\n    def create_board(self):\n        \"\"\"\n        create the game board with the given board size and icons\n        :return: 2-dimensional list, the game board\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        >>> mc.create_board()\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        \"\"\"\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n        board = []\n\n        # Create one row\n        first_row = []\n        for i in range(num_cols):\n            first_row.append(self.ICONS[i % len(self.ICONS)])\n\n        # Duplicate the first row for each row\n        for _ in range(num_rows):\n            board.append(first_row[:])\n\n        return board\n\n    def is_valid_move(self, pos1, pos2):\n        \"\"\"\n        check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n        :param pos1: position tuple(x, y) of the first icon\n        :param pos2: position tuple(x, y) of the second icon\n        :return:True or False ,representing whether the move of two icons is valid\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        >>> mc.is_valid_move((0, 0), (1, 0))\n        True\n        \"\"\"\n        x1, y1 = pos1\n        x2, y2 = pos2\n\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n\n        # Check if positions are within bounds\n        if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n            return False\n        if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n            return False\n\n        # Check if positions are the same\n        if pos1 == pos2:\n            return False\n\n        # Get the icons at these positions\n        icon1 = self.board[x1][y1]\n        icon2 = self.board[x2][y2]\n\n        # Both positions must have non-empty icons with the same value\n        if icon1 == '' or icon2 == '' or icon1 != icon2:\n            return False\n\n        # Check if there is a valid path between the two positions\n        return self.has_path(pos1, pos2)\n\n    def has_path(self, pos1, pos2):\n        \"\"\"\n        check if there is a path between two icons\n        :param pos1: position tuple(x, y) of the first icon\n        :param pos2: position tuple(x, y) of the second icon\n        :return: True or False ,representing whether there is a path between the two icons\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        >>> mc.has_path((0, 0), (1, 0))\n        True\n        \"\"\"\n        x1, y1 = pos1\n        x2, y2 = pos2\n\n        # Direct horizontal path (same row)\n        if x1 == x2:\n            start, end = min(y1, y2) + 1, max(y1, y2) - 1\n            for c in range(start, end + 1):\n                if self.board[x1][c] != ' ':\n                    return False\n            return True\n\n        # Direct vertical path (same column)\n        if y1 == y2:\n            start, end = min(x1, x2) + 1, max(x1, x2) - 1\n            for r in range(start, end + 1):\n                if self.board[r][y1] != ' ':\n                    return False\n            return True\n\n        # L-shaped path - two possible corners\n        # Corner 1: (x1, y2) - horizontal then vertical\n        can_pass_corner1_x = True\n        if x1 != x2:\n            for r in range(min(x1, x2) + 1, max(x1, x2)):\n                if self.board[r][y2] != ' ':\n                    can_pass_corner1_x = False\n                    break\n        can_pass_corner1_y = True\n        if y1 != y2:\n            for c in range(min(y1, y2) + 1, max(y1, y2)):\n                if self.board[x1][c] != ' ':\n                    can_pass_corner1_y = False\n                    break\n        if can_pass_corner1_x and can_pass_corner1_y:\n            return True\n\n        # Corner 2: (x2, y1) - vertical then horizontal\n        can_pass_corner2_x = True\n        if x1 != x2:\n            for r in range(min(x1, x2) + 1, max(x1, x2)):\n                if self.board[r][y1] != ' ':\n                    can_pass_corner2_x = False\n                    break\n        can_pass_corner2_y = True\n        if y1 != y2:\n            for c in range(min(y1, y2) + 1, max(y1, y2)):\n                if self.board[x2][c] != ' ':\n                    can_pass_corner2_y = False\n                    break\n        if can_pass_corner2_x and can_pass_corner2_y:\n            return True\n\n        return False\n\n    def remove_icons(self, pos1, pos2):\n        \"\"\"\n        remove the connected icons on the game board\n        :param pos1: position tuple(x, y) of the first icon to be removed\n        :param pos2: position tuple(x, y) of the second icon to be removed\n        :return: None\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        >>> mc.remove_icons((0, 0), (1, 0))\n        mc.board = [[' ', 'b', 'c', 'a'],\n                    [' ', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        \"\"\"\n        x1, y1 = pos1\n        x2, y2 = pos2\n\n        # Check if positions are within bounds\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n\n        if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n            return\n        if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n            return\n\n        # Remove the icons by setting them to space\n        self.board[x1][y1] = ' '\n        self.board[x2][y2] = ' '\n\n        return None\n\n    def is_game_over(self):\n        \"\"\"\n        Check if the game is over (i.e., if there are no more icons on the game board)\n        :return: True or False ,representing whether the game is over\n        >>> mc = MahjongConnect([4, 4] ['a', 'b', 'c'])\n        >>> mc.board = [[' ', ' ', ' ', ' '],\n                        [' ', ' ', ' ', ' '],\n                        [' ', ' ', ' ', ' '],\n                        [' ', ' ', ' ', ' ']]\n        >>> mc.is_game_over()\n        True\n        \"\"\"\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n\n        for row in range(num_rows):\n            for col in range(num_cols):\n                if self.board[row][col] != ' ':\n                    return False\n\n        return True\n",
+  "source": "import random\n\nclass MahjongConnect: \n    def __init__(self, BOARD_SIZE, ICONS):\n        \"\"\"\n        initialize the board size and the icon list, create the game board\n        :param BOARD_SIZE: list of two integer numbers, representing the number of rows and columns of the game board\n        :param ICONS: list of string, representing the icons\n        >>>mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.BOARD_SIZE = [4, 4]\n        mc.ICONS = ['a', 'b', 'c']\n        mc.board = mc.create_board()\n        \"\"\"\n        self.BOARD_SIZE = BOARD_SIZE\n        self.ICONS = ICONS\n        self.board = self.create_board()\n\n    def create_board(self):\n        \"\"\"\n        create the game board with the given board size and icons\n        :return: 2-dimensional list, the game board\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        >>> mc.create_board()\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        \"\"\"\n        if not self.ICONS:\n            raise ValueError(\"ICONS list cannot be empty\")\n\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n\n        first_row = []\n        for i in range(num_cols):\n            first_row.append(self.ICONS[i % len(self.ICONS)])\n\n        board = [first_row[:] for _ in range(num_rows)]\n\n        return board\n\n    def is_valid_move(self, pos1, pos2):\n        \"\"\"\n        check if the move of two icons is valid (i.e. positions are within the game board range, the two positions are not the same, the two positions have the same icon, and there is a valid path between the two positions)\n        :param pos1: position tuple(x, y) of the first icon\n        :param pos2: position tuple(x, y) of the second icon\n        :return:True or False ,representing whether the move of two icons is valid\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        >>> mc.is_valid_move((0, 0), (1, 0))\n        True\n        \"\"\"\n        x1, y1 = pos1\n        x2, y2 = pos2\n\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n\n        # Check if positions are within bounds\n        if not (0 <= x1 < num_rows and 0 <= y1 < num_cols):\n            return False\n        if not (0 <= x2 < num_rows and 0 <= y2 < num_cols):\n            return False\n\n        # Check if positions are the same\n        if pos1 == pos2:\n            return False\n\n        # Get the icons at these positions\n        icon1 = self.board[x1][y1]\n        icon2 = self.board[x2][y2]\n\n        # Both positions must have non-empty icons with the same value\n        # Reject both empty string '' and space ' ' (empty cell indicator)\n        if icon1 == ' ' or icon2 == ' ' or icon1 != icon2:\n            return False\n\n        # Check if there is a valid path between the two positions\n        return self.has_path(pos1, pos2)\n\n    def has_path(self, pos1, pos2):\n        \"\"\"\n        check if there is a path between two icons\n        :param pos1: position tuple(x, y) of the first icon\n        :param pos2: position tuple(x, y) of the second icon\n        :return: True or False ,representing whether there is a path between the two icons\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        >>> mc.has_path((0, 0), (1, 0))\n        True\n        \"\"\"\n        x1, y1 = pos1\n        x2, y2 = pos2\n\n        # Direct horizontal path (same row)\n        if x1 == x2:\n            start, end = min(y1, y2) + 1, max(y1, y2) - 1\n            for c in range(start, end + 1):\n                if self.board[x1][c] != ' ':\n                    return False\n            return True\n\n        # Direct vertical path (same column)\n        if y1 == y2:\n            start, end = min(x1, x2) + 1, max(x1, x2) - 1\n            for r in range(start, end + 1):\n                if self.board[r][y1] != ' ':\n                    return False\n            return True\n\n        # L-shaped path - two possible corners\n        # Corner 1: (x1, y2) - horizontal then vertical\n        can_pass_corner1_x = True\n        if x1 != x2:\n            for r in range(min(x1, x2) + 1, max(x1, x2)):\n                if self.board[r][y2] != ' ':\n                    can_pass_corner1_x = False\n                    break\n        can_pass_corner1_y = True\n        if y1 != y2:\n            for c in range(min(y1, y2) + 1, max(y1, y2)):\n                if self.board[x1][c] != ' ':\n                    can_pass_corner1_y = False\n                    break\n        if can_pass_corner1_x and can_pass_corner1_y:\n            return True\n\n        # Corner 2: (x2, y1) - vertical then horizontal\n        can_pass_corner2_x = True\n        if x1 != x2:\n            for r in range(min(x1, x2) + 1, max(x1, x2)):\n                if self.board[r][y1] != ' ':\n                    can_pass_corner2_x = False\n                    break\n        can_pass_corner2_y = True\n        if y1 != y2:\n            for c in range(min(y1, y2) + 1, max(y1, y2)):\n                if self.board[x2][c] != ' ':\n                    can_pass_corner2_y = False\n                    break\n        if can_pass_corner2_x and can_pass_corner2_y:\n            return True\n\n        return False\n\n    def remove_icons(self, pos1, pos2):\n        \"\"\"\n        remove the connected icons on the game board\n        :param pos1: position tuple(x, y) of the first icon to be removed\n        :param pos2: position tuple(x, y) of the second icon to be removed\n        :return: None\n        >>> mc = MahjongConnect([4, 4], ['a', 'b', 'c'])\n        mc.board = [['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        >>> mc.remove_icons((0, 0), (1, 0))\n        mc.board = [[' ', 'b', 'c', 'a'],\n                    [' ', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a'],\n                    ['a', 'b', 'c', 'a']]\n        \"\"\"\n        # Check if the move is valid (icons must be connected)\n        if not self.is_valid_move(pos1, pos2):\n            return\n\n        x1, y1 = pos1\n        x2, y2 = pos2\n\n        # Remove the icons by setting them to space\n        self.board[x1][y1] = ' '\n        self.board[x2][y2] = ' '\n\n        return None\n\n    def is_game_over(self):\n        \"\"\"\n        Check if the game is over (i.e., if there are no more icons on the game board)\n        :return: True or False ,representing whether the game is over\n        >>> mc = MahjongConnect([4, 4] ['a', 'b', 'c'])\n        >>> mc.board = [[' ', ' ', ' ', ' '],\n                        [' ', ' ', ' ', ' '],\n                        [' ', ' ', ' ', ' '],\n                        [' ', ' ', ' ', ' ']]\n        >>> mc.is_game_over()\n        True\n        \"\"\"\n        num_rows = self.BOARD_SIZE[0]\n        num_cols = self.BOARD_SIZE[1]\n\n        for row in range(num_rows):\n            for col in range(num_cols):\n                if self.board[row][col] != ' ':\n                    return False\n\n        return True\n"
+}

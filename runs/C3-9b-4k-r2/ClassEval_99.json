@@ -1,0 +1,319 @@
+{
+  "task_id": "ClassEval_99",
+  "class_name": "ZipFileProcessor",
+  "setup": "C3",
+  "name": "C3-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r2",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "read_zip_file",
+      "first": {
+        "code": "def read_zip_file(self):\n    \"\"\"\n    Get open file object\n    :return:If successful, returns the open file object; otherwise, returns None\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> file = zfp.read_zip_file()\n    \"\"\"\n    try:\n        return zipfile.ZipFile(self.file_name, 'r')\n    except Exception:\n        return None",
+        "valid": true,
+        "reply": "```python\ndef read_zip_file(self):\n    \"\"\"\n    Get open file object\n    :return:If successful, returns the open file object; otherwise, returns None\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> file = zfp.read_zip_file()\n    \"\"\"\n    try:\n        return zipfile.ZipFile(self.file_name, 'r')\n    except Exception:\n        return None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 579,
+        "cached_tokens": 0,
+        "completion_tokens": 660,
+        "reasoning_tokens": 633,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method opens `self.file_name` as a `ZipFile` in read mode and returns that open archive object; if opening fails, it returns `None`, as documented.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method opens `self.file_name` as a `ZipFile` in read mode and returns that open archive object; if opening fails, it returns `None`, as documented.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 771,
+            "cached_tokens": 0,
+            "completion_tokens": 161,
+            "reasoning_tokens": 107,
+            "cost": 0.00015760000000000004
+          }
+        ],
+        "prompt_tokens": 771,
+        "cached_tokens": 0,
+        "completion_tokens": 161,
+        "reasoning_tokens": 107,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "revision": null,
+      "final_code": "def read_zip_file(self):\n    \"\"\"\n    Get open file object\n    :return:If successful, returns the open file object; otherwise, returns None\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> file = zfp.read_zip_file()\n    \"\"\"\n    try:\n        return zipfile.ZipFile(self.file_name, 'r')\n    except Exception:\n        return None",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "extract_all",
+      "first": {
+        "code": "def extract_all(self, output_path):\n    \"\"\"\n    Extract all zip files and place them in the specified path\n    :param output_path: string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_all(\"result/aaa\")\n    \"\"\"\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extractall(output_path)\n        zip_file.close()\n        return True\n    except Exception:\n        return False",
+        "valid": true,
+        "reply": "```python\ndef extract_all(self, output_path):\n    \"\"\"\n    Extract all zip files and place them in the specified path\n    :param output_path: string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_all(\"result/aaa\")\n    \"\"\"\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extractall(output_path)\n        zip_file.close()\n        return True\n    except Exception:\n        return False\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 677,
+        "cached_tokens": 0,
+        "completion_tokens": 758,
+        "reasoning_tokens": 666,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "If directory creation or extraction raises, the exception handler returns `False` without closing the opened ZIP file, leaking its handle. Close the archive in a `finally` block so it is closed on both success and failure.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "If directory creation or extraction raises, the exception handler returns `False` without closing the opened ZIP file, leaking its handle. Close the archive in a `finally` block so it is closed on both success and failure.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 977,
+            "cached_tokens": 0,
+            "completion_tokens": 311,
+            "reasoning_tokens": 248,
+            "cost": 0.0002532
+          }
+        ],
+        "prompt_tokens": 977,
+        "cached_tokens": 0,
+        "completion_tokens": 311,
+        "reasoning_tokens": 248,
+        "cost": 0.0002532
+      },
+      "revision": {
+        "code": "def extract_all(self, output_path):\n    \"\"\"\n    Extract all zip files and place them in the specified path\n    :param output_path: string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_all(\"result/aaa\")\n    \"\"\"\n    zip_file = None\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extractall(output_path)\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+        "valid": true,
+        "reply": "```python\ndef extract_all(self, output_path):\n    \"\"\"\n    Extract all zip files and place them in the specified path\n    :param output_path: string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_all(\"result/aaa\")\n    \"\"\"\n    zip_file = None\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extractall(output_path)\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 918,
+        "cached_tokens": 0,
+        "completion_tokens": 252,
+        "reasoning_tokens": 90,
+        "cost": 0.000106938
+      },
+      "final_code": "def extract_all(self, output_path):\n    \"\"\"\n    Extract all zip files and place them in the specified path\n    :param output_path: string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_all(\"result/aaa\")\n    \"\"\"\n    zip_file = None\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extractall(output_path)\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "extract_file",
+      "first": {
+        "code": "def extract_file(self, file_name, output_path):\n    \"\"\"\n    Extract the file with the specified name from the zip file and place it in the specified path\n    :param file_name:string, The name of the file to be uncompressed\n    :param output_path:string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_file(\"bbb.txt\", \"result/aaa\")\n    \"\"\"\n    zip_file = None\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extract(file_name, output_path)\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+        "valid": true,
+        "reply": "```python\ndef extract_file(self, file_name, output_path):\n    \"\"\"\n    Extract the file with the specified name from the zip file and place it in the specified path\n    :param file_name:string, The name of the file to be uncompressed\n    :param output_path:string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_file(\"bbb.txt\", \"result/aaa\")\n    \"\"\"\n    zip_file = None\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extract(file_name, output_path)\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 849,
+        "cached_tokens": 0,
+        "completion_tokens": 3177,
+        "reasoning_tokens": 3149,
+        "cost": 0.000458061
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns `False` if the archive cannot be opened or extraction fails, creates the destination directory, and closes the archive in `finally` on every path. It returns `True` after successfully extracting the requested member.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns `False` if the archive cannot be opened or extraction fails, creates the destination directory, and closes the archive in `finally` on every path. It returns `True` after successfully extracting the requested member.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1252,
+            "cached_tokens": 0,
+            "completion_tokens": 182,
+            "reasoning_tokens": 119,
+            "cost": 0.0002162
+          }
+        ],
+        "prompt_tokens": 1252,
+        "cached_tokens": 0,
+        "completion_tokens": 182,
+        "reasoning_tokens": 119,
+        "cost": 0.0002162
+      },
+      "revision": null,
+      "final_code": "def extract_file(self, file_name, output_path):\n    \"\"\"\n    Extract the file with the specified name from the zip file and place it in the specified path\n    :param file_name:string, The name of the file to be uncompressed\n    :param output_path:string, The location of the extracted file\n    :return: True or False, representing whether the extraction operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.extract_file(\"bbb.txt\", \"result/aaa\")\n    \"\"\"\n    zip_file = None\n    try:\n        zip_file = self.read_zip_file()\n        if zip_file is None:\n            return False\n\n        import os\n        os.makedirs(output_path, exist_ok=True)\n\n        zip_file.extract(file_name, output_path)\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "create_zip_file",
+      "first": {
+        "code": "def create_zip_file(self, files, output_file_name):\n    \"\"\"\n    Compress the specified file list into a zip file and place it in the specified path\n    :param files:list of string, List of files to compress\n    :param output_file_name: string, Specified output path\n    :return:True or False, representing whether the compression operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n    \"\"\"\n    zip_file = None\n    try:\n        import os\n\n        # Ensure the output directory exists\n        output_dir = os.path.dirname(output_file_name)\n        if output_dir:\n            os.makedirs(output_dir, exist_ok=True)\n\n        # Open the zip file\n        zip_file = zipfile.ZipFile(output_file_name, 'w')\n\n        # Add each file to the zip\n        for file_path in files:\n            if os.path.exists(file_path):\n                # Get the base filename to include in the archive\n                arcname = os.path.basename(file_path)\n                zip_file.write(file_path, arcname)\n\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+        "valid": true,
+        "reply": "```python\ndef create_zip_file(self, files, output_file_name):\n    \"\"\"\n    Compress the specified file list into a zip file and place it in the specified path\n    :param files:list of string, List of files to compress\n    :param output_file_name: string, Specified output path\n    :return:True or False, representing whether the compression operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n    \"\"\"\n    zip_file = None\n    try:\n        import os\n        \n        # Ensure the output directory exists\n        output_dir = os.path.dirname(output_file_name)\n        if output_dir:\n            os.makedirs(output_dir, exist_ok=True)\n        \n        # Open the zip file\n        zip_file = zipfile.ZipFile(output_file_name, 'w')\n        \n        # Add each file to the zip\n        for file_path in files:\n            if os.path.exists(file_path):\n                # Get the base filename to include in the archive\n                arcname = os.path.basename(file_path)\n                zip_file.write(file_path, arcname)\n        \n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1053,
+        "cached_tokens": 0,
+        "completion_tokens": 877,
+        "reasoning_tokens": 689,
+        "cost": 0.000194393
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method silently skips any path in `files` that does not exist, then returns `True`, even though it has not compressed the specified list. It should treat a missing input as failure (and return `False`) rather than report success.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method silently skips any path in `files` that does not exist, then returns `True`, even though it has not compressed the specified list. It should treat a missing input as failure (and return `False`) rather than report success.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1574,
+            "cached_tokens": 0,
+            "completion_tokens": 156,
+            "reasoning_tokens": 88,
+            "cost": 0.0002354
+          }
+        ],
+        "prompt_tokens": 1574,
+        "cached_tokens": 0,
+        "completion_tokens": 156,
+        "reasoning_tokens": 88,
+        "cost": 0.0002354
+      },
+      "revision": {
+        "code": "def create_zip_file(self, files, output_file_name):\n    \"\"\"\n    Compress the specified file list into a zip file and place it in the specified path\n    :param files:list of string, List of files to compress\n    :param output_file_name: string, Specified output path\n    :return:True or False, representing whether the compression operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n    \"\"\"\n    zip_file = None\n    try:\n        import os\n\n        # Ensure the output directory exists\n        output_dir = os.path.dirname(output_file_name)\n        if output_dir:\n            os.makedirs(output_dir, exist_ok=True)\n\n        # Check all files exist first\n        for file_path in files:\n            if not os.path.exists(file_path):\n                return False\n\n        # Open the zip file\n        zip_file = zipfile.ZipFile(output_file_name, 'w')\n\n        # Add each file to the zip\n        for file_path in files:\n            if os.path.exists(file_path):\n                # Get the base filename to include in the archive\n                arcname = os.path.basename(file_path)\n                zip_file.write(file_path, arcname)\n\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+        "valid": true,
+        "reply": "```python\ndef create_zip_file(self, files, output_file_name):\n    \"\"\"\n    Compress the specified file list into a zip file and place it in the specified path\n    :param files:list of string, List of files to compress\n    :param output_file_name: string, Specified output path\n    :return:True or False, representing whether the compression operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n    \"\"\"\n    zip_file = None\n    try:\n        import os\n        \n        # Ensure the output directory exists\n        output_dir = os.path.dirname(output_file_name)\n        if output_dir:\n            os.makedirs(output_dir, exist_ok=True)\n        \n        # Check all files exist first\n        for file_path in files:\n            if not os.path.exists(file_path):\n                return False\n        \n        # Open the zip file\n        zip_file = zipfile.ZipFile(output_file_name, 'w')\n        \n        # Add each file to the zip\n        for file_path in files:\n            if os.path.exists(file_path):\n                # Get the base filename to include in the archive\n                arcname = os.path.basename(file_path)\n                zip_file.write(file_path, arcname)\n        \n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1437,
+        "cached_tokens": 1024,
+        "completion_tokens": 414,
+        "reasoning_tokens": 100,
+        "cost": 0.000161587
+      },
+      "final_code": "def create_zip_file(self, files, output_file_name):\n    \"\"\"\n    Compress the specified file list into a zip file and place it in the specified path\n    :param files:list of string, List of files to compress\n    :param output_file_name: string, Specified output path\n    :return:True or False, representing whether the compression operation was successful\n    >>> zfp = ZipFileProcessor(\"aaa.zip\")\n    >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n    \"\"\"\n    zip_file = None\n    try:\n        import os\n\n        # Ensure the output directory exists\n        output_dir = os.path.dirname(output_file_name)\n        if output_dir:\n            os.makedirs(output_dir, exist_ok=True)\n\n        # Check all files exist first\n        for file_path in files:\n            if not os.path.exists(file_path):\n                return False\n\n        # Open the zip file\n        zip_file = zipfile.ZipFile(output_file_name, 'w')\n\n        # Add each file to the zip\n        for file_path in files:\n            if os.path.exists(file_path):\n                # Get the base filename to include in the archive\n                arcname = os.path.basename(file_path)\n                zip_file.write(file_path, arcname)\n\n        return True\n    except Exception:\n        return False\n    finally:\n        if zip_file is not None:\n            zip_file.close()",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "ZipFileProcessorTestReadZipFile": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTestExtractAll": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTestExtractFile": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTestCreateZipFile": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "ZipFileProcessorTestReadZipFile": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTestExtractAll": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTestExtractFile": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTestCreateZipFile": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ZipFileProcessorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "import zipfile\n\nclass ZipFileProcessor: \n    def __init__(self, file_name):\n        \"\"\"\n        Initialize file name\n        :param file_name:string\n        \"\"\"\n        self.file_name = file_name\n\n    def read_zip_file(self):\n        \"\"\"\n        Get open file object\n        :return:If successful, returns the open file object; otherwise, returns None\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> file = zfp.read_zip_file()\n        \"\"\"\n        try:\n            return zipfile.ZipFile(self.file_name, 'r')\n        except Exception:\n            return None\n\n    def extract_all(self, output_path):\n        \"\"\"\n        Extract all zip files and place them in the specified path\n        :param output_path: string, The location of the extracted file\n        :return: True or False, representing whether the extraction operation was successful\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> zfp.extract_all(\"result/aaa\")\n        \"\"\"\n        try:\n            zip_file = self.read_zip_file()\n            if zip_file is None:\n                return False\n\n            import os\n            os.makedirs(output_path, exist_ok=True)\n\n            zip_file.extractall(output_path)\n            zip_file.close()\n            return True\n        except Exception:\n            return False\n\n    def extract_file(self, file_name, output_path):\n        \"\"\"\n        Extract the file with the specified name from the zip file and place it in the specified path\n        :param file_name:string, The name of the file to be uncompressed\n        :param output_path:string, The location of the extracted file\n        :return: True or False, representing whether the extraction operation was successful\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> zfp.extract_file(\"bbb.txt\", \"result/aaa\")\n        \"\"\"\n        zip_file = None\n        try:\n            zip_file = self.read_zip_file()\n            if zip_file is None:\n                return False\n\n            import os\n            os.makedirs(output_path, exist_ok=True)\n\n            zip_file.extract(file_name, output_path)\n            return True\n        except Exception:\n            return False\n        finally:\n            if zip_file is not None:\n                zip_file.close()\n\n    def create_zip_file(self, files, output_file_name):\n        \"\"\"\n        Compress the specified file list into a zip file and place it in the specified path\n        :param files:list of string, List of files to compress\n        :param output_file_name: string, Specified output path\n        :return:True or False, representing whether the compression operation was successful\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n        \"\"\"\n        zip_file = None\n        try:\n            import os\n\n            # Ensure the output directory exists\n            output_dir = os.path.dirname(output_file_name)\n            if output_dir:\n                os.makedirs(output_dir, exist_ok=True)\n\n            # Open the zip file\n            zip_file = zipfile.ZipFile(output_file_name, 'w')\n\n            # Add each file to the zip\n            for file_path in files:\n                if os.path.exists(file_path):\n                    # Get the base filename to include in the archive\n                    arcname = os.path.basename(file_path)\n                    zip_file.write(file_path, arcname)\n\n            return True\n        except Exception:\n            return False\n        finally:\n            if zip_file is not None:\n                zip_file.close()\n",
+  "source": "import zipfile\n\nclass ZipFileProcessor: \n    def __init__(self, file_name):\n        \"\"\"\n        Initialize file name\n        :param file_name:string\n        \"\"\"\n        self.file_name = file_name\n\n    def read_zip_file(self):\n        \"\"\"\n        Get open file object\n        :return:If successful, returns the open file object; otherwise, returns None\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> file = zfp.read_zip_file()\n        \"\"\"\n        try:\n            return zipfile.ZipFile(self.file_name, 'r')\n        except Exception:\n            return None\n\n    def extract_all(self, output_path):\n        \"\"\"\n        Extract all zip files and place them in the specified path\n        :param output_path: string, The location of the extracted file\n        :return: True or False, representing whether the extraction operation was successful\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> zfp.extract_all(\"result/aaa\")\n        \"\"\"\n        zip_file = None\n        try:\n            zip_file = self.read_zip_file()\n            if zip_file is None:\n                return False\n\n            import os\n            os.makedirs(output_path, exist_ok=True)\n\n            zip_file.extractall(output_path)\n            return True\n        except Exception:\n            return False\n        finally:\n            if zip_file is not None:\n                zip_file.close()\n\n    def extract_file(self, file_name, output_path):\n        \"\"\"\n        Extract the file with the specified name from the zip file and place it in the specified path\n        :param file_name:string, The name of the file to be uncompressed\n        :param output_path:string, The location of the extracted file\n        :return: True or False, representing whether the extraction operation was successful\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> zfp.extract_file(\"bbb.txt\", \"result/aaa\")\n        \"\"\"\n        zip_file = None\n        try:\n            zip_file = self.read_zip_file()\n            if zip_file is None:\n                return False\n\n            import os\n            os.makedirs(output_path, exist_ok=True)\n\n            zip_file.extract(file_name, output_path)\n            return True\n        except Exception:\n            return False\n        finally:\n            if zip_file is not None:\n                zip_file.close()\n\n    def create_zip_file(self, files, output_file_name):\n        \"\"\"\n        Compress the specified file list into a zip file and place it in the specified path\n        :param files:list of string, List of files to compress\n        :param output_file_name: string, Specified output path\n        :return:True or False, representing whether the compression operation was successful\n        >>> zfp = ZipFileProcessor(\"aaa.zip\")\n        >>> zfp.create_zip_file([\"bbb.txt\", \"ccc,txt\", \"ddd.txt\"], \"output/bcd\")\n        \"\"\"\n        zip_file = None\n        try:\n            import os\n\n            # Ensure the output directory exists\n            output_dir = os.path.dirname(output_file_name)\n            if output_dir:\n                os.makedirs(output_dir, exist_ok=True)\n\n            # Check all files exist first\n            for file_path in files:\n                if not os.path.exists(file_path):\n                    return False\n\n            # Open the zip file\n            zip_file = zipfile.ZipFile(output_file_name, 'w')\n\n            # Add each file to the zip\n            for file_path in files:\n                if os.path.exists(file_path):\n                    # Get the base filename to include in the archive\n                    arcname = os.path.basename(file_path)\n                    zip_file.write(file_path, arcname)\n\n            return True\n        except Exception:\n            return False\n        finally:\n            if zip_file is not None:\n                zip_file.close()\n"
+}

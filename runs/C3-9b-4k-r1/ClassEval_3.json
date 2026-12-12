@@ -1,0 +1,352 @@
+{
+  "task_id": "ClassEval_3",
+  "class_name": "ArrangementCalculator",
+  "setup": "C3",
+  "name": "C3-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "factorial",
+      "first": {
+        "code": "@staticmethod\ndef factorial(n):\n    \"\"\"\n    Calculates the factorial of a given number.\n    :param n: int, the number to calculate the factorial.\n    :return: int, the factorial of the given number.\n    >>> ArrangementCalculator.factorial(4)\n    24\n\n    \"\"\"\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result",
+        "valid": true,
+        "reply": "```python\n    @staticmethod\n    def factorial(n):\n        \"\"\"\n        Calculates the factorial of a given number.\n        :param n: int, the number to calculate the factorial.\n        :return: int, the factorial of the given number.\n        >>> ArrangementCalculator.factorial(4)\n        24\n\n        \"\"\"\n        result = 1\n        for i in range(1, n + 1):\n            result *= i\n        return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 835,
+        "cached_tokens": 0,
+        "completion_tokens": 732,
+        "reasoning_tokens": 552,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "For a negative integer `n`, the loop runs zero times and returns `1`, although factorial is undefined for negative integers. Reject negative inputs (for example, raise `ValueError`) to avoid returning a misleading result.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "For a negative integer `n`, the loop runs zero times and returns `1`, although factorial is undefined for negative integers. Reject negative inputs (for example, raise `ValueError`) to avoid returning a misleading result.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1002,
+            "cached_tokens": 0,
+            "completion_tokens": 319,
+            "reasoning_tokens": 256,
+            "cost": 0.00025969999999999997
+          }
+        ],
+        "prompt_tokens": 1002,
+        "cached_tokens": 0,
+        "completion_tokens": 319,
+        "reasoning_tokens": 256,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef factorial(n):\n    \"\"\"\n    Calculates the factorial of a given number.\n    :param n: int, the number to calculate the factorial.\n    :return: int, the factorial of the given number.\n    >>> ArrangementCalculator.factorial(4)\n    24\n    >>> import pytest; pytest.raises(ValueError, lambda: ArrangementCalculator.factorial(-1))\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative integers\")\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result",
+        "valid": true,
+        "reply": "```python\n    @staticmethod\n    def factorial(n):\n        \"\"\"\n        Calculates the factorial of a given number.\n        :param n: int, the number to calculate the factorial.\n        :return: int, the factorial of the given number.\n        >>> ArrangementCalculator.factorial(4)\n        24\n        >>> import pytest; pytest.raises(ValueError, lambda: ArrangementCalculator.factorial(-1))\n        \n        \"\"\"\n        if n < 0:\n            raise ValueError(\"Factorial is not defined for negative integers\")\n        result = 1\n        for i in range(1, n + 1):\n            result *= i\n        return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1023,
+        "cached_tokens": 0,
+        "completion_tokens": 203,
+        "reasoning_tokens": 69,
+        "cost": 0.00011233
+      },
+      "final_code": "@staticmethod\ndef factorial(n):\n    \"\"\"\n    Calculates the factorial of a given number.\n    :param n: int, the number to calculate the factorial.\n    :return: int, the factorial of the given number.\n    >>> ArrangementCalculator.factorial(4)\n    24\n    >>> import pytest; pytest.raises(ValueError, lambda: ArrangementCalculator.factorial(-1))\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative integers\")\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "count",
+      "first": {
+        "code": "@staticmethod\ndef count(n, m=None):\n    \"\"\"\n    Counts the number of arrangements by choosing m items from n items (permutations).\n    If m is not provided or n equals m, returns factorial(n).\n    :param n: int, the total number of items.\n    :param m: int, the number of items to be chosen (default=None).\n    :return: int, the count of arrangements.\n    >>> ArrangementCalculator.count(5, 3)\n    60\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if m is not None and m < 0:\n        raise ValueError(\"m must be non-negative\")\n\n    if m is None or m == n:\n        return ArrangementCalculator.factorial(n)\n\n    # P(n, m) = n! / (n-m)! = n * (n-1) * ... * (n-m+1)\n    result = 1\n    for i in range(m):\n        result *= (n - i)\n    return result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef count(n, m=None):\n    \"\"\"\n    Counts the number of arrangements by choosing m items from n items (permutations).\n    If m is not provided or n equals m, returns factorial(n).\n    :param n: int, the total number of items.\n    :param m: int, the number of items to be chosen (default=None).\n    :return: int, the count of arrangements.\n    >>> ArrangementCalculator.count(5, 3)\n    60\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if m is not None and m < 0:\n        raise ValueError(\"m must be non-negative\")\n    \n    if m is None or m == n:\n        return ArrangementCalculator.factorial(n)\n    \n    # P(n, m) = n! / (n-m)! = n * (n-1) * ... * (n-m+1)\n    result = 1\n    for i in range(m):\n        result *= (n - i)\n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 986,
+        "cached_tokens": 0,
+        "completion_tokens": 714,
+        "reasoning_tokens": 376,
+        "cost": 0.00017306
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method correctly handles negative inputs and computes the permutation count as the product of the successive available choices; when m > n, that product becomes 0, reflecting that no such selection is possible. It also correctly uses factorial(n) when m is omitted or equals n.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method correctly handles negative inputs and computes the permutation count as the product of the successive available choices; when m > n, that product becomes 0, reflecting that no such selection is possible. It also correctly uses factorial(n) when m is omitted or equals n.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1351,
+            "cached_tokens": 0,
+            "completion_tokens": 365,
+            "reasoning_tokens": 293,
+            "cost": 0.0003176
+          }
+        ],
+        "prompt_tokens": 1351,
+        "cached_tokens": 0,
+        "completion_tokens": 365,
+        "reasoning_tokens": 293,
+        "cost": 0.0003176
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef count(n, m=None):\n    \"\"\"\n    Counts the number of arrangements by choosing m items from n items (permutations).\n    If m is not provided or n equals m, returns factorial(n).\n    :param n: int, the total number of items.\n    :param m: int, the number of items to be chosen (default=None).\n    :return: int, the count of arrangements.\n    >>> ArrangementCalculator.count(5, 3)\n    60\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if m is not None and m < 0:\n        raise ValueError(\"m must be non-negative\")\n\n    if m is None or m == n:\n        return ArrangementCalculator.factorial(n)\n\n    # P(n, m) = n! / (n-m)! = n * (n-1) * ... * (n-m+1)\n    result = 1\n    for i in range(m):\n        result *= (n - i)\n    return result",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "count_all",
+      "first": {
+        "code": "@staticmethod\ndef count_all(n):\n    \"\"\"\n    Counts the total number of all possible arrangements by choosing at least 1 item and at most n items from n items.\n    :param n: int, the total number of items.\n    :return: int, the count of all arrangements.\n    >>> ArrangementCalculator.count_all(4)\n    64\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n\n    total = 0\n    for k in range(1, n + 1):\n        total += ArrangementCalculator.count(n, k)\n\n    return total",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef count_all(n):\n    \"\"\"\n    Counts the total number of all possible arrangements by choosing at least 1 item and at most n items from n items.\n    :param n: int, the total number of items.\n    :return: int, the count of all arrangements.\n    >>> ArrangementCalculator.count_all(4)\n    64\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    \n    total = 0\n    for k in range(1, n + 1):\n        total += ArrangementCalculator.count(n, k)\n    \n    return total\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1225,
+        "cached_tokens": 0,
+        "completion_tokens": 642,
+        "reasoning_tokens": 400,
+        "cost": 0.000184375
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method sums `count(n, k)` for every selection size from 1 through n, which gives the documented total; for n = 0, the empty loop correctly returns 0. It also rejects negative n, so the method is correct for non-negative integer inputs.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method sums `count(n, k)` for every selection size from 1 through n, which gives the documented total; for n = 0, the empty loop correctly returns 0. It also rejects negative n, so the method is correct for non-negative integer inputs.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1539,
+            "cached_tokens": 0,
+            "completion_tokens": 215,
+            "reasoning_tokens": 141,
+            "cost": 0.00026139999999999996
+          }
+        ],
+        "prompt_tokens": 1539,
+        "cached_tokens": 0,
+        "completion_tokens": 215,
+        "reasoning_tokens": 141,
+        "cost": 0.00026139999999999996
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef count_all(n):\n    \"\"\"\n    Counts the total number of all possible arrangements by choosing at least 1 item and at most n items from n items.\n    :param n: int, the total number of items.\n    :return: int, the count of all arrangements.\n    >>> ArrangementCalculator.count_all(4)\n    64\n\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n\n    total = 0\n    for k in range(1, n + 1):\n        total += ArrangementCalculator.count(n, k)\n\n    return total",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "select",
+      "first": {
+        "code": "def select(self, m=None):\n    \"\"\"\n    Generates a list of arrangements by selecting m items from the internal datas.\n    If m is not provided, selects all items.\n    :param m: int, the number of items to be chosen (default=None).\n    :return: List, a list of arrangements.\n    >>> ac = ArrangementCalculator([1, 2, 3, 4])\n    >>> ac.select(2)\n    [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n    \"\"\"\n    import itertools\n\n    if m is None:\n        m = len(self.datas)\n\n    return list(itertools.permutations(self.datas, m))",
+        "valid": true,
+        "reply": "```python\n    def select(self, m=None):\n        \"\"\"\n        Generates a list of arrangements by selecting m items from the internal datas.\n        If m is not provided, selects all items.\n        :param m: int, the number of items to be chosen (default=None).\n        :return: List, a list of arrangements.\n        >>> ac = ArrangementCalculator([1, 2, 3, 4])\n        >>> ac.select(2)\n        [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n        \"\"\"\n        import itertools\n        \n        if m is None:\n            m = len(self.datas)\n        \n        return list(itertools.permutations(self.datas, m))\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1363,
+        "cached_tokens": 0,
+        "completion_tokens": 825,
+        "reasoning_tokens": 512,
+        "cost": 0.00021898
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`itertools.permutations` returns tuples, so `select(2)` produces a list of tuples rather than the documented list of lists. Convert each permutation to a list before returning it.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`itertools.permutations` returns tuples, so `select(2)` produces a list of tuples rather than the documented list of lists. Convert each permutation to a list before returning it.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1794,
+            "cached_tokens": 0,
+            "completion_tokens": 155,
+            "reasoning_tokens": 97,
+            "cost": 0.00025689999999999996
+          }
+        ],
+        "prompt_tokens": 1794,
+        "cached_tokens": 0,
+        "completion_tokens": 155,
+        "reasoning_tokens": 97,
+        "cost": 0.00025689999999999996
+      },
+      "revision": {
+        "code": "def select(self, m=None):\n    \"\"\"\n    Generates a list of arrangements by selecting m items from the internal datas.\n    If m is not provided, selects all items.\n    :param m: int, the number of items to be chosen (default=None).\n    :return: List, a list of arrangements.\n    >>> ac = ArrangementCalculator([1, 2, 3, 4])\n    >>> ac.select(2)\n    [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n    \"\"\"\n    import itertools\n\n    if m is None:\n        m = len(self.datas)\n\n    return [list(p) for p in itertools.permutations(self.datas, m)]",
+        "valid": true,
+        "reply": "```python\n    def select(self, m=None):\n        \"\"\"\n        Generates a list of arrangements by selecting m items from the internal datas.\n        If m is not provided, selects all items.\n        :param m: int, the number of items to be chosen (default=None).\n        :return: List, a list of arrangements.\n        >>> ac = ArrangementCalculator([1, 2, 3, 4])\n        >>> ac.select(2)\n        [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n        \"\"\"\n        import itertools\n        \n        if m is None:\n            m = len(self.datas)\n        \n        return [list(p) for p in itertools.permutations(self.datas, m)]\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1652,
+        "cached_tokens": 1344,
+        "completion_tokens": 506,
+        "reasoning_tokens": 255,
+        "cost": 0.000192246
+      },
+      "final_code": "def select(self, m=None):\n    \"\"\"\n    Generates a list of arrangements by selecting m items from the internal datas.\n    If m is not provided, selects all items.\n    :param m: int, the number of items to be chosen (default=None).\n    :return: List, a list of arrangements.\n    >>> ac = ArrangementCalculator([1, 2, 3, 4])\n    >>> ac.select(2)\n    [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n    \"\"\"\n    import itertools\n\n    if m is None:\n        m = len(self.datas)\n\n    return [list(p) for p in itertools.permutations(self.datas, m)]",
+      "passed_first": false,
+      "passed": true
+    },
+    {
+      "method_name": "select_all",
+      "first": {
+        "code": null,
+        "valid": false,
+        "reply": "",
+        "finish_reason": "length",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1576,
+        "cached_tokens": 960,
+        "completion_tokens": 4000,
+        "reasoning_tokens": 4112,
+        "cost": 0.0006258
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "ArrangementCalculatorTestCount": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTestCountAll": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTestSelect": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "passed": false
+    },
+    "ArrangementCalculatorTestSelectAll": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "ArrangementCalculatorTestFactorial": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "ArrangementCalculatorTestCount": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTestCountAll": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTestSelect": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTestSelectAll": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "ArrangementCalculatorTestFactorial": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "ArrangementCalculatorTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "import itertools\n\nclass ArrangementCalculator: \n    def __init__(self, datas):\n        \"\"\"\n        Initializes the ArrangementCalculator object with a list of datas.\n        :param datas: List, the data elements to be used for arrangements.\n        \"\"\"\n        self.datas = datas\n\n    @staticmethod\n    def count(n, m=None):\n        \"\"\"\n        Counts the number of arrangements by choosing m items from n items (permutations).\n        If m is not provided or n equals m, returns factorial(n).\n        :param n: int, the total number of items.\n        :param m: int, the number of items to be chosen (default=None).\n        :return: int, the count of arrangements.\n        >>> ArrangementCalculator.count(5, 3)\n        60\n\n        \"\"\"\n        if n < 0:\n            raise ValueError(\"n must be non-negative\")\n        if m is not None and m < 0:\n            raise ValueError(\"m must be non-negative\")\n\n        if m is None or m == n:\n            return ArrangementCalculator.factorial(n)\n\n        # P(n, m) = n! / (n-m)! = n * (n-1) * ... * (n-m+1)\n        result = 1\n        for i in range(m):\n            result *= (n - i)\n        return result\n\n    @staticmethod\n    def count_all(n):\n        \"\"\"\n        Counts the total number of all possible arrangements by choosing at least 1 item and at most n items from n items.\n        :param n: int, the total number of items.\n        :return: int, the count of all arrangements.\n        >>> ArrangementCalculator.count_all(4)\n        64\n\n        \"\"\"\n        if n < 0:\n            raise ValueError(\"n must be non-negative\")\n\n        total = 0\n        for k in range(1, n + 1):\n            total += ArrangementCalculator.count(n, k)\n\n        return total\n\n    def select(self, m=None):\n        \"\"\"\n        Generates a list of arrangements by selecting m items from the internal datas.\n        If m is not provided, selects all items.\n        :param m: int, the number of items to be chosen (default=None).\n        :return: List, a list of arrangements.\n        >>> ac = ArrangementCalculator([1, 2, 3, 4])\n        >>> ac.select(2)\n        [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n        \"\"\"\n        import itertools\n\n        if m is None:\n            m = len(self.datas)\n\n        return list(itertools.permutations(self.datas, m))\n\n    def select_all(self):\n        return None\n\n    @staticmethod\n    def factorial(n):\n        \"\"\"\n        Calculates the factorial of a given number.\n        :param n: int, the number to calculate the factorial.\n        :return: int, the factorial of the given number.\n        >>> ArrangementCalculator.factorial(4)\n        24\n\n        \"\"\"\n        result = 1\n        for i in range(1, n + 1):\n            result *= i\n        return result\n",
+  "source": "import itertools\n\nclass ArrangementCalculator: \n    def __init__(self, datas):\n        \"\"\"\n        Initializes the ArrangementCalculator object with a list of datas.\n        :param datas: List, the data elements to be used for arrangements.\n        \"\"\"\n        self.datas = datas\n\n    @staticmethod\n    def count(n, m=None):\n        \"\"\"\n        Counts the number of arrangements by choosing m items from n items (permutations).\n        If m is not provided or n equals m, returns factorial(n).\n        :param n: int, the total number of items.\n        :param m: int, the number of items to be chosen (default=None).\n        :return: int, the count of arrangements.\n        >>> ArrangementCalculator.count(5, 3)\n        60\n\n        \"\"\"\n        if n < 0:\n            raise ValueError(\"n must be non-negative\")\n        if m is not None and m < 0:\n            raise ValueError(\"m must be non-negative\")\n\n        if m is None or m == n:\n            return ArrangementCalculator.factorial(n)\n\n        # P(n, m) = n! / (n-m)! = n * (n-1) * ... * (n-m+1)\n        result = 1\n        for i in range(m):\n            result *= (n - i)\n        return result\n\n    @staticmethod\n    def count_all(n):\n        \"\"\"\n        Counts the total number of all possible arrangements by choosing at least 1 item and at most n items from n items.\n        :param n: int, the total number of items.\n        :return: int, the count of all arrangements.\n        >>> ArrangementCalculator.count_all(4)\n        64\n\n        \"\"\"\n        if n < 0:\n            raise ValueError(\"n must be non-negative\")\n\n        total = 0\n        for k in range(1, n + 1):\n            total += ArrangementCalculator.count(n, k)\n\n        return total\n\n    def select(self, m=None):\n        \"\"\"\n        Generates a list of arrangements by selecting m items from the internal datas.\n        If m is not provided, selects all items.\n        :param m: int, the number of items to be chosen (default=None).\n        :return: List, a list of arrangements.\n        >>> ac = ArrangementCalculator([1, 2, 3, 4])\n        >>> ac.select(2)\n        [[1, 2], [1, 3], [1, 4], [2, 1], [2, 3], [2, 4], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3]]\n\n        \"\"\"\n        import itertools\n\n        if m is None:\n            m = len(self.datas)\n\n        return [list(p) for p in itertools.permutations(self.datas, m)]\n\n    def select_all(self):\n        return None\n\n    @staticmethod\n    def factorial(n):\n        \"\"\"\n        Calculates the factorial of a given number.\n        :param n: int, the number to calculate the factorial.\n        :return: int, the factorial of the given number.\n        >>> ArrangementCalculator.factorial(4)\n        24\n        >>> import pytest; pytest.raises(ValueError, lambda: ArrangementCalculator.factorial(-1))\n\n        \"\"\"\n        if n < 0:\n            raise ValueError(\"Factorial is not defined for negative integers\")\n        result = 1\n        for i in range(1, n + 1):\n            result *= i\n        return result\n"
+}

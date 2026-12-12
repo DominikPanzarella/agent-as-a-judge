@@ -6,8 +6,7 @@ title, the team, the changes to the plan, the status with numbers, and a schedul
 
 ![Architecture](architecture_base.png)
 
-Blue parts are in both setups; the orange part is only in C3. The source is
-`architecture_base.svg`.
+The judge's memory, with the dashed border, is only in C3. The source is `architecture.tex`.
 
 ## Course dates
 
@@ -109,9 +108,18 @@ Blue parts are in both setups; the orange part is only in C3. The source is
 
 ## After the midway (20 November to 17 December)
 
-- [ ] **Judge vs tests by hand** (20 to 26 Nov). Our labels of 28 pilot methods
+- [x] **Judge vs tests by hand** (20 to 26 Nov; done 4 and 5 Dec). Our labels of 28 pilot methods
   (`label_sheet.py`, two raters, then consensus) and the error analysis of 20 disagreements of C2
   (`analyze.py --sample 20`).
+  - [x] The 28 pilot methods (4 Dec). The two raters agree on 19 of 28 (kappa 0.42); the consensus
+    has 15 correct, 9 wrong, 4 unclear. v1 and the tests disagree on 15 methods: v1 is right on 9,
+    the tests on 3, 3 are unclear (`label_sheet.py --score`). The tests fail 5 correct methods for
+    something the docstring never asks.
+  - [x] 20 disagreements of `C2-9b-4k-r1`, same criterion and same sheet (5 Dec;
+    `label_sheet.py --run C2-9b-4k-r1`). The two raters agree on 18 of 20 (kappa 0.76); the
+    consensus has 13 correct, 6 wrong, 1 unclear. v1 is right on 13 of the 20, the tests on 6. When
+    v1 accepts a method the tests fail, it is right on 9 of 11. When it rejects one the tests pass,
+    it is right on 4 of 9.
 - [x] **Control and repetitions with 8000 tokens** (16 and 17 Nov, 0.96 $), approved by the
   instructors. C2, C3 and the control without the judge's reason, three times each on the 61
   classes (`loop.py --no-reason`, `--max-tokens`; `analyze.py --pool`). Together: C2 from 571 to
@@ -123,16 +131,29 @@ Blue parts are in both setups; the orange part is only in C3. The source is
   (`figures/full_after_rejection.png`, `analyze.py`). C3 never does better than C2, and the
   judge's reason fixes half of the rejected failing methods with 4000 tokens against 4 of 42
   without it. The copy of the midway report in `docs/` has the table too.
-- [ ] **Three repetitions with 4000 tokens** (23 to 29 Nov). C2 and its control, because the gain
-  of 8.4 points with that limit comes from one run. We also read which rewrites fix a method
-  and which break it. Less than 1 $.
+- [x] **Three repetitions with 4000 tokens** (4 Dec, 0.83 $). C2, C3 and the control, because
+  the gain of 8.4 points with that limit came from one run. Together: C2 from 527 to 549 methods
+  of 753, +2.9 points [+0.4, +5.6]; C3 +2.1 [0.0, +4.5]; control +1.2 [-0.6, +2.9]. Control
+  against C2: -0.9 [-4.0, +2.2]; C3 against C2: -0.5 [-3.1, +2.0]. The first run was the most
+  favourable of the four. On the failing methods that the same review rejects in both, the
+  coder fixes 13 of 50 with the reason and 6 without it.
 - [ ] **One or two variants of the judge** (30 Nov to 6 Dec), the ones the instructors accept: a
   judge that writes its own tests from the docstring and runs them, never ClassEval's, and more
   than one rewrite per method, compared with C2 at the same number of attempts.
 - [ ] **C3 as a flywheel**, if time and budget allow. Rounds of classes; between rounds the judge
   keeps a memory of its mistakes, confirmed by hand. Today's C3 has no rounds and no such check.
-- [ ] **Full analysis** (7 to 11 Dec), answering RQ1, RQ2 and RQ3.
-- [ ] **Final report** (7 to 16 Dec), with a draft at the lab of 14 December.
+- [x] **Full analysis** (6 Dec), answering RQ1, RQ2 and RQ3. Every command of the README's
+  results ran again and gave the same numbers. With 4000 tokens the three repetitions are the
+  result and the first run is reported apart. The answers are in the README.
+- [x] **Charts and diagram redrawn** (7 Dec) with the rules of the Visual Analytics course: bars
+  from zero, one bar per part and no stacks, grey with one stronger colour, red for 4000 tokens
+  and grey for 8000 in every chart of the full runs. The 95% intervals are now in
+  `figures/full_differences.png`; `figures/full_runs_compared.png` shows the two counts of each
+  run.
+- [x] **One palette and a shorter README** (8 Dec). Every chart uses red, grey and pale grey.
+  The README keeps the results, the setup and the commands; the rest is in the final report.
+- [x] **Final report** (7 Dec), in the ACM sigplan template, 6 pages:
+  `Neural Code Analysis - Final Project Report - Panzarella Buser.pdf`. Due on 16 December.
 - [ ] **Presentation** (17 Dec).
 
 ## Feedback at the lesson of 19 November

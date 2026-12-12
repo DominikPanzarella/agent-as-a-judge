@@ -1,0 +1,448 @@
+{
+  "task_id": "ClassEval_79",
+  "class_name": "SQLGenerator",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "select",
+      "first": {
+        "code": "def select(self, fields=None, condition=None):\n    \"\"\"\n    Generates a SELECT SQL statement based on the specified fields and conditions.\n    :param fields: list, optional. Default is None. The list of fields to be queried.\n    :param condition: str, optional. Default is None. The condition expression for the query.\n    :return: str. The generated SQL statement.\n    >>> sql = SQLGenerator('table1')\n    >>> sql.select(['field1', 'field2'], 'filed3 = value1')\n    'SELECT field1, field2 FROM table1 WHERE filed3 = value1;'\n    \"\"\"\n    if fields:\n        field_list = ', '.join(fields)\n    else:\n        field_list = '*'\n\n    where_clause = f\" WHERE {condition}\" if condition else \"\"\n\n    return f\"SELECT {field_list} FROM {self.table_name}{where_clause};\"",
+        "valid": true,
+        "reply": "```python\ndef select(self, fields=None, condition=None):\n    \"\"\"\n    Generates a SELECT SQL statement based on the specified fields and conditions.\n    :param fields: list, optional. Default is None. The list of fields to be queried.\n    :param condition: str, optional. Default is None. The condition expression for the query.\n    :return: str. The generated SQL statement.\n    >>> sql = SQLGenerator('table1')\n    >>> sql.select(['field1', 'field2'], 'filed3 = value1')\n    'SELECT field1, field2 FROM table1 WHERE filed3 = value1;'\n    \"\"\"\n    if fields:\n        field_list = ', '.join(fields)\n    else:\n        field_list = '*'\n    \n    where_clause = f\" WHERE {condition}\" if condition else \"\"\n    \n    return f\"SELECT {field_list} FROM {self.table_name}{where_clause};\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 871,
+        "cached_tokens": 0,
+        "completion_tokens": 669,
+        "reasoning_tokens": 470,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method correctly joins the requested fields, uses `*` when fields are omitted or empty, and adds a `WHERE` clause only when a condition is provided, matching the documented example. It uses only the class's existing `table_name` field and returns the expected SQL string.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method correctly joins the requested fields, uses `*` when fields are omitted or empty, and adds a `WHERE` clause only when a condition is provided, matching the documented example. It uses only the class's existing `table_name` field and returns the expected SQL string.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1132,
+            "cached_tokens": 0,
+            "completion_tokens": 73,
+            "reasoning_tokens": 0,
+            "cost": 0.00014969999999999998
+          }
+        ],
+        "prompt_tokens": 1132,
+        "cached_tokens": 0,
+        "completion_tokens": 73,
+        "reasoning_tokens": 0,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": null,
+      "final_code": "def select(self, fields=None, condition=None):\n    \"\"\"\n    Generates a SELECT SQL statement based on the specified fields and conditions.\n    :param fields: list, optional. Default is None. The list of fields to be queried.\n    :param condition: str, optional. Default is None. The condition expression for the query.\n    :return: str. The generated SQL statement.\n    >>> sql = SQLGenerator('table1')\n    >>> sql.select(['field1', 'field2'], 'filed3 = value1')\n    'SELECT field1, field2 FROM table1 WHERE filed3 = value1;'\n    \"\"\"\n    if fields:\n        field_list = ', '.join(fields)\n    else:\n        field_list = '*'\n\n    where_clause = f\" WHERE {condition}\" if condition else \"\"\n\n    return f\"SELECT {field_list} FROM {self.table_name}{where_clause};\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "insert",
+      "first": {
+        "code": "def insert(self, data):\n    \"\"\"\n    Generates an INSERT SQL statement based on the given data.\n    :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n    :return: str. The generated SQL statement.\n    >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n    \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n    \"\"\"\n    columns = ', '.join(data.keys())\n    values = ', '.join(f\"'{value}'\" for value in data.values())\n\n    return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"",
+        "valid": true,
+        "reply": "```python\ndef insert(self, data):\n    \"\"\"\n    Generates an INSERT SQL statement based on the given data.\n    :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n    :return: str. The generated SQL statement.\n    >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n    \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n    \"\"\"\n    columns = ', '.join(data.keys())\n    values = ', '.join(f\"'{value}'\" for value in data.values())\n    \n    return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1081,
+        "cached_tokens": 0,
+        "completion_tokens": 779,
+        "reasoning_tokens": 598,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method wraps every value in single quotes without escaping embedded quotes, so a value like `O'Reilly` produces invalid SQL. Escape string literals (and format non-string values appropriately) before building the statement.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method wraps every value in single quotes without escaping embedded quotes, so a value like `O'Reilly` produces invalid SQL. Escape string literals (and format non-string values appropriately) before building the statement.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1292,
+            "cached_tokens": 0,
+            "completion_tokens": 403,
+            "reasoning_tokens": 342,
+            "cost": 0.00033070000000000007
+          }
+        ],
+        "prompt_tokens": 1292,
+        "cached_tokens": 0,
+        "completion_tokens": 403,
+        "reasoning_tokens": 342,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "def insert(self, data):\n    \"\"\"\n    Generates an INSERT SQL statement based on the given data.\n    :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n    :return: str. The generated SQL statement.\n    >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n    \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n    \"\"\"\n    def escape_value(value):\n        if isinstance(value, bool):\n            return 'TRUE' if value else 'FALSE'\n        elif isinstance(value, str):\n            escaped = value.replace(\"'\", \"''\")\n            return f\"'{escaped}'\"\n        elif value is None:\n            return 'NULL'\n        else:\n            return str(value)\n\n    columns = ', '.join(data.keys())\n    values = ', '.join(escape_value(value) for value in data.values())\n\n    return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"",
+        "valid": true,
+        "reply": "```python\ndef insert(self, data):\n    \"\"\"\n    Generates an INSERT SQL statement based on the given data.\n    :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n    :return: str. The generated SQL statement.\n    >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n    \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n    \"\"\"\n    def escape_value(value):\n        if isinstance(value, bool):\n            return 'TRUE' if value else 'FALSE'\n        elif isinstance(value, str):\n            escaped = value.replace(\"'\", \"''\")\n            return f\"'{escaped}'\"\n        elif value is None:\n            return 'NULL'\n        else:\n            return str(value)\n    \n    columns = ', '.join(data.keys())\n    values = ', '.join(escape_value(value) for value in data.values())\n    \n    return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1283,
+        "cached_tokens": 0,
+        "completion_tokens": 1049,
+        "reasoning_tokens": 944,
+        "cost": 0.00024018
+      },
+      "final_code": "def insert(self, data):\n    \"\"\"\n    Generates an INSERT SQL statement based on the given data.\n    :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n    :return: str. The generated SQL statement.\n    >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n    \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n    \"\"\"\n    def escape_value(value):\n        if isinstance(value, bool):\n            return 'TRUE' if value else 'FALSE'\n        elif isinstance(value, str):\n            escaped = value.replace(\"'\", \"''\")\n            return f\"'{escaped}'\"\n        elif value is None:\n            return 'NULL'\n        else:\n            return str(value)\n\n    columns = ', '.join(data.keys())\n    values = ', '.join(escape_value(value) for value in data.values())\n\n    return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "update",
+      "first": {
+        "code": "def update(self, data, condition):\n    \"\"\"\n    Generates an UPDATE SQL statement based on the given data and condition.\n    :param data: dict. The data to be updated, in dictionary form where keys are field names and values are new field values.\n    :param condition: str. The condition expression for the update.\n    :return: str. The generated SQL statement.\n    >>> sql.update({'field1': 'new_value1', 'field2': 'new_value2'}, \"field3 = value1\")\n    \"UPDATE table1 SET field1 = 'new_value1', field2 = 'new_value2' WHERE field3 = value1;\"\n    \"\"\"\n    def escape_value(value):\n        if isinstance(value, bool):\n            return 'TRUE' if value else 'FALSE'\n        elif isinstance(value, str):\n            escaped = value.replace(\"'\", \"''\")\n            return f\"'{escaped}'\"\n        elif value is None:\n            return 'NULL'\n        else:\n            return str(value)\n\n    set_clauses = [f\"{key} = {escape_value(val)}\" for key, val in data.items()]\n    return f\"UPDATE {self.table_name} SET {', '.join(set_clauses)} WHERE {condition};\"",
+        "valid": true,
+        "reply": "```python\ndef update(self, data, condition):\n    \"\"\"\n    Generates an UPDATE SQL statement based on the given data and condition.\n    :param data: dict. The data to be updated, in dictionary form where keys are field names and values are new field values.\n    :param condition: str. The condition expression for the update.\n    :return: str. The generated SQL statement.\n    >>> sql.update({'field1': 'new_value1', 'field2': 'new_value2'}, \"field3 = value1\")\n    \"UPDATE table1 SET field1 = 'new_value1', field2 = 'new_value2' WHERE field3 = value1;\"\n    \"\"\"\n    def escape_value(value):\n        if isinstance(value, bool):\n            return 'TRUE' if value else 'FALSE'\n        elif isinstance(value, str):\n            escaped = value.replace(\"'\", \"''\")\n            return f\"'{escaped}'\"\n        elif value is None:\n            return 'NULL'\n        else:\n            return str(value)\n\n    set_clauses = [f\"{key} = {escape_value(val)}\" for key, val in data.items()]\n    return f\"UPDATE {self.table_name} SET {', '.join(set_clauses)} WHERE {condition};\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1316,
+        "cached_tokens": 0,
+        "completion_tokens": 3193,
+        "reasoning_tokens": 2934,
+        "cost": 0.000510985
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method builds the requested SET clauses, escapes string values consistently with `insert`, and appends the supplied condition in the documented format. It uses only the existing `table_name` field and no unavailable methods.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method builds the requested SET clauses, escapes string values consistently with `insert`, and appends the supplied condition in the documented format. It uses only the existing `table_name` field and no unavailable methods.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1615,
+            "cached_tokens": 0,
+            "completion_tokens": 511,
+            "reasoning_tokens": 451,
+            "cost": 0.000417
+          }
+        ],
+        "prompt_tokens": 1615,
+        "cached_tokens": 0,
+        "completion_tokens": 511,
+        "reasoning_tokens": 451,
+        "cost": 0.000417
+      },
+      "revision": null,
+      "final_code": "def update(self, data, condition):\n    \"\"\"\n    Generates an UPDATE SQL statement based on the given data and condition.\n    :param data: dict. The data to be updated, in dictionary form where keys are field names and values are new field values.\n    :param condition: str. The condition expression for the update.\n    :return: str. The generated SQL statement.\n    >>> sql.update({'field1': 'new_value1', 'field2': 'new_value2'}, \"field3 = value1\")\n    \"UPDATE table1 SET field1 = 'new_value1', field2 = 'new_value2' WHERE field3 = value1;\"\n    \"\"\"\n    def escape_value(value):\n        if isinstance(value, bool):\n            return 'TRUE' if value else 'FALSE'\n        elif isinstance(value, str):\n            escaped = value.replace(\"'\", \"''\")\n            return f\"'{escaped}'\"\n        elif value is None:\n            return 'NULL'\n        else:\n            return str(value)\n\n    set_clauses = [f\"{key} = {escape_value(val)}\" for key, val in data.items()]\n    return f\"UPDATE {self.table_name} SET {', '.join(set_clauses)} WHERE {condition};\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "delete",
+      "first": {
+        "code": "def delete(self, condition):\n    \"\"\"\n    Generates a DELETE SQL statement based on the given condition.\n    :param condition: str. The condition expression for the delete.\n    :return: str. The generated SQL statement.\n    >>> sql.delete(\"field1 = value1\")\n    'DELETE FROM table1 WHERE field1 = value1;'\n    \"\"\"\n    where_clause = f\" WHERE {condition}\" if condition else \"\"\n\n    return f\"DELETE FROM {self.table_name}{where_clause};\"",
+        "valid": true,
+        "reply": "```python\ndef delete(self, condition):\n    \"\"\"\n    Generates a DELETE SQL statement based on the given condition.\n    :param condition: str. The condition expression for the delete.\n    :return: str. The generated SQL statement.\n    >>> sql.delete(\"field1 = value1\")\n    'DELETE FROM table1 WHERE field1 = value1;'\n    \"\"\"\n    where_clause = f\" WHERE {condition}\" if condition else \"\"\n    \n    return f\"DELETE FROM {self.table_name}{where_clause};\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1590,
+        "cached_tokens": 0,
+        "completion_tokens": 917,
+        "reasoning_tokens": 885,
+        "cost": 0.000249775
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "Because `condition` is required, omitting the `WHERE` clause when it is an empty string turns the statement into a delete of every row. Always include `WHERE {condition}` or explicitly reject an empty condition.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "Because `condition` is required, omitting the `WHERE` clause when it is an empty string turns the statement into a delete of every row. Always include `WHERE {condition}` or explicitly reject an empty condition.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1716,
+            "cached_tokens": 0,
+            "completion_tokens": 444,
+            "reasoning_tokens": 381,
+            "cost": 0.0003936
+          }
+        ],
+        "prompt_tokens": 1716,
+        "cached_tokens": 0,
+        "completion_tokens": 444,
+        "reasoning_tokens": 381,
+        "cost": 0.0003936
+      },
+      "revision": {
+        "code": "def delete(self, condition):\n    \"\"\"\n    Generates a DELETE SQL statement based on the given condition.\n    :param condition: str. The condition expression for the delete.\n    :return: str. The generated SQL statement.\n    >>> sql.delete(\"field1 = value1\")\n    'DELETE FROM table1 WHERE field1 = value1;'\n    \"\"\"\n    where_clause = f\" WHERE {condition}\"\n\n    return f\"DELETE FROM {self.table_name}{where_clause};\"",
+        "valid": true,
+        "reply": "```python\ndef delete(self, condition):\n    \"\"\"\n    Generates a DELETE SQL statement based on the given condition.\n    :param condition: str. The condition expression for the delete.\n    :return: str. The generated SQL statement.\n    >>> sql.delete(\"field1 = value1\")\n    'DELETE FROM table1 WHERE field1 = value1;'\n    \"\"\"\n    where_clause = f\" WHERE {condition}\"\n    \n    return f\"DELETE FROM {self.table_name}{where_clause};\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1743,
+        "cached_tokens": 1536,
+        "completion_tokens": 898,
+        "reasoning_tokens": 940,
+        "cost": 0.000247349
+      },
+      "final_code": "def delete(self, condition):\n    \"\"\"\n    Generates a DELETE SQL statement based on the given condition.\n    :param condition: str. The condition expression for the delete.\n    :return: str. The generated SQL statement.\n    >>> sql.delete(\"field1 = value1\")\n    'DELETE FROM table1 WHERE field1 = value1;'\n    \"\"\"\n    where_clause = f\" WHERE {condition}\"\n\n    return f\"DELETE FROM {self.table_name}{where_clause};\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "select_female_under_age",
+      "first": {
+        "code": "def select_female_under_age(self, age):\n    \"\"\"\n    Generates a SQL statement to select females under a specified age.\n    :param age: int. The specified age.\n    :return: str. The generated SQL statement.\n    >>> sql.select_female_under_age(30)\n    \"SELECT * FROM table1 WHERE age < 30 AND gender = 'female';\"\n    \"\"\"\n    return f\"SELECT * FROM {self.table_name} WHERE age < {age} AND gender = 'female';\"",
+        "valid": true,
+        "reply": "```python\ndef select_female_under_age(self, age):\n    \"\"\"\n    Generates a SQL statement to select females under a specified age.\n    :param age: int. The specified age.\n    :return: str. The generated SQL statement.\n    >>> sql.select_female_under_age(30)\n    \"SELECT * FROM table1 WHERE age < 30 AND gender = 'female';\"\n    \"\"\"\n    return f\"SELECT * FROM {self.table_name} WHERE age < {age} AND gender = 'female';\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1699,
+        "cached_tokens": 0,
+        "completion_tokens": 576,
+        "reasoning_tokens": 469,
+        "cost": 0.000216415
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method uses the existing `table_name` field and generates the SQL shown in its example for an integer age. It correctly selects rows below the age whose gender is `'female'`.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method uses the existing `table_name` field and generates the SQL shown in its example for an integer age. It correctly selects rows below the age whose gender is `'female'`.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1824,
+            "cached_tokens": 0,
+            "completion_tokens": 54,
+            "reasoning_tokens": 0,
+            "cost": 0.0002094
+          }
+        ],
+        "prompt_tokens": 1824,
+        "cached_tokens": 0,
+        "completion_tokens": 54,
+        "reasoning_tokens": 0,
+        "cost": 0.0002094
+      },
+      "revision": null,
+      "final_code": "def select_female_under_age(self, age):\n    \"\"\"\n    Generates a SQL statement to select females under a specified age.\n    :param age: int. The specified age.\n    :return: str. The generated SQL statement.\n    >>> sql.select_female_under_age(30)\n    \"SELECT * FROM table1 WHERE age < 30 AND gender = 'female';\"\n    \"\"\"\n    return f\"SELECT * FROM {self.table_name} WHERE age < {age} AND gender = 'female';\"",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "select_by_age_range",
+      "first": {
+        "code": "def select_by_age_range(self, min_age, max_age):\n    \"\"\"\n    Generates a SQL statement to select records within a specified age range.\n    :param min_age: int. The minimum age.\n    :param max_age: int. The maximum age.\n    :return: str. The generated SQL statement.\n    >>> sql.select_by_age_range(20, 30)\n    'SELECT * FROM table1 WHERE age BETWEEN 20 AND 30;'\n    \"\"\"\n    return f\"SELECT * FROM {self.table_name} WHERE age BETWEEN {min_age} AND {max_age};\"",
+        "valid": true,
+        "reply": "```python\ndef select_by_age_range(self, min_age, max_age):\n    \"\"\"\n    Generates a SQL statement to select records within a specified age range.\n    :param min_age: int. The minimum age.\n    :param max_age: int. The maximum age.\n    :return: str. The generated SQL statement.\n    >>> sql.select_by_age_range(20, 30)\n    'SELECT * FROM table1 WHERE age BETWEEN 20 AND 30;'\n    \"\"\"\n    return f\"SELECT * FROM {self.table_name} WHERE age BETWEEN {min_age} AND {max_age};\"\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1812,
+        "cached_tokens": 0,
+        "completion_tokens": 523,
+        "reasoning_tokens": 374,
+        "cost": 0.000219395
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method uses the existing `table_name` field and produces the documented `BETWEEN` query, including the example output. It is correct for the stated integer age arguments.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method uses the existing `table_name` field and produces the documented `BETWEEN` query, including the example output. It is correct for the stated integer age arguments.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1943,
+            "cached_tokens": 0,
+            "completion_tokens": 51,
+            "reasoning_tokens": 0,
+            "cost": 0.0002198
+          }
+        ],
+        "prompt_tokens": 1943,
+        "cached_tokens": 0,
+        "completion_tokens": 51,
+        "reasoning_tokens": 0,
+        "cost": 0.0002198
+      },
+      "revision": null,
+      "final_code": "def select_by_age_range(self, min_age, max_age):\n    \"\"\"\n    Generates a SQL statement to select records within a specified age range.\n    :param min_age: int. The minimum age.\n    :param max_age: int. The maximum age.\n    :return: str. The generated SQL statement.\n    >>> sql.select_by_age_range(20, 30)\n    'SELECT * FROM table1 WHERE age BETWEEN 20 AND 30;'\n    \"\"\"\n    return f\"SELECT * FROM {self.table_name} WHERE age BETWEEN {min_age} AND {max_age};\"",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "SQLGeneratorTestSelect": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestInsert": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestUpdate": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestDelete": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestSelectFemaleUnderAge": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestSelectByAgeRange": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "SQLGeneratorTestSelect": {
+      "status": "ok",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestInsert": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestUpdate": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestDelete": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestSelectFemaleUnderAge": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestSelectByAgeRange": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SQLGeneratorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass SQLGenerator: \n    def __init__(self, table_name):\n        \"\"\"\n        Initialize the table name.\n        :param table_name: str\n        \"\"\"\n        self.table_name = table_name\n\n    def select(self, fields=None, condition=None):\n        \"\"\"\n        Generates a SELECT SQL statement based on the specified fields and conditions.\n        :param fields: list, optional. Default is None. The list of fields to be queried.\n        :param condition: str, optional. Default is None. The condition expression for the query.\n        :return: str. The generated SQL statement.\n        >>> sql = SQLGenerator('table1')\n        >>> sql.select(['field1', 'field2'], 'filed3 = value1')\n        'SELECT field1, field2 FROM table1 WHERE filed3 = value1;'\n        \"\"\"\n        if fields:\n            field_list = ', '.join(fields)\n        else:\n            field_list = '*'\n\n        where_clause = f\" WHERE {condition}\" if condition else \"\"\n\n        return f\"SELECT {field_list} FROM {self.table_name}{where_clause};\"\n\n    def insert(self, data):\n        \"\"\"\n        Generates an INSERT SQL statement based on the given data.\n        :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n        :return: str. The generated SQL statement.\n        >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n        \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n        \"\"\"\n        columns = ', '.join(data.keys())\n        values = ', '.join(f\"'{value}'\" for value in data.values())\n\n        return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"\n\n    def update(self, data, condition):\n        \"\"\"\n        Generates an UPDATE SQL statement based on the given data and condition.\n        :param data: dict. The data to be updated, in dictionary form where keys are field names and values are new field values.\n        :param condition: str. The condition expression for the update.\n        :return: str. The generated SQL statement.\n        >>> sql.update({'field1': 'new_value1', 'field2': 'new_value2'}, \"field3 = value1\")\n        \"UPDATE table1 SET field1 = 'new_value1', field2 = 'new_value2' WHERE field3 = value1;\"\n        \"\"\"\n        def escape_value(value):\n            if isinstance(value, bool):\n                return 'TRUE' if value else 'FALSE'\n            elif isinstance(value, str):\n                escaped = value.replace(\"'\", \"''\")\n                return f\"'{escaped}'\"\n            elif value is None:\n                return 'NULL'\n            else:\n                return str(value)\n\n        set_clauses = [f\"{key} = {escape_value(val)}\" for key, val in data.items()]\n        return f\"UPDATE {self.table_name} SET {', '.join(set_clauses)} WHERE {condition};\"\n\n    def delete(self, condition):\n        \"\"\"\n        Generates a DELETE SQL statement based on the given condition.\n        :param condition: str. The condition expression for the delete.\n        :return: str. The generated SQL statement.\n        >>> sql.delete(\"field1 = value1\")\n        'DELETE FROM table1 WHERE field1 = value1;'\n        \"\"\"\n        where_clause = f\" WHERE {condition}\" if condition else \"\"\n\n        return f\"DELETE FROM {self.table_name}{where_clause};\"\n\n    def select_female_under_age(self, age):\n        \"\"\"\n        Generates a SQL statement to select females under a specified age.\n        :param age: int. The specified age.\n        :return: str. The generated SQL statement.\n        >>> sql.select_female_under_age(30)\n        \"SELECT * FROM table1 WHERE age < 30 AND gender = 'female';\"\n        \"\"\"\n        return f\"SELECT * FROM {self.table_name} WHERE age < {age} AND gender = 'female';\"\n\n    def select_by_age_range(self, min_age, max_age):\n        \"\"\"\n        Generates a SQL statement to select records within a specified age range.\n        :param min_age: int. The minimum age.\n        :param max_age: int. The maximum age.\n        :return: str. The generated SQL statement.\n        >>> sql.select_by_age_range(20, 30)\n        'SELECT * FROM table1 WHERE age BETWEEN 20 AND 30;'\n        \"\"\"\n        return f\"SELECT * FROM {self.table_name} WHERE age BETWEEN {min_age} AND {max_age};\"\n",
+  "source": "\n\nclass SQLGenerator: \n    def __init__(self, table_name):\n        \"\"\"\n        Initialize the table name.\n        :param table_name: str\n        \"\"\"\n        self.table_name = table_name\n\n    def select(self, fields=None, condition=None):\n        \"\"\"\n        Generates a SELECT SQL statement based on the specified fields and conditions.\n        :param fields: list, optional. Default is None. The list of fields to be queried.\n        :param condition: str, optional. Default is None. The condition expression for the query.\n        :return: str. The generated SQL statement.\n        >>> sql = SQLGenerator('table1')\n        >>> sql.select(['field1', 'field2'], 'filed3 = value1')\n        'SELECT field1, field2 FROM table1 WHERE filed3 = value1;'\n        \"\"\"\n        if fields:\n            field_list = ', '.join(fields)\n        else:\n            field_list = '*'\n\n        where_clause = f\" WHERE {condition}\" if condition else \"\"\n\n        return f\"SELECT {field_list} FROM {self.table_name}{where_clause};\"\n\n    def insert(self, data):\n        \"\"\"\n        Generates an INSERT SQL statement based on the given data.\n        :param data: dict. The data to be inserted, in dictionary form where keys are field names and values are field values.\n        :return: str. The generated SQL statement.\n        >>> sql.insert({'key1': 'value1', 'key2': 'value2'})\n        \"INSERT INTO table1 (key1, key2) VALUES ('value1', 'value2');\"\n        \"\"\"\n        def escape_value(value):\n            if isinstance(value, bool):\n                return 'TRUE' if value else 'FALSE'\n            elif isinstance(value, str):\n                escaped = value.replace(\"'\", \"''\")\n                return f\"'{escaped}'\"\n            elif value is None:\n                return 'NULL'\n            else:\n                return str(value)\n\n        columns = ', '.join(data.keys())\n        values = ', '.join(escape_value(value) for value in data.values())\n\n        return f\"INSERT INTO {self.table_name} ({columns}) VALUES ({values});\"\n\n    def update(self, data, condition):\n        \"\"\"\n        Generates an UPDATE SQL statement based on the given data and condition.\n        :param data: dict. The data to be updated, in dictionary form where keys are field names and values are new field values.\n        :param condition: str. The condition expression for the update.\n        :return: str. The generated SQL statement.\n        >>> sql.update({'field1': 'new_value1', 'field2': 'new_value2'}, \"field3 = value1\")\n        \"UPDATE table1 SET field1 = 'new_value1', field2 = 'new_value2' WHERE field3 = value1;\"\n        \"\"\"\n        def escape_value(value):\n            if isinstance(value, bool):\n                return 'TRUE' if value else 'FALSE'\n            elif isinstance(value, str):\n                escaped = value.replace(\"'\", \"''\")\n                return f\"'{escaped}'\"\n            elif value is None:\n                return 'NULL'\n            else:\n                return str(value)\n\n        set_clauses = [f\"{key} = {escape_value(val)}\" for key, val in data.items()]\n        return f\"UPDATE {self.table_name} SET {', '.join(set_clauses)} WHERE {condition};\"\n\n    def delete(self, condition):\n        \"\"\"\n        Generates a DELETE SQL statement based on the given condition.\n        :param condition: str. The condition expression for the delete.\n        :return: str. The generated SQL statement.\n        >>> sql.delete(\"field1 = value1\")\n        'DELETE FROM table1 WHERE field1 = value1;'\n        \"\"\"\n        where_clause = f\" WHERE {condition}\"\n\n        return f\"DELETE FROM {self.table_name}{where_clause};\"\n\n    def select_female_under_age(self, age):\n        \"\"\"\n        Generates a SQL statement to select females under a specified age.\n        :param age: int. The specified age.\n        :return: str. The generated SQL statement.\n        >>> sql.select_female_under_age(30)\n        \"SELECT * FROM table1 WHERE age < 30 AND gender = 'female';\"\n        \"\"\"\n        return f\"SELECT * FROM {self.table_name} WHERE age < {age} AND gender = 'female';\"\n\n    def select_by_age_range(self, min_age, max_age):\n        \"\"\"\n        Generates a SQL statement to select records within a specified age range.\n        :param min_age: int. The minimum age.\n        :param max_age: int. The maximum age.\n        :return: str. The generated SQL statement.\n        >>> sql.select_by_age_range(20, 30)\n        'SELECT * FROM table1 WHERE age BETWEEN 20 AND 30;'\n        \"\"\"\n        return f\"SELECT * FROM {self.table_name} WHERE age BETWEEN {min_age} AND {max_age};\"\n"
+}

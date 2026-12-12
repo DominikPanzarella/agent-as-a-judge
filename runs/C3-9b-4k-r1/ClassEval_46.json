@@ -1,0 +1,149 @@
+{
+  "task_id": "ClassEval_46",
+  "class_name": "Interpolation",
+  "setup": "C3",
+  "name": "C3-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "interpolate_1d",
+      "first": {
+        "code": "@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n\n    \"\"\"\n    result = []\n    n_x = len(x)\n\n    for x_val in x_interp:\n        # Find the index i such that x[i] <= x_val < x[i+1]\n        idx = 0\n        while idx < n_x - 1 and x[idx + 1] < x_val:\n            idx += 1\n\n        if idx == 0 and x_val < x[0]:\n            # Extrapolation before first point (clamp to first interval)\n            idx = 0\n        elif idx >= n_x - 1 and x_val > x[n_x - 1]:\n            # Extrapolation after last point (use last interval)\n            idx = n_x - 2\n\n        # Perform linear interpolation\n        x0 = x[idx]\n        y0 = y[idx]\n        x1 = x[idx + 1]\n        y1 = y[idx + 1]\n\n        if x1 != x0:\n            y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n        else:\n            # Avoid division by zero when x coordinates are equal\n            y_interp = y0\n\n        result.append(y_interp)\n\n    return result",
+        "valid": true,
+        "reply": "```python\nclass Interpolation:\n    \"\"\"\n    This is a class that implements the Linear interpolation operation of one-dimensional and two-dimensional data\n    \"\"\"\n\n    def __init__(self):\n        pass\n\n    @staticmethod\n    def interpolate_1d(x, y, x_interp):\n        \"\"\"\n        Linear interpolation of one-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :return: The y-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n        [1.5, 2.5]\n\n        \"\"\"\n        result = []\n        n_x = len(x)\n        \n        for x_val in x_interp:\n            # Find the index i such that x[i] <= x_val < x[i+1]\n            idx = 0\n            while idx < n_x - 1 and x[idx + 1] < x_val:\n                idx += 1\n            \n            if idx == 0 and x_val < x[0]:\n                # Extrapolation before first point (clamp to first interval)\n                idx = 0\n            elif idx >= n_x - 1 and x_val > x[n_x - 1]:\n                # Extrapolation after last point (use last interval)\n                idx = n_x - 2\n            \n            # Perform linear interpolation\n            x0 = x[idx]\n            y0 = y[idx]\n            x1 = x[idx + 1]\n            y1 = y[idx + 1]\n            \n            if x1 != x0:\n                y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n            else:\n                # Avoid division by zero when x coordinates are equal\n                y_interp = y0\n            \n            result.append(y_interp)\n        \n        return result\n\n    @staticmethod\n    def interpolate_2d(x, y, z, x_interp, y_interp):\n        \"\"\"\n        Linear interpolation of two-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param z: The z-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :param y_interp: The y-coordinate of the interpolation point, list.\n        :return: The z-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n        [3.0, 7.0]\n\n        \"\"\"\n        pass\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 549,
+        "cached_tokens": 0,
+        "completion_tokens": 1162,
+        "reasoning_tokens": 316,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method raises an IndexError when `x` has fewer than two values: an empty list accesses `x[0]`, and a one-element list accesses `x[1]`. Handle these cases explicitly (or validate that `x` has at least two points) before indexing.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method raises an IndexError when `x` has fewer than two values: an empty list accesses `x[0]`, and a one-element list accesses `x[1]`. Handle these cases explicitly (or validate that `x` has at least two points) before indexing.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1061,
+            "cached_tokens": 0,
+            "completion_tokens": 277,
+            "reasoning_tokens": 200,
+            "cost": 0.00024460000000000004
+          }
+        ],
+        "prompt_tokens": 1061,
+        "cached_tokens": 0,
+        "completion_tokens": 277,
+        "reasoning_tokens": 200,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n\n    \"\"\"\n    # Validate input\n    if len(x) < 2:\n        raise ValueError(\"At least two x-coordinates are required for linear interpolation\")\n    if len(y) != len(x):\n        raise ValueError(\"Lengths of x and y must be equal\")\n\n    result = []\n    n_x = len(x)\n\n    for x_val in x_interp:\n        # Find the index i such that x[i] <= x_val < x[i+1]\n        idx = 0\n        while idx < n_x - 1 and x[idx + 1] <= x_val:\n            idx += 1\n\n        x0 = x[idx]\n        y0 = y[idx]\n        x1 = x[idx + 1]\n        y1 = y[idx + 1]\n\n        # Perform linear interpolation\n        if x1 != x0:\n            y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n        else:\n            # Avoid division by zero when x coordinates are equal\n            y_interp = y0\n\n        result.append(y_interp)\n\n    return result",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n\n    \"\"\"\n    # Validate input\n    if len(x) < 2:\n        raise ValueError(\"At least two x-coordinates are required for linear interpolation\")\n    if len(y) != len(x):\n        raise ValueError(\"Lengths of x and y must be equal\")\n    \n    result = []\n    n_x = len(x)\n    \n    for x_val in x_interp:\n        # Find the index i such that x[i] <= x_val < x[i+1]\n        idx = 0\n        while idx < n_x - 1 and x[idx + 1] <= x_val:\n            idx += 1\n        \n        x0 = x[idx]\n        y0 = y[idx]\n        x1 = x[idx + 1]\n        y1 = y[idx + 1]\n        \n        # Perform linear interpolation\n        if x1 != x0:\n            y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n        else:\n            # Avoid division by zero when x coordinates are equal\n            y_interp = y0\n        \n        result.append(y_interp)\n    \n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1356,
+        "cached_tokens": 0,
+        "completion_tokens": 1093,
+        "reasoning_tokens": 665,
+        "cost": 0.000251885
+      },
+      "final_code": "@staticmethod\ndef interpolate_1d(x, y, x_interp):\n    \"\"\"\n    Linear interpolation of one-dimensional data\n    :param x: The x-coordinate of the data point, list.\n    :param y: The y-coordinate of the data point, list.\n    :param x_interp: The x-coordinate of the interpolation point, list.\n    :return: The y-coordinate of the interpolation point, list.\n    >>> interpolation = Interpolation()\n    >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n    [1.5, 2.5]\n\n    \"\"\"\n    # Validate input\n    if len(x) < 2:\n        raise ValueError(\"At least two x-coordinates are required for linear interpolation\")\n    if len(y) != len(x):\n        raise ValueError(\"Lengths of x and y must be equal\")\n\n    result = []\n    n_x = len(x)\n\n    for x_val in x_interp:\n        # Find the index i such that x[i] <= x_val < x[i+1]\n        idx = 0\n        while idx < n_x - 1 and x[idx + 1] <= x_val:\n            idx += 1\n\n        x0 = x[idx]\n        y0 = y[idx]\n        x1 = x[idx + 1]\n        y1 = y[idx + 1]\n\n        # Perform linear interpolation\n        if x1 != x0:\n            y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n        else:\n            # Avoid division by zero when x coordinates are equal\n            y_interp = y0\n\n        result.append(y_interp)\n\n    return result",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "interpolate_2d",
+      "first": {
+        "code": "@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n        Linear interpolation of two-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param z: The z-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :param y_interp: The y-coordinate of the interpolation point, list.\n        :return: The z-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n        [3.0, 7.0]\n\n        \"\"\"\n        import numpy as np\n\n        # Convert lists to numpy arrays if needed\n        x = np.array(x)\n        y = np.array(y)\n        z = np.array(z)\n\n        # Validate input\n        n_x = len(x)\n        n_y = len(y)\n\n        if n_x != z.shape[0]:\n            raise ValueError(\"Length of x must match number of rows in z\")\n        if n_y != z.shape[1]:\n            raise ValueError(\"Length of y must match number of columns in z\")\n        if len(x_interp) == 0:\n            return []\n        if len(y_interp) == 0:\n            return []\n\n        result = []\n\n        for x_val, y_val in zip(x_interp, y_interp):\n            # Find the index for x interpolation\n            idx_x = int(np.searchsorted(x, x_val))\n            if idx_x == 0:\n                idx_x_max = 1 if n_x > 1 else 0\n            elif idx_x == n_x:\n                idx_x_max = n_x - 1\n            else:\n                idx_x_max = idx_x\n\n            # Get x interpolation bounds\n            x0 = x[idx_x_max]\n            x1 = x[min(idx_x_max + 1, n_x - 1)]\n\n            # Find the index for y interpolation\n            idx_y = int(np.searchsorted(y, y_val))\n            if idx_y == 0:\n                idx_y_max = 1 if n_y > 1 else 0\n            elif idx_y == n_y:\n                idx_y_max = n_y - 1\n            else:\n                idx_y_max = idx_y\n\n            # Get y interpolation bounds\n            y0 = y[idx_y_max]\n            y1 = y[min(idx_y_max + 1, n_y - 1)]\n\n            # Get z values at the four corners\n            z00 = z[idx_x_max, idx_y_max]\n            z10 = z[min(idx_x_max + 1, n_x - 1), idx_y_max]\n            z01 = z[idx_x_max, min(idx_y_max + 1, n_y - 1)]\n            z11 = z[min(idx_x_max + 1, n_x - 1), min(idx_y_max + 1, n_y - 1)]\n\n            # Bilinear interpolation\n            t_x = (x_val - x0) / (x1 - x0) if x1 != x0 else 0.0\n            t_y = (y_val - y0) / (y1 - y0) if y1 != y0 else 0.0\n\n            z_interp = (1 - t_x) * ((1 - t_y) * z00 + t_y * z10) + \\\n                      t_x * ((1 - t_y) * z01 + t_y * z11)\n\n            result.append(z_interp)\n\n        return result",
+        "valid": false,
+        "reply": "```python\n@staticmethod\ndef interpolate_2d(x, y, z, x_interp, y_interp):\n    \"\"\"\n        Linear interpolation of two-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param z: The z-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :param y_interp: The y-coordinate of the interpolation point, list.\n        :return: The z-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_2d([1, 2, 3], [1, 2, 3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1.5, 2.5], [1.5, 2.5])\n        [3.0, 7.0]\n\n        \"\"\"\n        import numpy as np\n        \n        # Convert lists to numpy arrays if needed\n        x = np.array(x)\n        y = np.array(y)\n        z = np.array(z)\n        \n        # Validate input\n        n_x = len(x)\n        n_y = len(y)\n        \n        if n_x != z.shape[0]:\n            raise ValueError(\"Length of x must match number of rows in z\")\n        if n_y != z.shape[1]:\n            raise ValueError(\"Length of y must match number of columns in z\")\n        if len(x_interp) == 0:\n            return []\n        if len(y_interp) == 0:\n            return []\n        \n        result = []\n        \n        for x_val, y_val in zip(x_interp, y_interp):\n            # Find the index for x interpolation\n            idx_x = int(np.searchsorted(x, x_val))\n            if idx_x == 0:\n                idx_x_max = 1 if n_x > 1 else 0\n            elif idx_x == n_x:\n                idx_x_max = n_x - 1\n            else:\n                idx_x_max = idx_x\n            \n            # Get x interpolation bounds\n            x0 = x[idx_x_max]\n            x1 = x[min(idx_x_max + 1, n_x - 1)]\n            \n            # Find the index for y interpolation\n            idx_y = int(np.searchsorted(y, y_val))\n            if idx_y == 0:\n                idx_y_max = 1 if n_y > 1 else 0\n            elif idx_y == n_y:\n                idx_y_max = n_y - 1\n            else:\n                idx_y_max = idx_y\n            \n            # Get y interpolation bounds\n            y0 = y[idx_y_max]\n            y1 = y[min(idx_y_max + 1, n_y - 1)]\n            \n            # Get z values at the four corners\n            z00 = z[idx_x_max, idx_y_max]\n            z10 = z[min(idx_x_max + 1, n_x - 1), idx_y_max]\n            z01 = z[idx_x_max, min(idx_y_max + 1, n_y - 1)]\n            z11 = z[min(idx_x_max + 1, n_x - 1), min(idx_y_max + 1, n_y - 1)]\n            \n            # Bilinear interpolation\n            t_x = (x_val - x0) / (x1 - x0) if x1 != x0 else 0.0\n            t_y = (y_val - y0) / (y1 - y0) if y1 != y0 else 0.0\n            \n            z_interp = (1 - t_x) * ((1 - t_y) * z00 + t_y * z10) + \\\n                      t_x * ((1 - t_y) * z01 + t_y * z11)\n            \n            result.append(z_interp)\n        \n        return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 962,
+        "cached_tokens": 0,
+        "completion_tokens": 1610,
+        "reasoning_tokens": 757,
+        "cost": 0.00028302
+      },
+      "review": null,
+      "revision": null,
+      "final_code": null,
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "InterpolationTestInterpolate1d": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "InterpolationTestInterpolate2d": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "InterpolationTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "tests": {
+    "InterpolationTestInterpolate1d": {
+      "status": "ok",
+      "tests": 7,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    },
+    "InterpolationTestInterpolate2d": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "passed": false
+    },
+    "InterpolationTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    }
+  },
+  "source_first": "\n\nclass Interpolation: \n    def __init__(self):\n        pass\n\n    @staticmethod\n    def interpolate_1d(x, y, x_interp):\n        \"\"\"\n        Linear interpolation of one-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :return: The y-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n        [1.5, 2.5]\n\n        \"\"\"\n        result = []\n        n_x = len(x)\n\n        for x_val in x_interp:\n            # Find the index i such that x[i] <= x_val < x[i+1]\n            idx = 0\n            while idx < n_x - 1 and x[idx + 1] < x_val:\n                idx += 1\n\n            if idx == 0 and x_val < x[0]:\n                # Extrapolation before first point (clamp to first interval)\n                idx = 0\n            elif idx >= n_x - 1 and x_val > x[n_x - 1]:\n                # Extrapolation after last point (use last interval)\n                idx = n_x - 2\n\n            # Perform linear interpolation\n            x0 = x[idx]\n            y0 = y[idx]\n            x1 = x[idx + 1]\n            y1 = y[idx + 1]\n\n            if x1 != x0:\n                y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n            else:\n                # Avoid division by zero when x coordinates are equal\n                y_interp = y0\n\n            result.append(y_interp)\n\n        return result\n\n    @staticmethod\n    def interpolate_2d(x, y, z, x_interp, y_interp):\n        return None\n",
+  "source": "\n\nclass Interpolation: \n    def __init__(self):\n        pass\n\n    @staticmethod\n    def interpolate_1d(x, y, x_interp):\n        \"\"\"\n        Linear interpolation of one-dimensional data\n        :param x: The x-coordinate of the data point, list.\n        :param y: The y-coordinate of the data point, list.\n        :param x_interp: The x-coordinate of the interpolation point, list.\n        :return: The y-coordinate of the interpolation point, list.\n        >>> interpolation = Interpolation()\n        >>> interpolation.interpolate_1d([1, 2, 3], [1, 2, 3], [1.5, 2.5])\n        [1.5, 2.5]\n\n        \"\"\"\n        # Validate input\n        if len(x) < 2:\n            raise ValueError(\"At least two x-coordinates are required for linear interpolation\")\n        if len(y) != len(x):\n            raise ValueError(\"Lengths of x and y must be equal\")\n\n        result = []\n        n_x = len(x)\n\n        for x_val in x_interp:\n            # Find the index i such that x[i] <= x_val < x[i+1]\n            idx = 0\n            while idx < n_x - 1 and x[idx + 1] <= x_val:\n                idx += 1\n\n            x0 = x[idx]\n            y0 = y[idx]\n            x1 = x[idx + 1]\n            y1 = y[idx + 1]\n\n            # Perform linear interpolation\n            if x1 != x0:\n                y_interp = y0 + (x_val - x0) * (y1 - y0) / (x1 - x0)\n            else:\n                # Avoid division by zero when x coordinates are equal\n                y_interp = y0\n\n            result.append(y_interp)\n\n        return result\n\n    @staticmethod\n    def interpolate_2d(x, y, z, x_interp, y_interp):\n        return None\n"
+}

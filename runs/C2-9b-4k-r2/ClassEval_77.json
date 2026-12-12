@@ -1,0 +1,338 @@
+{
+  "task_id": "ClassEval_77",
+  "class_name": "Snake",
+  "setup": "C2",
+  "name": "C2-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "random_food_position",
+      "first": {
+        "code": "def random_food_position(self):\n    \"\"\"\n    Randomly generate a new food position, but don't place it on the snake.\n    :return: None, Change the food position\n    \"\"\"\n    import math\n    while True:\n        # Generate random x and y within screen boundaries\n        x = random.randint(0, self.SCREEN_WIDTH)\n        y = random.randint(0, self.SCREEN_HEIGHT)\n\n        # Ensure the position doesn't collide with any snake body segment\n        if (x, y) not in self.positions:\n            self.food_position = (x, y)\n            break",
+        "valid": true,
+        "reply": "```python\n    def random_food_position(self):\n        \"\"\"\n        Randomly generate a new food position, but don't place it on the snake.\n        :return: None, Change the food position\n        \"\"\"\n        import math\n        while True:\n            # Generate random x and y within screen boundaries\n            x = random.randint(0, self.SCREEN_WIDTH)\n            y = random.randint(0, self.SCREEN_HEIGHT)\n            \n            # Ensure the position doesn't collide with any snake body segment\n            if (x, y) not in self.positions:\n                self.food_position = (x, y)\n                break\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 778,
+        "cached_tokens": 0,
+        "completion_tokens": 1418,
+        "reasoning_tokens": 1326,
+        "cost": 0.00024338
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "It can place food at `SCREEN_WIDTH` or `SCREEN_HEIGHT`, which is outside the screen, and it can choose positions that are not aligned to `BLOCK_SIZE`. Generate coordinates within the screen using block-size steps, such as `randrange(0, SCREEN_WIDTH, BLOCK_SIZE)`, and likewise for height.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "It can place food at `SCREEN_WIDTH` or `SCREEN_HEIGHT`, which is outside the screen, and it can choose positions that are not aligned to `BLOCK_SIZE`. Generate coordinates within the screen using block-size steps, such as `randrange(0, SCREEN_WIDTH, BLOCK_SIZE)`, and likewise for height.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 980,
+            "cached_tokens": 0,
+            "completion_tokens": 503,
+            "reasoning_tokens": 420,
+            "cost": 0.0003495
+          }
+        ],
+        "prompt_tokens": 980,
+        "cached_tokens": 0,
+        "completion_tokens": 503,
+        "reasoning_tokens": 420,
+        "cost": 0.0003495
+      },
+      "revision": {
+        "code": "def random_food_position(self):\n    \"\"\"\n    Randomly generate a new food position, but don't place it on the snake.\n    :return: None, Change the food position\n    \"\"\"\n    while True:\n        # Calculate max grid index and multiply by BLOCK_SIZE for alignment\n        max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n        max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n\n        # Generate random x and y within valid grid range aligned to BLOCK_SIZE\n        x = random.randint(0, max_x - 1) * self.BLOCK_SIZE\n        y = random.randint(0, max_y - 1) * self.BLOCK_SIZE\n\n        # Ensure the position doesn't collide with any snake body segment\n        if (x, y) not in self.positions:\n            self.food_position = (x, y)\n            break",
+        "valid": true,
+        "reply": "```python\n    def random_food_position(self):\n        \"\"\"\n        Randomly generate a new food position, but don't place it on the snake.\n        :return: None, Change the food position\n        \"\"\"\n        while True:\n            # Calculate max grid index and multiply by BLOCK_SIZE for alignment\n            max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n            max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n            \n            # Generate random x and y within valid grid range aligned to BLOCK_SIZE\n            x = random.randint(0, max_x - 1) * self.BLOCK_SIZE\n            y = random.randint(0, max_y - 1) * self.BLOCK_SIZE\n            \n            # Ensure the position doesn't collide with any snake body segment\n            if (x, y) not in self.positions:\n                self.food_position = (x, y)\n                break\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1022,
+        "cached_tokens": 768,
+        "completion_tokens": 991,
+        "reasoning_tokens": 833,
+        "cost": 0.000204217
+      },
+      "final_code": "def random_food_position(self):\n    \"\"\"\n    Randomly generate a new food position, but don't place it on the snake.\n    :return: None, Change the food position\n    \"\"\"\n    while True:\n        # Calculate max grid index and multiply by BLOCK_SIZE for alignment\n        max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n        max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n\n        # Generate random x and y within valid grid range aligned to BLOCK_SIZE\n        x = random.randint(0, max_x - 1) * self.BLOCK_SIZE\n        y = random.randint(0, max_y - 1) * self.BLOCK_SIZE\n\n        # Ensure the position doesn't collide with any snake body segment\n        if (x, y) not in self.positions:\n            self.food_position = (x, y)\n            break",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "reset",
+      "first": {
+        "code": "def reset(self):\n    \"\"\"\n    Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.reset()\n    self.length = 1\n    self.positions = [(50, 50)]\n    self.score = 0\n    self.random_food_position()\n    \"\"\"\n    self.length = 1\n    max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n    max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n    x = (self.SCREEN_WIDTH // 2) // self.BLOCK_SIZE * self.BLOCK_SIZE\n    y = (self.SCREEN_HEIGHT // 2) // self.BLOCK_SIZE * self.BLOCK_SIZE\n    self.positions = [(x, y)]\n    self.score = 0\n    self.random_food_position()",
+        "valid": true,
+        "reply": "```python\ndef reset(self):\n    \"\"\"\n    Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.reset()\n    self.length = 1\n    self.positions = [(50, 50)]\n    self.score = 0\n    self.random_food_position()\n    \"\"\"\n    self.length = 1\n    max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n    max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n    x = (self.SCREEN_WIDTH // 2) // self.BLOCK_SIZE * self.BLOCK_SIZE\n    y = (self.SCREEN_HEIGHT // 2) // self.BLOCK_SIZE * self.BLOCK_SIZE\n    self.positions = [(x, y)]\n    self.score = 0\n    self.random_food_position()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 975,
+        "cached_tokens": 0,
+        "completion_tokens": 740,
+        "reasoning_tokens": 448,
+        "cost": 0.000175375
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The head position is rounded down to a multiple of `BLOCK_SIZE`, so it can differ from the documented `(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)` for dimensions or block sizes that do not align (for example, width 101 and block size 10). Set the position directly to the documented midpoint instead.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The head position is rounded down to a multiple of `BLOCK_SIZE`, so it can differ from the documented `(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)` for dimensions or block sizes that do not align (for example, width 101 and block size 10). Set the position directly to the documented midpoint instead.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1262,
+            "cached_tokens": 0,
+            "completion_tokens": 308,
+            "reasoning_tokens": 223,
+            "cost": 0.0002802
+          }
+        ],
+        "prompt_tokens": 1262,
+        "cached_tokens": 0,
+        "completion_tokens": 308,
+        "reasoning_tokens": 223,
+        "cost": 0.0002802
+      },
+      "revision": {
+        "code": "def reset(self):\n    \"\"\"\n    Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.reset()\n    self.length = 1\n    self.positions = [(50, 50)]\n    self.score = 0\n    self.random_food_position()\n    \"\"\"\n    self.length = 1\n    self.positions = [(self.SCREEN_WIDTH / 2, self.SCREEN_HEIGHT / 2)]\n    self.score = 0\n    self.random_food_position()",
+        "valid": true,
+        "reply": "```python\ndef reset(self):\n    \"\"\"\n    Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.reset()\n    self.length = 1\n    self.positions = [(50, 50)]\n    self.score = 0\n    self.random_food_position()\n    \"\"\"\n    self.length = 1\n    self.positions = [(self.SCREEN_WIDTH / 2, self.SCREEN_HEIGHT / 2)]\n    self.score = 0\n    self.random_food_position()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1322,
+        "cached_tokens": 960,
+        "completion_tokens": 718,
+        "reasoning_tokens": 434,
+        "cost": 0.00019396
+      },
+      "final_code": "def reset(self):\n    \"\"\"\n    Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.reset()\n    self.length = 1\n    self.positions = [(50, 50)]\n    self.score = 0\n    self.random_food_position()\n    \"\"\"\n    self.length = 1\n    self.positions = [(self.SCREEN_WIDTH / 2, self.SCREEN_HEIGHT / 2)]\n    self.score = 0\n    self.random_food_position()",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "eat_food",
+      "first": {
+        "code": "def eat_food(self):\n    \"\"\"\n    Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n    don't place it on the snake.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,1))\n    >>> snake.eat_food()\n    self.length = 2\n    self.score = 10\n    \"\"\"\n    self.length += 1\n    self.score += 100\n    self.random_food_position()",
+        "valid": true,
+        "reply": "```python\ndef eat_food(self):\n    \"\"\"\n    Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n    don't place it on the snake.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,1))\n    >>> snake.eat_food()\n    self.length = 2\n    self.score = 10\n    \"\"\"\n    self.length += 1\n    self.score += 100\n    self.random_food_position()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1150,
+        "cached_tokens": 0,
+        "completion_tokens": 615,
+        "reasoning_tokens": 434,
+        "cost": 0.000174625
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method increments the score by 100, as the prose says, but its doctest expects the score to be 10 after eating food. Make the example and intended score increment consistent; otherwise the method correctly updates the length and generates a new food position.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method increments the score by 100, as the prose says, but its doctest expects the score to be 10 after eating food. Make the example and intended score increment consistent; otherwise the method correctly updates the length and generates a new food position.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1323,
+            "cached_tokens": 0,
+            "completion_tokens": 207,
+            "reasoning_tokens": 136,
+            "cost": 0.0002358
+          }
+        ],
+        "prompt_tokens": 1323,
+        "cached_tokens": 0,
+        "completion_tokens": 207,
+        "reasoning_tokens": 136,
+        "cost": 0.0002358
+      },
+      "revision": {
+        "code": "def eat_food(self):\n    \"\"\"\n    Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n    don't place it on the snake.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,1))\n    >>> snake.eat_food()\n    self.length = 2\n    self.score = 100\n    \"\"\"\n    self.length += 1\n    self.score += 100\n    self.random_food_position()",
+        "valid": true,
+        "reply": "```python\ndef eat_food(self):\n    \"\"\"\n    Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n    don't place it on the snake.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,1))\n    >>> snake.eat_food()\n    self.length = 2\n    self.score = 100\n    \"\"\"\n    self.length += 1\n    self.score += 100\n    self.random_food_position()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1390,
+        "cached_tokens": 1088,
+        "completion_tokens": 695,
+        "reasoning_tokens": 561,
+        "cost": 0.000195777
+      },
+      "final_code": "def eat_food(self):\n    \"\"\"\n    Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n    don't place it on the snake.\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,1))\n    >>> snake.eat_food()\n    self.length = 2\n    self.score = 100\n    \"\"\"\n    self.length += 1\n    self.score += 100\n    self.random_food_position()",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "move",
+      "first": {
+        "code": "def move(self, direction):\n    \"\"\"\n    Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise its own length plus one.\n    :param direction: tuple, representing the direction of movement (x, y).\n    :return: None\n    >>> snake.move((1,1))\n    self.length = 1\n    self.positions = [(51, 51), (50, 50)]\n    self.score = 10\n    \"\"\"\n    # Get the current head position (first element of positions)\n    head_x, head_y = self.positions[0]\n\n    # Calculate new head position\n    new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n    new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n\n    # Check if new position collides with any part of the snake body\n    new_position = (new_head_x, new_head_y)\n    if new_position in self.positions[1:]:\n        # Self collision - reset the snake\n        self.reset()\n        return\n\n    # Add new head position to the front of the positions list\n    self.positions.insert(0, new_position)\n\n    # Check if the new head position matches food position\n    if new_position == self.food_position:\n        # Eat food - increase length (by not removing tail) and increase score\n        self.eat_food()\n    else:\n        # Didn't eat food - remove the tail to maintain current length\n        self.positions.pop()",
+        "valid": true,
+        "reply": "```python\ndef move(self, direction):\n    \"\"\"\n    Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise its own length plus one.\n    :param direction: tuple, representing the direction of movement (x, y).\n    :return: None\n    >>> snake.move((1,1))\n    self.length = 1\n    self.positions = [(51, 51), (50, 50)]\n    self.score = 10\n    \"\"\"\n    # Get the current head position (first element of positions)\n    head_x, head_y = self.positions[0]\n    \n    # Calculate new head position\n    new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n    new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n    \n    # Check if new position collides with any part of the snake body\n    new_position = (new_head_x, new_head_y)\n    if new_position in self.positions[1:]:\n        # Self collision - reset the snake\n        self.reset()\n        return\n    \n    # Add new head position to the front of the positions list\n    self.positions.insert(0, new_position)\n    \n    # Check if the new head position matches food position\n    if new_position == self.food_position:\n        # Eat food - increase length (by not removing tail) and increase score\n        self.eat_food()\n    else:\n        # Didn't eat food - remove the tail to maintain current length\n        self.positions.pop()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1291,
+        "cached_tokens": 0,
+        "completion_tokens": 902,
+        "reasoning_tokens": 530,
+        "cost": 0.000222485
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "When the new head reaches the food, `eat_food()` makes the length 2 and score 100, but `move`'s documented example expects length 1 and score 10. Make the example consistent with `eat_food` (or change the scoring and growth behavior consistently across both methods).",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "When the new head reaches the food, `eat_food()` makes the length 2 and score 100, but `move`'s documented example expects length 1 and score 10. Make the example consistent with `eat_food` (or change the scoring and growth behavior consistently across both methods).",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1667,
+            "cached_tokens": 0,
+            "completion_tokens": 534,
+            "reasoning_tokens": 453,
+            "cost": 0.0004337
+          }
+        ],
+        "prompt_tokens": 1667,
+        "cached_tokens": 0,
+        "completion_tokens": 534,
+        "reasoning_tokens": 453,
+        "cost": 0.0004337
+      },
+      "revision": {
+        "code": "def move(self, direction):\n    \"\"\"\n    Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise maintain current length and score.\n    :param direction: tuple, representing the direction of movement (x, y).\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,0))\n    self.length = 1\n    self.positions = [(51, 50), (50, 50)]\n    self.score = 0\n    \"\"\"\n    # Get the current head position (first element of positions)\n    head_x, head_y = self.positions[0]\n\n    # Calculate new head position based on BLOCK_SIZE grid\n    new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n    new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n\n    # Check if new position collides with any part of the snake body (excluding tail which will move)\n    new_position = (new_head_x, new_head_y)\n    if new_position in self.positions[1:]:\n        # Self collision - reset the snake\n        self.reset()\n        return\n\n    # Add new head position to the front of the positions list\n    self.positions.insert(0, new_position)\n\n    # Check if the new head position matches food position\n    if new_position == self.food_position:\n        # Eat food - increase length and increase score\n        self.eat_food()\n    else:\n        # Didn't eat food - remove the tail to maintain current length\n        self.positions.pop()",
+        "valid": true,
+        "reply": "```python\ndef move(self, direction):\n    \"\"\"\n    Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise maintain current length and score.\n    :param direction: tuple, representing the direction of movement (x, y).\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,0))\n    self.length = 1\n    self.positions = [(51, 50), (50, 50)]\n    self.score = 0\n    \"\"\"\n    # Get the current head position (first element of positions)\n    head_x, head_y = self.positions[0]\n    \n    # Calculate new head position based on BLOCK_SIZE grid\n    new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n    new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n    \n    # Check if new position collides with any part of the snake body (excluding tail which will move)\n    new_position = (new_head_x, new_head_y)\n    if new_position in self.positions[1:]:\n        # Self collision - reset the snake\n        self.reset()\n        return\n    \n    # Add new head position to the front of the positions list\n    self.positions.insert(0, new_position)\n    \n    # Check if the new head position matches food position\n    if new_position == self.food_position:\n        # Eat food - increase length and increase score\n        self.eat_food()\n    else:\n        # Didn't eat food - remove the tail to maintain current length\n        self.positions.pop()\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1768,
+        "cached_tokens": 1280,
+        "completion_tokens": 1180,
+        "reasoning_tokens": 751,
+        "cost": 0.000274568
+      },
+      "final_code": "def move(self, direction):\n    \"\"\"\n    Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise maintain current length and score.\n    :param direction: tuple, representing the direction of movement (x, y).\n    :return: None\n    >>> snake = Snake(100, 100, 1, (51, 51))\n    >>> snake.move((1,0))\n    self.length = 1\n    self.positions = [(51, 50), (50, 50)]\n    self.score = 0\n    \"\"\"\n    # Get the current head position (first element of positions)\n    head_x, head_y = self.positions[0]\n\n    # Calculate new head position based on BLOCK_SIZE grid\n    new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n    new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n\n    # Check if new position collides with any part of the snake body (excluding tail which will move)\n    new_position = (new_head_x, new_head_y)\n    if new_position in self.positions[1:]:\n        # Self collision - reset the snake\n        self.reset()\n        return\n\n    # Add new head position to the front of the positions list\n    self.positions.insert(0, new_position)\n\n    # Check if the new head position matches food position\n    if new_position == self.food_position:\n        # Eat food - increase length and increase score\n        self.eat_food()\n    else:\n        # Didn't eat food - remove the tail to maintain current length\n        self.positions.pop()",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "SnakeTestMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTestRandomFoodPosition": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTestReset": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTestEatFood": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "SnakeTestMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTestRandomFoodPosition": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTestReset": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTestEatFood": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SnakeTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "import random\n\nclass Snake: \n    def __init__(self, SCREEN_WIDTH, SCREEN_HEIGHT, BLOCK_SIZE, food_position):\n        \"\"\"\n        Initialize the length of the snake, screen width, screen height, block size, snake head position, score, and food position.\n        :param SCREEN_WIDTH: int\n        :param SCREEN_HEIGHT: int\n        :param BLOCK_SIZE: int, Size of moving units\n        :param food_position: tuple, representing the position(x, y) of food.\n        \"\"\"\n        self.length = 1\n        self.SCREEN_WIDTH = SCREEN_WIDTH\n        self.SCREEN_HEIGHT = SCREEN_HEIGHT\n        self.BLOCK_SIZE = BLOCK_SIZE\n        self.positions = [((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2))]\n        self.score = 0\n        self.food_position = food_position\n\n    def move(self, direction):\n        \"\"\"\n        Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise its own length plus one.\n        :param direction: tuple, representing the direction of movement (x, y).\n        :return: None\n        >>> snake.move((1,1))\n        self.length = 1\n        self.positions = [(51, 51), (50, 50)]\n        self.score = 10\n        \"\"\"\n        # Get the current head position (first element of positions)\n        head_x, head_y = self.positions[0]\n\n        # Calculate new head position\n        new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n        new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n\n        # Check if new position collides with any part of the snake body\n        new_position = (new_head_x, new_head_y)\n        if new_position in self.positions[1:]:\n            # Self collision - reset the snake\n            self.reset()\n            return\n\n        # Add new head position to the front of the positions list\n        self.positions.insert(0, new_position)\n\n        # Check if the new head position matches food position\n        if new_position == self.food_position:\n            # Eat food - increase length (by not removing tail) and increase score\n            self.eat_food()\n        else:\n            # Didn't eat food - remove the tail to maintain current length\n            self.positions.pop()\n\n    def random_food_position(self):\n        \"\"\"\n        Randomly generate a new food position, but don't place it on the snake.\n        :return: None, Change the food position\n        \"\"\"\n        import math\n        while True:\n            # Generate random x and y within screen boundaries\n            x = random.randint(0, self.SCREEN_WIDTH)\n            y = random.randint(0, self.SCREEN_HEIGHT)\n\n            # Ensure the position doesn't collide with any snake body segment\n            if (x, y) not in self.positions:\n                self.food_position = (x, y)\n                break\n\n    def reset(self):\n        \"\"\"\n        Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n        :return: None\n        >>> snake = Snake(100, 100, 1, (51, 51))\n        >>> snake.reset()\n        self.length = 1\n        self.positions = [(50, 50)]\n        self.score = 0\n        self.random_food_position()\n        \"\"\"\n        self.length = 1\n        max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n        max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n        x = (self.SCREEN_WIDTH // 2) // self.BLOCK_SIZE * self.BLOCK_SIZE\n        y = (self.SCREEN_HEIGHT // 2) // self.BLOCK_SIZE * self.BLOCK_SIZE\n        self.positions = [(x, y)]\n        self.score = 0\n        self.random_food_position()\n\n    def eat_food(self):\n        \"\"\"\n        Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n        don't place it on the snake.\n        :return: None\n        >>> snake = Snake(100, 100, 1, (51, 51))\n        >>> snake.move((1,1))\n        >>> snake.eat_food()\n        self.length = 2\n        self.score = 10\n        \"\"\"\n        self.length += 1\n        self.score += 100\n        self.random_food_position()\n",
+  "source": "import random\n\nclass Snake: \n    def __init__(self, SCREEN_WIDTH, SCREEN_HEIGHT, BLOCK_SIZE, food_position):\n        \"\"\"\n        Initialize the length of the snake, screen width, screen height, block size, snake head position, score, and food position.\n        :param SCREEN_WIDTH: int\n        :param SCREEN_HEIGHT: int\n        :param BLOCK_SIZE: int, Size of moving units\n        :param food_position: tuple, representing the position(x, y) of food.\n        \"\"\"\n        self.length = 1\n        self.SCREEN_WIDTH = SCREEN_WIDTH\n        self.SCREEN_HEIGHT = SCREEN_HEIGHT\n        self.BLOCK_SIZE = BLOCK_SIZE\n        self.positions = [((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2))]\n        self.score = 0\n        self.food_position = food_position\n\n    def move(self, direction):\n        \"\"\"\n        Move the snake in the specified direction. If the new position of the snake's head is equal to the position of the food, then eat the food; If the position of the snake's head is equal to the position of its body, then start over, otherwise maintain current length and score.\n        :param direction: tuple, representing the direction of movement (x, y).\n        :return: None\n        >>> snake = Snake(100, 100, 1, (51, 51))\n        >>> snake.move((1,0))\n        self.length = 1\n        self.positions = [(51, 50), (50, 50)]\n        self.score = 0\n        \"\"\"\n        # Get the current head position (first element of positions)\n        head_x, head_y = self.positions[0]\n\n        # Calculate new head position based on BLOCK_SIZE grid\n        new_head_x = head_x + direction[0] * self.BLOCK_SIZE\n        new_head_y = head_y + direction[1] * self.BLOCK_SIZE\n\n        # Check if new position collides with any part of the snake body (excluding tail which will move)\n        new_position = (new_head_x, new_head_y)\n        if new_position in self.positions[1:]:\n            # Self collision - reset the snake\n            self.reset()\n            return\n\n        # Add new head position to the front of the positions list\n        self.positions.insert(0, new_position)\n\n        # Check if the new head position matches food position\n        if new_position == self.food_position:\n            # Eat food - increase length and increase score\n            self.eat_food()\n        else:\n            # Didn't eat food - remove the tail to maintain current length\n            self.positions.pop()\n\n    def random_food_position(self):\n        \"\"\"\n        Randomly generate a new food position, but don't place it on the snake.\n        :return: None, Change the food position\n        \"\"\"\n        while True:\n            # Calculate max grid index and multiply by BLOCK_SIZE for alignment\n            max_x = self.SCREEN_WIDTH // self.BLOCK_SIZE\n            max_y = self.SCREEN_HEIGHT // self.BLOCK_SIZE\n\n            # Generate random x and y within valid grid range aligned to BLOCK_SIZE\n            x = random.randint(0, max_x - 1) * self.BLOCK_SIZE\n            y = random.randint(0, max_y - 1) * self.BLOCK_SIZE\n\n            # Ensure the position doesn't collide with any snake body segment\n            if (x, y) not in self.positions:\n                self.food_position = (x, y)\n                break\n\n    def reset(self):\n        \"\"\"\n        Reset the snake to its initial state. Set the length to 1, the snake head position to ((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2)), the score to 0, and randomly generate new food position.\n        :return: None\n        >>> snake = Snake(100, 100, 1, (51, 51))\n        >>> snake.reset()\n        self.length = 1\n        self.positions = [(50, 50)]\n        self.score = 0\n        self.random_food_position()\n        \"\"\"\n        self.length = 1\n        self.positions = [(self.SCREEN_WIDTH / 2, self.SCREEN_HEIGHT / 2)]\n        self.score = 0\n        self.random_food_position()\n\n    def eat_food(self):\n        \"\"\"\n        Increase the length of the snake by 1 and increase the score by 100. Randomly generate a new food position, but\n        don't place it on the snake.\n        :return: None\n        >>> snake = Snake(100, 100, 1, (51, 51))\n        >>> snake.move((1,1))\n        >>> snake.eat_food()\n        self.length = 2\n        self.score = 100\n        \"\"\"\n        self.length += 1\n        self.score += 100\n        self.random_food_position()\n"
+}

@@ -1,0 +1,263 @@
+{
+  "task_id": "ClassEval_50",
+  "class_name": "JSONProcessor",
+  "setup": "C2",
+  "name": "C2-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "read_json",
+      "first": {
+        "code": "def read_json(self, file_path):\n    \"\"\"\n    Read a JSON file and return the data.\n    :param file_path: str, the path of the JSON file.\n    :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                    return 0 if the file does not exist.\n    >>> json.read_json('test.json')\n    {'name': 'test', 'age': 14}\n    \"\"\"\n    try:\n        if not os.path.exists(file_path):\n            return 0\n        with open(file_path, 'r') as f:\n            return json.load(f)\n    except (IOError, json.JSONDecodeError, FileNotFoundError):\n        return -1",
+        "valid": true,
+        "reply": "```python\ndef read_json(self, file_path):\n    \"\"\"\n    Read a JSON file and return the data.\n    :param file_path: str, the path of the JSON file.\n    :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                    return 0 if the file does not exist.\n    >>> json.read_json('test.json')\n    {'name': 'test', 'age': 14}\n    \"\"\"\n    try:\n        if not os.path.exists(file_path):\n            return 0\n        with open(file_path, 'r') as f:\n            return json.load(f)\n    except (IOError, json.JSONDecodeError, FileNotFoundError):\n        return -1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 621,
+        "cached_tokens": 0,
+        "completion_tokens": 450,
+        "reasoning_tokens": 275,
+        "cost": 0.000109035
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method can raise `UnicodeDecodeError` when the file contains invalid text encoding, even though the docstring says reading errors return `-1`. Catch that exception as well (or otherwise handle decoding errors) and return `-1`.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method can raise `UnicodeDecodeError` when the file contains invalid text encoding, even though the docstring says reading errors return `-1`. Catch that exception as well (or otherwise handle decoding errors) and return `-1`.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 876,
+            "cached_tokens": 0,
+            "completion_tokens": 300,
+            "reasoning_tokens": 232,
+            "cost": 0.00023760000000000003
+          }
+        ],
+        "prompt_tokens": 876,
+        "cached_tokens": 0,
+        "completion_tokens": 300,
+        "reasoning_tokens": 232,
+        "cost": 0.00023760000000000003
+      },
+      "revision": {
+        "code": "def read_json(self, file_path):\n    \"\"\"\n    Read a JSON file and return the data.\n    :param file_path: str, the path of the JSON file.\n    :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                    return 0 if the file does not exist.\n    >>> json.read_json('test.json')\n    {'name': 'test', 'age': 14}\n    \"\"\"\n    try:\n        if not os.path.exists(file_path):\n            return 0\n        with open(file_path, 'r') as f:\n            return json.load(f)\n    except (IOError, FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):\n        return -1",
+        "valid": true,
+        "reply": "```python\ndef read_json(self, file_path):\n    \"\"\"\n    Read a JSON file and return the data.\n    :param file_path: str, the path of the JSON file.\n    :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                    return 0 if the file does not exist.\n    >>> json.read_json('test.json')\n    {'name': 'test', 'age': 14}\n    \"\"\"\n    try:\n        if not os.path.exists(file_path):\n            return 0\n        with open(file_path, 'r') as f:\n            return json.load(f)\n    except (IOError, FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):\n        return -1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 878,
+        "cached_tokens": 0,
+        "completion_tokens": 240,
+        "reasoning_tokens": 75,
+        "cost": 0.00010463
+      },
+      "final_code": "def read_json(self, file_path):\n    \"\"\"\n    Read a JSON file and return the data.\n    :param file_path: str, the path of the JSON file.\n    :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                    return 0 if the file does not exist.\n    >>> json.read_json('test.json')\n    {'name': 'test', 'age': 14}\n    \"\"\"\n    try:\n        if not os.path.exists(file_path):\n            return 0\n        with open(file_path, 'r') as f:\n            return json.load(f)\n    except (IOError, FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):\n        return -1",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "write_json",
+      "first": {
+        "code": "def write_json(self, data, file_path):\n    \"\"\"\n    Write data to a JSON file and save it to the given path.\n\n    :param data: dict, the data to be written to the JSON file.\n    :param file_path: str, the path of the JSON file.\n    :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n    >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n    1\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    \"\"\"\n    try:\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        return 1\n    except (IOError, TypeError):\n        return -1",
+        "valid": true,
+        "reply": "```python\ndef write_json(self, data, file_path):\n    \"\"\"\n    Write data to a JSON file and save it to the given path.\n\n    :param data: dict, the data to be written to the JSON file.\n    :param file_path: str, the path of the JSON file.\n    :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n    >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n    1\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    \"\"\"\n    try:\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        return 1\n    except (IOError, TypeError):\n        return -1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 804,
+        "cached_tokens": 0,
+        "completion_tokens": 2799,
+        "reasoning_tokens": 2924,
+        "cost": 0.000418215
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "`json.dump` can raise `ValueError` for circular data, and that exception is not caught, so the method may raise instead of returning `-1` on a write error. Catch that exception (and other relevant serialization errors) and return `-1`.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "`json.dump` can raise `ValueError` for circular data, and that exception is not caught, so the method may raise instead of returning `-1` on a write error. Catch that exception (and other relevant serialization errors) and return `-1`.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1074,
+            "cached_tokens": 0,
+            "completion_tokens": 285,
+            "reasoning_tokens": 211,
+            "cost": 0.0002499
+          }
+        ],
+        "prompt_tokens": 1074,
+        "cached_tokens": 0,
+        "completion_tokens": 285,
+        "reasoning_tokens": 211,
+        "cost": 0.0002499
+      },
+      "revision": {
+        "code": "def write_json(self, data, file_path):\n    \"\"\"\n    Write data to a JSON file and save it to the given path.\n\n    :param data: dict, the data to be written to the JSON file.\n    :param file_path: str, the path of the JSON file.\n    :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n    >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n    1\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    \"\"\"\n    try:\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        return 1\n    except (IOError, TypeError, ValueError, json.JSONDecodeError):\n        return -1",
+        "valid": true,
+        "reply": "```python\ndef write_json(self, data, file_path):\n    \"\"\"\n    Write data to a JSON file and save it to the given path.\n\n    :param data: dict, the data to be written to the JSON file.\n    :param file_path: str, the path of the JSON file.\n    :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n    >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n    1\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    \"\"\"\n    try:\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        return 1\n    except (IOError, TypeError, ValueError, json.JSONDecodeError):\n        return -1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1096,
+        "cached_tokens": 768,
+        "completion_tokens": 313,
+        "reasoning_tokens": 116,
+        "cost": 0.000125757
+      },
+      "final_code": "def write_json(self, data, file_path):\n    \"\"\"\n    Write data to a JSON file and save it to the given path.\n\n    :param data: dict, the data to be written to the JSON file.\n    :param file_path: str, the path of the JSON file.\n    :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n    >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n    1\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    \"\"\"\n    try:\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        return 1\n    except (IOError, TypeError, ValueError, json.JSONDecodeError):\n        return -1",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "process_json",
+      "first": {
+        "code": "def process_json(self, file_path, remove_key):\n    \"\"\"\n    read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n    :param file_path: str, the path of the JSON file.\n    :param remove_key: str, the key to be removed.\n    :return: 1, if the specified key is successfully removed and the data is written back.\n                    0, if the file does not exist or the specified key does not exist in the data.\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    >>> json.process_json('test.json', 'key1')\n    1\n    >>> json.read_json('test.json')\n    {'key2': 'value2'}\n    \"\"\"\n    try:\n        # Check if file exists first\n        if not os.path.exists(file_path):\n            return 0\n\n        # Read the JSON data\n        with open(file_path, 'r') as f:\n            data = json.load(f)\n\n        # Check if the key exists in the data\n        if remove_key in data:\n            del data[remove_key]\n\n        # Write the modified data back to the file\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n\n        return 1\n    except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n        return -1",
+        "valid": true,
+        "reply": "```python\ndef process_json(self, file_path, remove_key):\n    \"\"\"\n    read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n    :param file_path: str, the path of the JSON file.\n    :param remove_key: str, the key to be removed.\n    :return: 1, if the specified key is successfully removed and the data is written back.\n                    0, if the file does not exist or the specified key does not exist in the data.\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    >>> json.process_json('test.json', 'key1')\n    1\n    >>> json.read_json('test.json')\n    {'key2': 'value2'}\n    \"\"\"\n    try:\n        # Check if file exists first\n        if not os.path.exists(file_path):\n            return 0\n        \n        # Read the JSON data\n        with open(file_path, 'r') as f:\n            data = json.load(f)\n        \n        # Check if the key exists in the data\n        if remove_key in data:\n            del data[remove_key]\n        \n        # Write the modified data back to the file\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        \n        return 1\n    except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n        return -1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1007,
+        "cached_tokens": 0,
+        "completion_tokens": 822,
+        "reasoning_tokens": 484,
+        "cost": 0.000188345
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "If `remove_key` is absent, the method still rewrites the file and returns `1`, contrary to the docstring\u2019s requirement to return `0`. Check for the key and return `0` before writing when it is missing.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "If `remove_key` is absent, the method still rewrites the file and returns `1`, contrary to the docstring\u2019s requirement to return `0`. Check for the key and return `0` before writing when it is missing.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1394,
+            "cached_tokens": 0,
+            "completion_tokens": 203,
+            "reasoning_tokens": 136,
+            "cost": 0.0002409
+          }
+        ],
+        "prompt_tokens": 1394,
+        "cached_tokens": 0,
+        "completion_tokens": 203,
+        "reasoning_tokens": 136,
+        "cost": 0.0002409
+      },
+      "revision": {
+        "code": "def process_json(self, file_path, remove_key):\n    \"\"\"\n    read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n    :param file_path: str, the path of the JSON file.\n    :param remove_key: str, the key to be removed.\n    :return: 1, if the specified key is successfully removed and the data is written back.\n                    0, if the file does not exist or the specified key does not exist in the data.\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    >>> json.process_json('test.json', 'key1')\n    1\n    >>> json.read_json('test.json')\n    {'key2': 'value2'}\n    \"\"\"\n    try:\n        # Check if file exists first\n        if not os.path.exists(file_path):\n            return 0\n\n        # Read the JSON data\n        with open(file_path, 'r') as f:\n            data = json.load(f)\n\n        # Check if the key exists in the data - must be checked before writing\n        if remove_key not in data:\n            return 0\n\n        # Remove the key from data\n        del data[remove_key]\n\n        # Write the modified data back to the file\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n\n        return 1\n    except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n        return -1",
+        "valid": true,
+        "reply": "```python\ndef process_json(self, file_path, remove_key):\n    \"\"\"\n    read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n    :param file_path: str, the path of the JSON file.\n    :param remove_key: str, the key to be removed.\n    :return: 1, if the specified key is successfully removed and the data is written back.\n                    0, if the file does not exist or the specified key does not exist in the data.\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    >>> json.process_json('test.json', 'key1')\n    1\n    >>> json.read_json('test.json')\n    {'key2': 'value2'}\n    \"\"\"\n    try:\n        # Check if file exists first\n        if not os.path.exists(file_path):\n            return 0\n        \n        # Read the JSON data\n        with open(file_path, 'r') as f:\n            data = json.load(f)\n        \n        # Check if the key exists in the data - must be checked before writing\n        if remove_key not in data:\n            return 0\n        \n        # Remove the key from data\n        del data[remove_key]\n        \n        # Write the modified data back to the file\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n        \n        return 1\n    except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n        return -1\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1430,
+        "cached_tokens": 960,
+        "completion_tokens": 467,
+        "reasoning_tokens": 106,
+        "cost": 0.000171765
+      },
+      "final_code": "def process_json(self, file_path, remove_key):\n    \"\"\"\n    read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n    :param file_path: str, the path of the JSON file.\n    :param remove_key: str, the key to be removed.\n    :return: 1, if the specified key is successfully removed and the data is written back.\n                    0, if the file does not exist or the specified key does not exist in the data.\n    >>> json.read_json('test.json')\n    {'key1': 'value1', 'key2': 'value2'}\n    >>> json.process_json('test.json', 'key1')\n    1\n    >>> json.read_json('test.json')\n    {'key2': 'value2'}\n    \"\"\"\n    try:\n        # Check if file exists first\n        if not os.path.exists(file_path):\n            return 0\n\n        # Read the JSON data\n        with open(file_path, 'r') as f:\n            data = json.load(f)\n\n        # Check if the key exists in the data - must be checked before writing\n        if remove_key not in data:\n            return 0\n\n        # Remove the key from data\n        del data[remove_key]\n\n        # Write the modified data back to the file\n        with open(file_path, 'w') as f:\n            json.dump(data, f)\n\n        return 1\n    except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n        return -1",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "JSONProcessorTestReadJson": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "JSONProcessorTestWriteJson": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "JSONProcessorTestProcessJsonExistingKey": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "JSONProcessorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "JSONProcessorTestReadJson": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "JSONProcessorTestWriteJson": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "JSONProcessorTestProcessJsonExistingKey": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "passed": false
+    },
+    "JSONProcessorTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "import json\nimport os\n\nclass JSONProcessor:\n\n    def read_json(self, file_path):\n        \"\"\"\n        Read a JSON file and return the data.\n        :param file_path: str, the path of the JSON file.\n        :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                        return 0 if the file does not exist.\n        >>> json.read_json('test.json')\n        {'name': 'test', 'age': 14}\n        \"\"\"\n        try:\n            if not os.path.exists(file_path):\n                return 0\n            with open(file_path, 'r') as f:\n                return json.load(f)\n        except (IOError, json.JSONDecodeError, FileNotFoundError):\n            return -1\n\n    def write_json(self, data, file_path):\n        \"\"\"\n        Write data to a JSON file and save it to the given path.\n\n        :param data: dict, the data to be written to the JSON file.\n        :param file_path: str, the path of the JSON file.\n        :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n        >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n        1\n        >>> json.read_json('test.json')\n        {'key1': 'value1', 'key2': 'value2'}\n        \"\"\"\n        try:\n            with open(file_path, 'w') as f:\n                json.dump(data, f)\n            return 1\n        except (IOError, TypeError):\n            return -1\n\n    def process_json(self, file_path, remove_key):\n        \"\"\"\n        read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n        :param file_path: str, the path of the JSON file.\n        :param remove_key: str, the key to be removed.\n        :return: 1, if the specified key is successfully removed and the data is written back.\n                        0, if the file does not exist or the specified key does not exist in the data.\n        >>> json.read_json('test.json')\n        {'key1': 'value1', 'key2': 'value2'}\n        >>> json.process_json('test.json', 'key1')\n        1\n        >>> json.read_json('test.json')\n        {'key2': 'value2'}\n        \"\"\"\n        try:\n            # Check if file exists first\n            if not os.path.exists(file_path):\n                return 0\n\n            # Read the JSON data\n            with open(file_path, 'r') as f:\n                data = json.load(f)\n\n            # Check if the key exists in the data\n            if remove_key in data:\n                del data[remove_key]\n\n            # Write the modified data back to the file\n            with open(file_path, 'w') as f:\n                json.dump(data, f)\n\n            return 1\n        except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n            return -1\n",
+  "source": "import json\nimport os\n\nclass JSONProcessor:\n\n    def read_json(self, file_path):\n        \"\"\"\n        Read a JSON file and return the data.\n        :param file_path: str, the path of the JSON file.\n        :return: dict, the data from the JSON file if read successfully, or return -1 if an error occurs during the reading process.\n                        return 0 if the file does not exist.\n        >>> json.read_json('test.json')\n        {'name': 'test', 'age': 14}\n        \"\"\"\n        try:\n            if not os.path.exists(file_path):\n                return 0\n            with open(file_path, 'r') as f:\n                return json.load(f)\n        except (IOError, FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):\n            return -1\n\n    def write_json(self, data, file_path):\n        \"\"\"\n        Write data to a JSON file and save it to the given path.\n\n        :param data: dict, the data to be written to the JSON file.\n        :param file_path: str, the path of the JSON file.\n        :return: 1 if the writing process is successful, or -1, if an error occurs during the writing process.\n        >>> json.write_json({'key1': 'value1', 'key2': 'value2'}, 'test.json')\n        1\n        >>> json.read_json('test.json')\n        {'key1': 'value1', 'key2': 'value2'}\n        \"\"\"\n        try:\n            with open(file_path, 'w') as f:\n                json.dump(data, f)\n            return 1\n        except (IOError, TypeError, ValueError, json.JSONDecodeError):\n            return -1\n\n    def process_json(self, file_path, remove_key):\n        \"\"\"\n        read a JSON file and process the data by removing a specified key and rewrite the modified data back to the file.\n\n        :param file_path: str, the path of the JSON file.\n        :param remove_key: str, the key to be removed.\n        :return: 1, if the specified key is successfully removed and the data is written back.\n                        0, if the file does not exist or the specified key does not exist in the data.\n        >>> json.read_json('test.json')\n        {'key1': 'value1', 'key2': 'value2'}\n        >>> json.process_json('test.json', 'key1')\n        1\n        >>> json.read_json('test.json')\n        {'key2': 'value2'}\n        \"\"\"\n        try:\n            # Check if file exists first\n            if not os.path.exists(file_path):\n                return 0\n\n            # Read the JSON data\n            with open(file_path, 'r') as f:\n                data = json.load(f)\n\n            # Check if the key exists in the data - must be checked before writing\n            if remove_key not in data:\n                return 0\n\n            # Remove the key from data\n            del data[remove_key]\n\n            # Write the modified data back to the file\n            with open(file_path, 'w') as f:\n                json.dump(data, f)\n\n            return 1\n        except (IOError, TypeError, ValueError, FileNotFoundError, KeyError, json.JSONDecodeError):\n            return -1\n"
+}

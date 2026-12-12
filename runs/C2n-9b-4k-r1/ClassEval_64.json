@@ -1,0 +1,435 @@
+{
+  "task_id": "ClassEval_64",
+  "class_name": "NumberConverter",
+  "setup": "C2",
+  "name": "C2n-9b-4k-r1",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r1",
+  "feedback": "verdict",
+  "methods": [
+    {
+      "method_name": "decimal_to_binary",
+      "first": {
+        "code": "@staticmethod\ndef decimal_to_binary(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to binary format.\n    :param decimal_num: int, decimal number\n    :return: str, the binary representation of an integer.\n    >>> NumberConverter.decimal_to_binary(42423)\n    '1010010110110111'\n    \"\"\"\n    return bin(decimal_num)[2:]",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef decimal_to_binary(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to binary format.\n    :param decimal_num: int, decimal number\n    :return: str, the binary representation of an integer.\n    >>> NumberConverter.decimal_to_binary(42423)\n    '1010010110110111'\n    \"\"\"\n    return bin(decimal_num)[2:]\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 674,
+        "cached_tokens": 0,
+        "completion_tokens": 917,
+        "reasoning_tokens": 843,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "For negative integers, `bin(decimal_num)[2:]` produces an incorrect string (for example, `-5` becomes `'b101'`). Handle the sign explicitly, or restrict the method to nonnegative inputs.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "For negative integers, `bin(decimal_num)[2:]` produces an incorrect string (for example, `-5` becomes `'b101'`). Handle the sign explicitly, or restrict the method to nonnegative inputs.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 803,
+            "cached_tokens": 0,
+            "completion_tokens": 173,
+            "reasoning_tokens": 110,
+            "cost": 0.00016680000000000002
+          }
+        ],
+        "prompt_tokens": 803,
+        "cached_tokens": 0,
+        "completion_tokens": 173,
+        "reasoning_tokens": 110,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r1"
+      },
+      "revision": {
+        "code": "@staticmethod\ndef decimal_to_binary(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to binary format.\n    :param decimal_num: int, decimal number\n    :return: str, the binary representation of an integer.\n    >>> NumberConverter.decimal_to_binary(42423)\n    '1010010110110111'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'b')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'b')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef decimal_to_binary(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to binary format.\n    :param decimal_num: int, decimal number\n    :return: str, the binary representation of an integer.\n    >>> NumberConverter.decimal_to_binary(42423)\n    '1010010110110111'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'b')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'b')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 819,
+        "cached_tokens": 0,
+        "completion_tokens": 606,
+        "reasoning_tokens": 481,
+        "cost": 0.000145365
+      },
+      "final_code": "@staticmethod\ndef decimal_to_binary(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to binary format.\n    :param decimal_num: int, decimal number\n    :return: str, the binary representation of an integer.\n    >>> NumberConverter.decimal_to_binary(42423)\n    '1010010110110111'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'b')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'b')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "binary_to_decimal",
+      "first": {
+        "code": "@staticmethod\ndef binary_to_decimal(binary_num):\n    \"\"\"\n    Convert a number from binary format to decimal format.\n    :param binary_num: str, binary number\n    :return: int, the decimal representation of binary number str.\n    >>> NumberConverter.binary_to_decimal('1010010110110111')\n    42423\n    \"\"\"\n    if not isinstance(binary_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if binary_num.startswith('-'):\n        is_negative = True\n        binary_str = binary_num[1:]\n    elif binary_num.startswith('+'):\n        binary_str = binary_num[1:]\n    else:\n        binary_str = binary_num\n\n    # Validate binary digits only\n    if not binary_str or not all(c in '01' for c in binary_str):\n        raise ValueError(\"Input must contain only 0s and 1s\")\n\n    # Convert to decimal\n    decimal_value = int(binary_str, 2)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef binary_to_decimal(binary_num):\n    \"\"\"\n    Convert a number from binary format to decimal format.\n    :param binary_num: str, binary number\n    :return: int, the decimal representation of binary number str.\n    >>> NumberConverter.binary_to_decimal('1010010110110111')\n    42423\n    \"\"\"\n    if not isinstance(binary_num, str):\n        raise ValueError(\"Input must be a string\")\n    \n    # Check for negative sign\n    is_negative = False\n    if binary_num.startswith('-'):\n        is_negative = True\n        binary_str = binary_num[1:]\n    elif binary_num.startswith('+'):\n        binary_str = binary_num[1:]\n    else:\n        binary_str = binary_num\n    \n    # Validate binary digits only\n    if not binary_str or not all(c in '01' for c in binary_str):\n        raise ValueError(\"Input must contain only 0s and 1s\")\n    \n    # Convert to decimal\n    decimal_value = int(binary_str, 2)\n    \n    if is_negative:\n        return -decimal_value\n    return decimal_value\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 848,
+        "cached_tokens": 0,
+        "completion_tokens": 760,
+        "reasoning_tokens": 540,
+        "cost": 0.00016708
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method correctly validates a nonempty string of binary digits (with an optional sign), converts it to an integer, and preserves negative values, matching the conversion behavior of `decimal_to_binary`.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method correctly validates a nonempty string of binary digits (with an optional sign), converts it to an integer, and preserves negative values, matching the conversion behavior of `decimal_to_binary`.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1100,
+            "cached_tokens": 0,
+            "completion_tokens": 167,
+            "reasoning_tokens": 110,
+            "cost": 0.0001935
+          }
+        ],
+        "prompt_tokens": 1100,
+        "cached_tokens": 0,
+        "completion_tokens": 167,
+        "reasoning_tokens": 110,
+        "cost": 0.0001935
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef binary_to_decimal(binary_num):\n    \"\"\"\n    Convert a number from binary format to decimal format.\n    :param binary_num: str, binary number\n    :return: int, the decimal representation of binary number str.\n    >>> NumberConverter.binary_to_decimal('1010010110110111')\n    42423\n    \"\"\"\n    if not isinstance(binary_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if binary_num.startswith('-'):\n        is_negative = True\n        binary_str = binary_num[1:]\n    elif binary_num.startswith('+'):\n        binary_str = binary_num[1:]\n    else:\n        binary_str = binary_num\n\n    # Validate binary digits only\n    if not binary_str or not all(c in '01' for c in binary_str):\n        raise ValueError(\"Input must contain only 0s and 1s\")\n\n    # Convert to decimal\n    decimal_value = int(binary_str, 2)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "decimal_to_octal",
+      "first": {
+        "code": "@staticmethod\ndef decimal_to_octal(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to octal format.\n    :param decimal_num: int, decimal number\n    :return: str, the octal representation of an integer.\n    >>> NumberConverter.decimal_to_octal(42423)\n    '122667'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'o')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'o')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef decimal_to_octal(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to octal format.\n    :param decimal_num: int, decimal number\n    :return: str, the octal representation of an integer.\n    >>> NumberConverter.decimal_to_octal(42423)\n    '122667'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'o')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'o')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1105,
+        "cached_tokens": 0,
+        "completion_tokens": 637,
+        "reasoning_tokens": 525,
+        "cost": 0.00017355
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method correctly formats nonnegative integers in octal and represents negative integers with a leading minus sign, matching the conversion behavior of the earlier binary method. It raises `ValueError` for non-integer inputs; the docstring does not specify different error handling.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method correctly formats nonnegative integers in octal and represents negative integers with a leading minus sign, matching the conversion behavior of the earlier binary method. It raises `ValueError` for non-integer inputs; the docstring does not specify different error handling.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1239,
+            "cached_tokens": 0,
+            "completion_tokens": 68,
+            "reasoning_tokens": 0,
+            "cost": 0.00015790000000000002
+          }
+        ],
+        "prompt_tokens": 1239,
+        "cached_tokens": 0,
+        "completion_tokens": 68,
+        "reasoning_tokens": 0,
+        "cost": 0.00015790000000000002
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef decimal_to_octal(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to octal format.\n    :param decimal_num: int, decimal number\n    :return: str, the octal representation of an integer.\n    >>> NumberConverter.decimal_to_octal(42423)\n    '122667'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'o')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'o')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "octal_to_decimal",
+      "first": {
+        "code": "@staticmethod\ndef octal_to_decimal(octal_num):\n    \"\"\"\n    Convert a number from octal format to decimal format.\n    :param octal_num: str, octal num\n    :return: int, the decimal representation of octal number str.\n    >>> NumberConverter.octal_to_decimal('122667')\n    42423\n    \"\"\"\n    if not isinstance(octal_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if octal_num.startswith('-'):\n        is_negative = True\n        octal_str = octal_num[1:]\n    elif octal_num.startswith('+'):\n        octal_str = octal_num[1:]\n    else:\n        octal_str = octal_num\n\n    # Validate octal digits only (0-7)\n    if not octal_str or not all(c in '01234567' for c in octal_str):\n        raise ValueError(\"Input must contain only octal digits (0-7)\")\n\n    # Convert to decimal\n    decimal_value = int(octal_str, 8)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef octal_to_decimal(octal_num):\n    \"\"\"\n    Convert a number from octal format to decimal format.\n    :param octal_num: str, octal num\n    :return: int, the decimal representation of octal number str.\n    >>> NumberConverter.octal_to_decimal('122667')\n    42423\n    \"\"\"\n    if not isinstance(octal_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if octal_num.startswith('-'):\n        is_negative = True\n        octal_str = octal_num[1:]\n    elif octal_num.startswith('+'):\n        octal_str = octal_num[1:]\n    else:\n        octal_str = octal_num\n\n    # Validate octal digits only (0-7)\n    if not octal_str or not all(c in '01234567' for c in octal_str):\n        raise ValueError(\"Input must contain only octal digits (0-7)\")\n\n    # Convert to decimal\n    decimal_value = int(octal_str, 8)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1261,
+        "cached_tokens": 0,
+        "completion_tokens": 839,
+        "reasoning_tokens": 536,
+        "cost": 0.00021206
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method checks that the input is a string containing an optional sign followed by octal digits, then converts it in base 8 and applies the sign. This correctly returns the decimal value for the documented input and handles signed octal strings consistently with the other conversion methods.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method checks that the input is a string containing an optional sign followed by octal digits, then converts it in base 8 and applies the sign. This correctly returns the decimal value for the documented input and handles signed octal strings consistently with the other conversion methods.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1489,
+            "cached_tokens": 0,
+            "completion_tokens": 154,
+            "reasoning_tokens": 82,
+            "cost": 0.00022590000000000002
+          }
+        ],
+        "prompt_tokens": 1489,
+        "cached_tokens": 0,
+        "completion_tokens": 154,
+        "reasoning_tokens": 82,
+        "cost": 0.00022590000000000002
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef octal_to_decimal(octal_num):\n    \"\"\"\n    Convert a number from octal format to decimal format.\n    :param octal_num: str, octal num\n    :return: int, the decimal representation of octal number str.\n    >>> NumberConverter.octal_to_decimal('122667')\n    42423\n    \"\"\"\n    if not isinstance(octal_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if octal_num.startswith('-'):\n        is_negative = True\n        octal_str = octal_num[1:]\n    elif octal_num.startswith('+'):\n        octal_str = octal_num[1:]\n    else:\n        octal_str = octal_num\n\n    # Validate octal digits only (0-7)\n    if not octal_str or not all(c in '01234567' for c in octal_str):\n        raise ValueError(\"Input must contain only octal digits (0-7)\")\n\n    # Convert to decimal\n    decimal_value = int(octal_str, 8)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "decimal_to_hex",
+      "first": {
+        "code": "@staticmethod\ndef decimal_to_hex(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to hex format.\n    :param decimal_num: int, decimal number\n    :return hex_num: str, the hex representation of an integer.\n    >>> NumberConverter.decimal_to_hex(42423)\n    'a5b7'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'x')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'x')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef decimal_to_hex(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to hex format.\n    :param decimal_num: int, decimal number\n    :return hex_num: str, the hex representation of an integer.\n    >>> NumberConverter.decimal_to_hex(42423)\n    'a5b7'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'x')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'x')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1537,
+        "cached_tokens": 0,
+        "completion_tokens": 398,
+        "reasoning_tokens": 224,
+        "cost": 0.000180395
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method returns lowercase hexadecimal strings as documented, including the example, and handles negative integers consistently with the other decimal conversion methods. Non-integer inputs raise ValueError, so it is correct.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method returns lowercase hexadecimal strings as documented, including the example, and handles negative integers consistently with the other decimal conversion methods. Non-integer inputs raise ValueError, so it is correct.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1624,
+            "cached_tokens": 0,
+            "completion_tokens": 54,
+            "reasoning_tokens": 0,
+            "cost": 0.0001894
+          }
+        ],
+        "prompt_tokens": 1624,
+        "cached_tokens": 0,
+        "completion_tokens": 54,
+        "reasoning_tokens": 0,
+        "cost": 0.0001894
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef decimal_to_hex(decimal_num):\n    \"\"\"\n    Convert a number from decimal format to hex format.\n    :param decimal_num: int, decimal number\n    :return hex_num: str, the hex representation of an integer.\n    >>> NumberConverter.decimal_to_hex(42423)\n    'a5b7'\n    \"\"\"\n    if isinstance(decimal_num, int) and decimal_num >= 0:\n        return format(decimal_num, 'x')\n    elif isinstance(decimal_num, int) and decimal_num < 0:\n        return '-' + format(-decimal_num, 'x')\n    else:\n        raise ValueError(\"Input must be a non-negative integer\")",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "hex_to_decimal",
+      "first": {
+        "code": "@staticmethod\ndef hex_to_decimal(hex_num):\n    \"\"\"\n    Convert a number from hex format to decimal format.\n    :param hex_num: str, hex num\n    :return: int, the decimal representation of hex number str.\n    >>> NumberConverter.hex_to_decimal('a5b7')\n    42423\n    \"\"\"\n    if not isinstance(hex_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if hex_num.startswith('-'):\n        is_negative = True\n        hex_str = hex_num[1:]\n    elif hex_num.startswith('+'):\n        hex_str = hex_num[1:]\n    else:\n        hex_str = hex_num\n\n    # Validate hex digits only (0-9, a-f, A-F)\n    if not hex_str or not all(c in '0123456789abcdefABCDEF' for c in hex_str):\n        raise ValueError(\"Input must contain only valid hexadecimal digits\")\n\n    # Convert to decimal\n    decimal_value = int(hex_str, 16)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value",
+        "valid": true,
+        "reply": "```python\n@staticmethod\ndef hex_to_decimal(hex_num):\n    \"\"\"\n    Convert a number from hex format to decimal format.\n    :param hex_num: str, hex num\n    :return: int, the decimal representation of hex number str.\n    >>> NumberConverter.hex_to_decimal('a5b7')\n    42423\n    \"\"\"\n    if not isinstance(hex_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if hex_num.startswith('-'):\n        is_negative = True\n        hex_str = hex_num[1:]\n    elif hex_num.startswith('+'):\n        hex_str = hex_num[1:]\n    else:\n        hex_str = hex_num\n\n    # Validate hex digits only (0-9, a-f, A-F)\n    if not hex_str or not all(c in '0123456789abcdefABCDEF' for c in hex_str):\n        raise ValueError(\"Input must contain only valid hexadecimal digits\")\n\n    # Convert to decimal\n    decimal_value = int(hex_str, 16)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1689,
+        "cached_tokens": 0,
+        "completion_tokens": 719,
+        "reasoning_tokens": 453,
+        "cost": 0.00023344
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method validates hexadecimal digits, accepts an optional sign, and correctly converts the value to an integer, matching the documented behavior and the other base-conversion methods. No concrete problem is apparent.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method validates hexadecimal digits, accepts an optional sign, and correctly converts the value to an integer, matching the documented behavior and the other base-conversion methods. No concrete problem is apparent.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1861,
+            "cached_tokens": 0,
+            "completion_tokens": 54,
+            "reasoning_tokens": 0,
+            "cost": 0.00021310000000000003
+          }
+        ],
+        "prompt_tokens": 1861,
+        "cached_tokens": 0,
+        "completion_tokens": 54,
+        "reasoning_tokens": 0,
+        "cost": 0.00021310000000000003
+      },
+      "revision": null,
+      "final_code": "@staticmethod\ndef hex_to_decimal(hex_num):\n    \"\"\"\n    Convert a number from hex format to decimal format.\n    :param hex_num: str, hex num\n    :return: int, the decimal representation of hex number str.\n    >>> NumberConverter.hex_to_decimal('a5b7')\n    42423\n    \"\"\"\n    if not isinstance(hex_num, str):\n        raise ValueError(\"Input must be a string\")\n\n    # Check for negative sign\n    is_negative = False\n    if hex_num.startswith('-'):\n        is_negative = True\n        hex_str = hex_num[1:]\n    elif hex_num.startswith('+'):\n        hex_str = hex_num[1:]\n    else:\n        hex_str = hex_num\n\n    # Validate hex digits only (0-9, a-f, A-F)\n    if not hex_str or not all(c in '0123456789abcdefABCDEF' for c in hex_str):\n        raise ValueError(\"Input must contain only valid hexadecimal digits\")\n\n    # Convert to decimal\n    decimal_value = int(hex_str, 16)\n\n    if is_negative:\n        return -decimal_value\n    return decimal_value",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "NumberConverterTestDecimalToBinary": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConverterTestBinaryToDecimal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestDecimalToOctal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestOctalToDecimal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestDecimalToHex": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestHexToDecimal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "NumberConverterTestDecimalToBinary": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConverterTestBinaryToDecimal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestDecimalToOctal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestOctalToDecimal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestDecimalToHex": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestHexToDecimal": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "NumberConvertTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass NumberConverter:\n\n    @staticmethod\n    def decimal_to_binary(decimal_num):\n        \"\"\"\n        Convert a number from decimal format to binary format.\n        :param decimal_num: int, decimal number\n        :return: str, the binary representation of an integer.\n        >>> NumberConverter.decimal_to_binary(42423)\n        '1010010110110111'\n        \"\"\"\n        return bin(decimal_num)[2:]\n\n    @staticmethod\n    def binary_to_decimal(binary_num):\n        \"\"\"\n        Convert a number from binary format to decimal format.\n        :param binary_num: str, binary number\n        :return: int, the decimal representation of binary number str.\n        >>> NumberConverter.binary_to_decimal('1010010110110111')\n        42423\n        \"\"\"\n        if not isinstance(binary_num, str):\n            raise ValueError(\"Input must be a string\")\n\n        # Check for negative sign\n        is_negative = False\n        if binary_num.startswith('-'):\n            is_negative = True\n            binary_str = binary_num[1:]\n        elif binary_num.startswith('+'):\n            binary_str = binary_num[1:]\n        else:\n            binary_str = binary_num\n\n        # Validate binary digits only\n        if not binary_str or not all(c in '01' for c in binary_str):\n            raise ValueError(\"Input must contain only 0s and 1s\")\n\n        # Convert to decimal\n        decimal_value = int(binary_str, 2)\n\n        if is_negative:\n            return -decimal_value\n        return decimal_value\n\n    @staticmethod\n    def decimal_to_octal(decimal_num):\n        \"\"\"\n        Convert a number from decimal format to octal format.\n        :param decimal_num: int, decimal number\n        :return: str, the octal representation of an integer.\n        >>> NumberConverter.decimal_to_octal(42423)\n        '122667'\n        \"\"\"\n        if isinstance(decimal_num, int) and decimal_num >= 0:\n            return format(decimal_num, 'o')\n        elif isinstance(decimal_num, int) and decimal_num < 0:\n            return '-' + format(-decimal_num, 'o')\n        else:\n            raise ValueError(\"Input must be a non-negative integer\")\n\n    @staticmethod\n    def octal_to_decimal(octal_num):\n        \"\"\"\n        Convert a number from octal format to decimal format.\n        :param octal_num: str, octal num\n        :return: int, the decimal representation of octal number str.\n        >>> NumberConverter.octal_to_decimal('122667')\n        42423\n        \"\"\"\n        if not isinstance(octal_num, str):\n            raise ValueError(\"Input must be a string\")\n\n        # Check for negative sign\n        is_negative = False\n        if octal_num.startswith('-'):\n            is_negative = True\n            octal_str = octal_num[1:]\n        elif octal_num.startswith('+'):\n            octal_str = octal_num[1:]\n        else:\n            octal_str = octal_num\n\n        # Validate octal digits only (0-7)\n        if not octal_str or not all(c in '01234567' for c in octal_str):\n            raise ValueError(\"Input must contain only octal digits (0-7)\")\n\n        # Convert to decimal\n        decimal_value = int(octal_str, 8)\n\n        if is_negative:\n            return -decimal_value\n        return decimal_value\n\n    @staticmethod\n    def decimal_to_hex(decimal_num):\n        \"\"\"\n        Convert a number from decimal format to hex format.\n        :param decimal_num: int, decimal number\n        :return hex_num: str, the hex representation of an integer.\n        >>> NumberConverter.decimal_to_hex(42423)\n        'a5b7'\n        \"\"\"\n        if isinstance(decimal_num, int) and decimal_num >= 0:\n            return format(decimal_num, 'x')\n        elif isinstance(decimal_num, int) and decimal_num < 0:\n            return '-' + format(-decimal_num, 'x')\n        else:\n            raise ValueError(\"Input must be a non-negative integer\")\n\n    @staticmethod\n    def hex_to_decimal(hex_num):\n        \"\"\"\n        Convert a number from hex format to decimal format.\n        :param hex_num: str, hex num\n        :return: int, the decimal representation of hex number str.\n        >>> NumberConverter.hex_to_decimal('a5b7')\n        42423\n        \"\"\"\n        if not isinstance(hex_num, str):\n            raise ValueError(\"Input must be a string\")\n\n        # Check for negative sign\n        is_negative = False\n        if hex_num.startswith('-'):\n            is_negative = True\n            hex_str = hex_num[1:]\n        elif hex_num.startswith('+'):\n            hex_str = hex_num[1:]\n        else:\n            hex_str = hex_num\n\n        # Validate hex digits only (0-9, a-f, A-F)\n        if not hex_str or not all(c in '0123456789abcdefABCDEF' for c in hex_str):\n            raise ValueError(\"Input must contain only valid hexadecimal digits\")\n\n        # Convert to decimal\n        decimal_value = int(hex_str, 16)\n\n        if is_negative:\n            return -decimal_value\n        return decimal_value\n",
+  "source": "\n\nclass NumberConverter:\n\n    @staticmethod\n    def decimal_to_binary(decimal_num):\n        \"\"\"\n        Convert a number from decimal format to binary format.\n        :param decimal_num: int, decimal number\n        :return: str, the binary representation of an integer.\n        >>> NumberConverter.decimal_to_binary(42423)\n        '1010010110110111'\n        \"\"\"\n        if isinstance(decimal_num, int) and decimal_num >= 0:\n            return format(decimal_num, 'b')\n        elif isinstance(decimal_num, int) and decimal_num < 0:\n            return '-' + format(-decimal_num, 'b')\n        else:\n            raise ValueError(\"Input must be a non-negative integer\")\n\n    @staticmethod\n    def binary_to_decimal(binary_num):\n        \"\"\"\n        Convert a number from binary format to decimal format.\n        :param binary_num: str, binary number\n        :return: int, the decimal representation of binary number str.\n        >>> NumberConverter.binary_to_decimal('1010010110110111')\n        42423\n        \"\"\"\n        if not isinstance(binary_num, str):\n            raise ValueError(\"Input must be a string\")\n\n        # Check for negative sign\n        is_negative = False\n        if binary_num.startswith('-'):\n            is_negative = True\n            binary_str = binary_num[1:]\n        elif binary_num.startswith('+'):\n            binary_str = binary_num[1:]\n        else:\n            binary_str = binary_num\n\n        # Validate binary digits only\n        if not binary_str or not all(c in '01' for c in binary_str):\n            raise ValueError(\"Input must contain only 0s and 1s\")\n\n        # Convert to decimal\n        decimal_value = int(binary_str, 2)\n\n        if is_negative:\n            return -decimal_value\n        return decimal_value\n\n    @staticmethod\n    def decimal_to_octal(decimal_num):\n        \"\"\"\n        Convert a number from decimal format to octal format.\n        :param decimal_num: int, decimal number\n        :return: str, the octal representation of an integer.\n        >>> NumberConverter.decimal_to_octal(42423)\n        '122667'\n        \"\"\"\n        if isinstance(decimal_num, int) and decimal_num >= 0:\n            return format(decimal_num, 'o')\n        elif isinstance(decimal_num, int) and decimal_num < 0:\n            return '-' + format(-decimal_num, 'o')\n        else:\n            raise ValueError(\"Input must be a non-negative integer\")\n\n    @staticmethod\n    def octal_to_decimal(octal_num):\n        \"\"\"\n        Convert a number from octal format to decimal format.\n        :param octal_num: str, octal num\n        :return: int, the decimal representation of octal number str.\n        >>> NumberConverter.octal_to_decimal('122667')\n        42423\n        \"\"\"\n        if not isinstance(octal_num, str):\n            raise ValueError(\"Input must be a string\")\n\n        # Check for negative sign\n        is_negative = False\n        if octal_num.startswith('-'):\n            is_negative = True\n            octal_str = octal_num[1:]\n        elif octal_num.startswith('+'):\n            octal_str = octal_num[1:]\n        else:\n            octal_str = octal_num\n\n        # Validate octal digits only (0-7)\n        if not octal_str or not all(c in '01234567' for c in octal_str):\n            raise ValueError(\"Input must contain only octal digits (0-7)\")\n\n        # Convert to decimal\n        decimal_value = int(octal_str, 8)\n\n        if is_negative:\n            return -decimal_value\n        return decimal_value\n\n    @staticmethod\n    def decimal_to_hex(decimal_num):\n        \"\"\"\n        Convert a number from decimal format to hex format.\n        :param decimal_num: int, decimal number\n        :return hex_num: str, the hex representation of an integer.\n        >>> NumberConverter.decimal_to_hex(42423)\n        'a5b7'\n        \"\"\"\n        if isinstance(decimal_num, int) and decimal_num >= 0:\n            return format(decimal_num, 'x')\n        elif isinstance(decimal_num, int) and decimal_num < 0:\n            return '-' + format(-decimal_num, 'x')\n        else:\n            raise ValueError(\"Input must be a non-negative integer\")\n\n    @staticmethod\n    def hex_to_decimal(hex_num):\n        \"\"\"\n        Convert a number from hex format to decimal format.\n        :param hex_num: str, hex num\n        :return: int, the decimal representation of hex number str.\n        >>> NumberConverter.hex_to_decimal('a5b7')\n        42423\n        \"\"\"\n        if not isinstance(hex_num, str):\n            raise ValueError(\"Input must be a string\")\n\n        # Check for negative sign\n        is_negative = False\n        if hex_num.startswith('-'):\n            is_negative = True\n            hex_str = hex_num[1:]\n        elif hex_num.startswith('+'):\n            hex_str = hex_num[1:]\n        else:\n            hex_str = hex_num\n\n        # Validate hex digits only (0-9, a-f, A-F)\n        if not hex_str or not all(c in '0123456789abcdefABCDEF' for c in hex_str):\n            raise ValueError(\"Input must contain only valid hexadecimal digits\")\n\n        # Convert to decimal\n        decimal_value = int(hex_str, 16)\n\n        if is_negative:\n            return -decimal_value\n        return decimal_value\n"
+}

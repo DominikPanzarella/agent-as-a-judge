@@ -1,0 +1,230 @@
+{
+  "task_id": "ClassEval_41",
+  "class_name": "GomokuGame",
+  "setup": "C2",
+  "name": "C2-9b-4k-r3",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": null,
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "make_move",
+      "first": {
+        "code": "def make_move(self, row, col):\n    \"\"\"\n    Makes a move at the given row and column.\n    If the move is valid, it places the current player's symbol on the board\n    and changes the current player to the other player (if the current player is 'X', then it becomes 'O' and vice versa).\n    :param row: int, the row index of this move\n    :param col: int, the column index\n    return: True if the move is valid, or False otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> gomokuGame.make_move(5, 5)\n    True\n    >>> gomokuGame.make_move(5, 5)\n    False\n    \"\"\"\n    # Check if row and col are within bounds\n    if not (0 <= row < self.board_size and 0 <= col < self.board_size):\n        return False\n\n    # Check if the position is already occupied\n    if self.board[row][col] != ' ':\n        return False\n\n    # Place the current player's symbol on the board\n    self.board[row][col] = self.current_player\n\n    # Switch to the other player\n    self.current_player = 'O' if self.current_player == 'X' else 'X'\n\n    return True",
+        "valid": true,
+        "reply": "```python\ndef make_move(self, row, col):\n    \"\"\"\n    Makes a move at the given row and column.\n    If the move is valid, it places the current player's symbol on the board\n    and changes the current player to the other player (if the current player is 'X', then it becomes 'O' and vice versa).\n    :param row: int, the row index of this move\n    :param col: int, the column index\n    return: True if the move is valid, or False otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> gomokuGame.make_move(5, 5)\n    True\n    >>> gomokuGame.make_move(5, 5)\n    False\n    \"\"\"\n    # Check if row and col are within bounds\n    if not (0 <= row < self.board_size and 0 <= col < self.board_size):\n        return False\n    \n    # Check if the position is already occupied\n    if self.board[row][col] != ' ':\n        return False\n    \n    # Place the current player's symbol on the board\n    self.board[row][col] = self.current_player\n    \n    # Switch to the other player\n    self.current_player = 'O' if self.current_player == 'X' else 'X'\n    \n    return True\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 905,
+        "cached_tokens": 0,
+        "completion_tokens": 832,
+        "reasoning_tokens": 541,
+        "cost": 0.000180925
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method checks that the coordinates are within bounds and the cell is empty, then places the current player\u2019s symbol and switches players; invalid moves leave the game unchanged. This matches the documented behavior for integer row and column indices.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method checks that the coordinates are within bounds and the cell is empty, then places the current player\u2019s symbol and switches players; invalid moves leave the game unchanged. This matches the documented behavior for integer row and column indices.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1269,
+            "cached_tokens": 0,
+            "completion_tokens": 116,
+            "reasoning_tokens": 53,
+            "cost": 0.0001849
+          }
+        ],
+        "prompt_tokens": 1269,
+        "cached_tokens": 0,
+        "completion_tokens": 116,
+        "reasoning_tokens": 53,
+        "cost": 0.0001849
+      },
+      "revision": null,
+      "final_code": "def make_move(self, row, col):\n    \"\"\"\n    Makes a move at the given row and column.\n    If the move is valid, it places the current player's symbol on the board\n    and changes the current player to the other player (if the current player is 'X', then it becomes 'O' and vice versa).\n    :param row: int, the row index of this move\n    :param col: int, the column index\n    return: True if the move is valid, or False otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> gomokuGame.make_move(5, 5)\n    True\n    >>> gomokuGame.make_move(5, 5)\n    False\n    \"\"\"\n    # Check if row and col are within bounds\n    if not (0 <= row < self.board_size and 0 <= col < self.board_size):\n        return False\n\n    # Check if the position is already occupied\n    if self.board[row][col] != ' ':\n        return False\n\n    # Place the current player's symbol on the board\n    self.board[row][col] = self.current_player\n\n    # Switch to the other player\n    self.current_player = 'O' if self.current_player == 'X' else 'X'\n\n    return True",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "_check_five_in_a_row",
+      "first": {
+        "code": "def _check_five_in_a_row(self, row, col, direction):\n    \"\"\"\n    checks if there are five consecutive symbols of the same player in a row starting from a given cell in a given direction (horizontal, vertical, diagonal).\n    Counts the number of consecutive symbols in that direction starting from the given cell,\n    :param row: int, row of the given cell\n    :param col: int, column of the given cell\n    :param direction: tuple, (int, int), named as (dx, dy). Row and col will plus several dx and dy repectively.\n    :return: True if there are five consecutive symbols of the same player, and False otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n    >>> for move in moves:\n    ...     gomokuGame.make_move(move[0], move[1])\n    >>> gomokuGame._check_five_in_a_row(5, 1, (0, 1))\n    True\n    >>> gomokuGame._check_five_in_a_row(5, 1, (1, 1))\n    False\n    \"\"\"\n    # Get the symbol at the current position\n    symbol = self.board[row][col]\n\n    # Only check if this is a valid non-empty symbol\n    if symbol == ' ':\n        return False\n\n    count = 1\n\n    # Count consecutive symbols in the given direction\n    curr_row, curr_col = row + direction[0], col + direction[1]\n    while 0 <= curr_row < self.board_size and 0 <= curr_col < self.board_size and self.board[curr_row][curr_col] == symbol:\n        count += 1\n        curr_row += direction[0]\n        curr_col += direction[1]\n\n    return count >= 5",
+        "valid": true,
+        "reply": "```python\n    def _check_five_in_a_row(self, row, col, direction):\n        \"\"\"\n        checks if there are five consecutive symbols of the same player in a row starting from a given cell in a given direction (horizontal, vertical, diagonal).\n        Counts the number of consecutive symbols in that direction starting from the given cell,\n        :param row: int, row of the given cell\n        :param col: int, column of the given cell\n        :param direction: tuple, (int, int), named as (dx, dy). Row and col will plus several dx and dy repectively.\n        :return: True if there are five consecutive symbols of the same player, and False otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n        >>> for move in moves:\n        ...     gomokuGame.make_move(move[0], move[1])\n        >>> gomokuGame._check_five_in_a_row(5, 1, (0, 1))\n        True\n        >>> gomokuGame._check_five_in_a_row(5, 1, (1, 1))\n        False\n        \"\"\"\n        # Get the symbol at the current position\n        symbol = self.board[row][col]\n        \n        # Only check if this is a valid non-empty symbol\n        if symbol == ' ':\n            return False\n        \n        count = 1\n        \n        # Count consecutive symbols in the given direction\n        curr_row, curr_col = row + direction[0], col + direction[1]\n        while 0 <= curr_row < self.board_size and 0 <= curr_col < self.board_size and self.board[curr_row][curr_col] == symbol:\n            count += 1\n            curr_row += direction[0]\n            curr_col += direction[1]\n        \n        return count >= 5\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1204,
+        "cached_tokens": 0,
+        "completion_tokens": 1020,
+        "reasoning_tokens": 644,
+        "cost": 0.00022984
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method counts the starting cell and then consecutive matching symbols in the supplied direction, stopping at a mismatch or the board edge, so it correctly detects five or more in a row as documented. The documented horizontal and diagonal examples work.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method counts the starting cell and then consecutive matching symbols in the supplied direction, stopping at a mismatch or the board edge, so it correctly detects five or more in a row as documented. The documented horizontal and diagonal examples work.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1720,
+            "cached_tokens": 0,
+            "completion_tokens": 314,
+            "reasoning_tokens": 250,
+            "cost": 0.000329
+          }
+        ],
+        "prompt_tokens": 1720,
+        "cached_tokens": 0,
+        "completion_tokens": 314,
+        "reasoning_tokens": 250,
+        "cost": 0.000329
+      },
+      "revision": null,
+      "final_code": "def _check_five_in_a_row(self, row, col, direction):\n    \"\"\"\n    checks if there are five consecutive symbols of the same player in a row starting from a given cell in a given direction (horizontal, vertical, diagonal).\n    Counts the number of consecutive symbols in that direction starting from the given cell,\n    :param row: int, row of the given cell\n    :param col: int, column of the given cell\n    :param direction: tuple, (int, int), named as (dx, dy). Row and col will plus several dx and dy repectively.\n    :return: True if there are five consecutive symbols of the same player, and False otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n    >>> for move in moves:\n    ...     gomokuGame.make_move(move[0], move[1])\n    >>> gomokuGame._check_five_in_a_row(5, 1, (0, 1))\n    True\n    >>> gomokuGame._check_five_in_a_row(5, 1, (1, 1))\n    False\n    \"\"\"\n    # Get the symbol at the current position\n    symbol = self.board[row][col]\n\n    # Only check if this is a valid non-empty symbol\n    if symbol == ' ':\n        return False\n\n    count = 1\n\n    # Count consecutive symbols in the given direction\n    curr_row, curr_col = row + direction[0], col + direction[1]\n    while 0 <= curr_row < self.board_size and 0 <= curr_col < self.board_size and self.board[curr_row][curr_col] == symbol:\n        count += 1\n        curr_row += direction[0]\n        curr_col += direction[1]\n\n    return count >= 5",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "check_winner",
+      "first": {
+        "code": "def check_winner(self):\n    \"\"\"\n    Checks if there is a winner by looking for five in a row in all directions (horizontal, vertical, diagonal).\n    return: the symbol of the winning player (either 'X' or 'O') if there is a winner, or None otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n    >>> for move in moves:\n    ...     gomokuGame.make_move(move[0], move[1])\n    >>> gomokuGame.check_winner()\n    'X'\n    \"\"\"\n    # All 8 directions to check: horizontal, vertical, and diagonals (both directions)\n    directions = [\n        (0, 1),   # horizontal right\n        (0, -1),  # horizontal left\n        (1, 0),   # vertical down\n        (-1, 0),  # vertical up\n        (1, 1),   # diagonal down-right\n        (1, -1),  # diagonal down-left\n        (-1, 1),  # diagonal up-right\n        (-1, -1), # diagonal up-left\n    ]\n\n    for row in range(self.board_size):\n        for col in range(self.board_size):\n            if self.board[row][col] != ' ':\n                # Check all 8 directions from this position\n                for dx, dy in directions:\n                    if self._check_five_in_a_row(row, col, (dx, dy)):\n                        return self.board[row][col]\n\n    return None",
+        "valid": true,
+        "reply": "```python\ndef check_winner(self):\n    \"\"\"\n    Checks if there is a winner by looking for five in a row in all directions (horizontal, vertical, diagonal).\n    return: the symbol of the winning player (either 'X' or 'O') if there is a winner, or None otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n    >>> for move in moves:\n    ...     gomokuGame.make_move(move[0], move[1])\n    >>> gomokuGame.check_winner()\n    'X'\n    \"\"\"\n    # All 8 directions to check: horizontal, vertical, and diagonals (both directions)\n    directions = [\n        (0, 1),   # horizontal right\n        (0, -1),  # horizontal left\n        (1, 0),   # vertical down\n        (-1, 0),  # vertical up\n        (1, 1),   # diagonal down-right\n        (1, -1),  # diagonal down-left\n        (-1, 1),  # diagonal up-right\n        (-1, -1), # diagonal up-left\n    ]\n    \n    for row in range(self.board_size):\n        for col in range(self.board_size):\n            if self.board[row][col] != ' ':\n                # Check all 8 directions from this position\n                for dx, dy in directions:\n                    if self._check_five_in_a_row(row, col, (dx, dy)):\n                        return self.board[row][col]\n    \n    return None\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1649,
+        "cached_tokens": 0,
+        "completion_tokens": 2431,
+        "reasoning_tokens": 2244,
+        "cost": 0.00044404
+      },
+      "review": {
+        "verdict": "OK",
+        "reason": "The method scans every occupied cell in all horizontal, vertical, and diagonal directions, and returns that cell\u2019s symbol when the helper finds at least five consecutive matching symbols. It returns None when no such run exists, so it matches the docstring.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "OK",
+            "reason": "The method scans every occupied cell in all horizontal, vertical, and diagonal directions, and returns that cell\u2019s symbol when the helper finds at least five consecutive matching symbols. It returns None when no such run exists, so it matches the docstring.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 2087,
+            "cached_tokens": 0,
+            "completion_tokens": 192,
+            "reasoning_tokens": 125,
+            "cost": 0.00030470000000000003
+          }
+        ],
+        "prompt_tokens": 2087,
+        "cached_tokens": 0,
+        "completion_tokens": 192,
+        "reasoning_tokens": 125,
+        "cost": 0.00030470000000000003
+      },
+      "revision": null,
+      "final_code": "def check_winner(self):\n    \"\"\"\n    Checks if there is a winner by looking for five in a row in all directions (horizontal, vertical, diagonal).\n    return: the symbol of the winning player (either 'X' or 'O') if there is a winner, or None otherwise.\n    >>> gomokuGame = GomokuGame(10)\n    >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n    >>> for move in moves:\n    ...     gomokuGame.make_move(move[0], move[1])\n    >>> gomokuGame.check_winner()\n    'X'\n    \"\"\"\n    # All 8 directions to check: horizontal, vertical, and diagonals (both directions)\n    directions = [\n        (0, 1),   # horizontal right\n        (0, -1),  # horizontal left\n        (1, 0),   # vertical down\n        (-1, 0),  # vertical up\n        (1, 1),   # diagonal down-right\n        (1, -1),  # diagonal down-left\n        (-1, 1),  # diagonal up-right\n        (-1, -1), # diagonal up-left\n    ]\n\n    for row in range(self.board_size):\n        for col in range(self.board_size):\n            if self.board[row][col] != ' ':\n                # Check all 8 directions from this position\n                for dx, dy in directions:\n                    if self._check_five_in_a_row(row, col, (dx, dy)):\n                        return self.board[row][col]\n\n    return None",
+      "passed_first": true,
+      "passed": true
+    }
+  ],
+  "class_passed_first": true,
+  "class_passed": true,
+  "tests_first": {
+    "GomokuGameTestMakeMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "GomokuGameTestCheckWinner": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "GomokuGameTestCheckFiveInARow": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "GomokuGameTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "GomokuGameTestMakeMove": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "GomokuGameTestCheckWinner": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "GomokuGameTestCheckFiveInARow": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "GomokuGameTestMain": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "source_first": "\n\nclass GomokuGame: \n    def __init__(self, board_size):\n        \"\"\"\n        Initializes the game with a given board size.\n        It initializes the board with empty spaces and sets the current player symble as 'X'.\n        \"\"\"\n        self.board_size = board_size\n        self.board = [[' ' for _ in range(board_size)] for _ in range(board_size)]\n        self.current_player = 'X'\n\n    def make_move(self, row, col):\n        \"\"\"\n        Makes a move at the given row and column.\n        If the move is valid, it places the current player's symbol on the board\n        and changes the current player to the other player (if the current player is 'X', then it becomes 'O' and vice versa).\n        :param row: int, the row index of this move\n        :param col: int, the column index\n        return: True if the move is valid, or False otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> gomokuGame.make_move(5, 5)\n        True\n        >>> gomokuGame.make_move(5, 5)\n        False\n        \"\"\"\n        # Check if row and col are within bounds\n        if not (0 <= row < self.board_size and 0 <= col < self.board_size):\n            return False\n\n        # Check if the position is already occupied\n        if self.board[row][col] != ' ':\n            return False\n\n        # Place the current player's symbol on the board\n        self.board[row][col] = self.current_player\n\n        # Switch to the other player\n        self.current_player = 'O' if self.current_player == 'X' else 'X'\n\n        return True\n\n    def check_winner(self):\n        \"\"\"\n        Checks if there is a winner by looking for five in a row in all directions (horizontal, vertical, diagonal).\n        return: the symbol of the winning player (either 'X' or 'O') if there is a winner, or None otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n        >>> for move in moves:\n        ...     gomokuGame.make_move(move[0], move[1])\n        >>> gomokuGame.check_winner()\n        'X'\n        \"\"\"\n        # All 8 directions to check: horizontal, vertical, and diagonals (both directions)\n        directions = [\n            (0, 1),   # horizontal right\n            (0, -1),  # horizontal left\n            (1, 0),   # vertical down\n            (-1, 0),  # vertical up\n            (1, 1),   # diagonal down-right\n            (1, -1),  # diagonal down-left\n            (-1, 1),  # diagonal up-right\n            (-1, -1), # diagonal up-left\n        ]\n\n        for row in range(self.board_size):\n            for col in range(self.board_size):\n                if self.board[row][col] != ' ':\n                    # Check all 8 directions from this position\n                    for dx, dy in directions:\n                        if self._check_five_in_a_row(row, col, (dx, dy)):\n                            return self.board[row][col]\n\n        return None\n\n    def _check_five_in_a_row(self, row, col, direction):\n        \"\"\"\n        checks if there are five consecutive symbols of the same player in a row starting from a given cell in a given direction (horizontal, vertical, diagonal).\n        Counts the number of consecutive symbols in that direction starting from the given cell,\n        :param row: int, row of the given cell\n        :param col: int, column of the given cell\n        :param direction: tuple, (int, int), named as (dx, dy). Row and col will plus several dx and dy repectively.\n        :return: True if there are five consecutive symbols of the same player, and False otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n        >>> for move in moves:\n        ...     gomokuGame.make_move(move[0], move[1])\n        >>> gomokuGame._check_five_in_a_row(5, 1, (0, 1))\n        True\n        >>> gomokuGame._check_five_in_a_row(5, 1, (1, 1))\n        False\n        \"\"\"\n        # Get the symbol at the current position\n        symbol = self.board[row][col]\n\n        # Only check if this is a valid non-empty symbol\n        if symbol == ' ':\n            return False\n\n        count = 1\n\n        # Count consecutive symbols in the given direction\n        curr_row, curr_col = row + direction[0], col + direction[1]\n        while 0 <= curr_row < self.board_size and 0 <= curr_col < self.board_size and self.board[curr_row][curr_col] == symbol:\n            count += 1\n            curr_row += direction[0]\n            curr_col += direction[1]\n\n        return count >= 5\n",
+  "source": "\n\nclass GomokuGame: \n    def __init__(self, board_size):\n        \"\"\"\n        Initializes the game with a given board size.\n        It initializes the board with empty spaces and sets the current player symble as 'X'.\n        \"\"\"\n        self.board_size = board_size\n        self.board = [[' ' for _ in range(board_size)] for _ in range(board_size)]\n        self.current_player = 'X'\n\n    def make_move(self, row, col):\n        \"\"\"\n        Makes a move at the given row and column.\n        If the move is valid, it places the current player's symbol on the board\n        and changes the current player to the other player (if the current player is 'X', then it becomes 'O' and vice versa).\n        :param row: int, the row index of this move\n        :param col: int, the column index\n        return: True if the move is valid, or False otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> gomokuGame.make_move(5, 5)\n        True\n        >>> gomokuGame.make_move(5, 5)\n        False\n        \"\"\"\n        # Check if row and col are within bounds\n        if not (0 <= row < self.board_size and 0 <= col < self.board_size):\n            return False\n\n        # Check if the position is already occupied\n        if self.board[row][col] != ' ':\n            return False\n\n        # Place the current player's symbol on the board\n        self.board[row][col] = self.current_player\n\n        # Switch to the other player\n        self.current_player = 'O' if self.current_player == 'X' else 'X'\n\n        return True\n\n    def check_winner(self):\n        \"\"\"\n        Checks if there is a winner by looking for five in a row in all directions (horizontal, vertical, diagonal).\n        return: the symbol of the winning player (either 'X' or 'O') if there is a winner, or None otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n        >>> for move in moves:\n        ...     gomokuGame.make_move(move[0], move[1])\n        >>> gomokuGame.check_winner()\n        'X'\n        \"\"\"\n        # All 8 directions to check: horizontal, vertical, and diagonals (both directions)\n        directions = [\n            (0, 1),   # horizontal right\n            (0, -1),  # horizontal left\n            (1, 0),   # vertical down\n            (-1, 0),  # vertical up\n            (1, 1),   # diagonal down-right\n            (1, -1),  # diagonal down-left\n            (-1, 1),  # diagonal up-right\n            (-1, -1), # diagonal up-left\n        ]\n\n        for row in range(self.board_size):\n            for col in range(self.board_size):\n                if self.board[row][col] != ' ':\n                    # Check all 8 directions from this position\n                    for dx, dy in directions:\n                        if self._check_five_in_a_row(row, col, (dx, dy)):\n                            return self.board[row][col]\n\n        return None\n\n    def _check_five_in_a_row(self, row, col, direction):\n        \"\"\"\n        checks if there are five consecutive symbols of the same player in a row starting from a given cell in a given direction (horizontal, vertical, diagonal).\n        Counts the number of consecutive symbols in that direction starting from the given cell,\n        :param row: int, row of the given cell\n        :param col: int, column of the given cell\n        :param direction: tuple, (int, int), named as (dx, dy). Row and col will plus several dx and dy repectively.\n        :return: True if there are five consecutive symbols of the same player, and False otherwise.\n        >>> gomokuGame = GomokuGame(10)\n        >>> moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]\n        >>> for move in moves:\n        ...     gomokuGame.make_move(move[0], move[1])\n        >>> gomokuGame._check_five_in_a_row(5, 1, (0, 1))\n        True\n        >>> gomokuGame._check_five_in_a_row(5, 1, (1, 1))\n        False\n        \"\"\"\n        # Get the symbol at the current position\n        symbol = self.board[row][col]\n\n        # Only check if this is a valid non-empty symbol\n        if symbol == ' ':\n            return False\n\n        count = 1\n\n        # Count consecutive symbols in the given direction\n        curr_row, curr_col = row + direction[0], col + direction[1]\n        while 0 <= curr_row < self.board_size and 0 <= curr_col < self.board_size and self.board[curr_row][curr_col] == symbol:\n            count += 1\n            curr_row += direction[0]\n            curr_col += direction[1]\n\n        return count >= 5\n"
+}

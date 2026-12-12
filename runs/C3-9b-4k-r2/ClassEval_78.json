@@ -1,0 +1,265 @@
+{
+  "task_id": "ClassEval_78",
+  "class_name": "SplitSentence",
+  "setup": "C3",
+  "name": "C3-9b-4k-r2",
+  "coder_model": "qwen/qwen3.5-9b",
+  "judge": "v1",
+  "effort": "medium",
+  "confidence": false,
+  "min_confidence": null,
+  "max_tokens": 4000,
+  "reuse": "C2-9b-4k-r2",
+  "feedback": "reason",
+  "methods": [
+    {
+      "method_name": "split_sentences",
+      "first": {
+        "code": "def split_sentences(self, sentences_string):\n    \"\"\"\n    Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n    :param sentences_string: string, string to split\n    :return:list, split sentence list\n    >>> ss = SplitSentence()\n    >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n    ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n    \"\"\"\n    # Match words that could be abbreviations like Mr., Mrs., etc. before periods\n    abbreviations = r'[A-Z]\\.(?: |$)'\n\n    # Split on sentence endings (. or ?) followed by whitespace or end of string\n    pattern = r'\\.?(\\s|$)'\n\n    # Simple approach: find all substrings ending with . ? followed by space\n    result = []\n    current_sentence = \"\"\n    i = 0\n\n    while i < len(sentences_string):\n        current_sentence += sentences_string[i]\n        if sentences_string[i] in '.?!':\n            # Check if followed by space or end of string\n            if i + 1 >= len(sentences_string):\n                if current_sentence.strip():\n                    result.append(current_sentence)\n                break\n            elif sentences_string[i + 1].isspace():\n                # Only split if it's not an abbreviation (word directly followed by .)\n                if not re.search(r'\\b[A-Z][a-z]*\\.\\s', sentences_string[i - len(current_sentence) if len(current_sentence) > 0 else sentences_string:i + 2]):\n                    result.append(current_sentence.rstrip())\n                current_sentence = \"\"\n            i += 1\n        i += 1\n\n    return result",
+        "valid": true,
+        "reply": "```python\ndef split_sentences(self, sentences_string):\n    \"\"\"\n    Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n    :param sentences_string: string, string to split\n    :return:list, split sentence list\n    >>> ss = SplitSentence()\n    >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n    ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n    \"\"\"\n    # Match words that could be abbreviations like Mr., Mrs., etc. before periods\n    abbreviations = r'[A-Z]\\.(?: |$)'\n    \n    # Split on sentence endings (. or ?) followed by whitespace or end of string\n    pattern = r'\\.?(\\s|$)'\n    \n    # Simple approach: find all substrings ending with . ? followed by space\n    result = []\n    current_sentence = \"\"\n    i = 0\n    \n    while i < len(sentences_string):\n        current_sentence += sentences_string[i]\n        if sentences_string[i] in '.?!':\n            # Check if followed by space or end of string\n            if i + 1 >= len(sentences_string):\n                if current_sentence.strip():\n                    result.append(current_sentence)\n                break\n            elif sentences_string[i + 1].isspace():\n                # Only split if it's not an abbreviation (word directly followed by .)\n                if not re.search(r'\\b[A-Z][a-z]*\\.\\s', sentences_string[i - len(current_sentence) if len(current_sentence) > 0 else sentences_string:i + 2]):\n                    result.append(current_sentence.rstrip())\n                current_sentence = \"\"\n            i += 1\n        i += 1\n    \n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 484,
+        "cached_tokens": 0,
+        "completion_tokens": 935,
+        "reasoning_tokens": 575,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The abbreviation check searches the whole text prefix, so after encountering \u201cMr.\u201d it can suppress later sentence boundaries too (for example, in \u201cMr. Smith left. Next.\u201d). Check only whether the period currently being considered belongs to \u201cMr.\u201d; the method also splits on `!`, although the docstring specifies only `.` and `?`.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The abbreviation check searches the whole text prefix, so after encountering \u201cMr.\u201d it can suppress later sentence boundaries too (for example, in \u201cMr. Smith left. Next.\u201d). Check only whether the period currently being considered belongs to \u201cMr.\u201d; the method also splits on `!`, although the docstring specifies only `.` and `?`.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 992,
+            "cached_tokens": 0,
+            "completion_tokens": 559,
+            "reasoning_tokens": 469,
+            "cost": 0.0003787
+          }
+        ],
+        "prompt_tokens": 992,
+        "cached_tokens": 0,
+        "completion_tokens": 559,
+        "reasoning_tokens": 469,
+        "cost": 0.0,
+        "reused": "C2-9b-4k-r2"
+      },
+      "revision": {
+        "code": "def split_sentences(self, sentences_string):\n    \"\"\"\n    Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n    :param sentences_string: string, string to split\n    :return:list, split sentence list\n    >>> ss = SplitSentence()\n    >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n    ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n    \"\"\"\n    import re\n\n    result = []\n    current_sentence = \"\"\n    i = 0\n\n    while i < len(sentences_string):\n        char = sentences_string[i]\n\n        # Only consider '.' and '?' as possible sentence endings (not '!')\n        if char in '.?':\n            current_sentence += char\n\n            # Check if followed by space or end of string\n            if i + 1 == len(sentences_string):\n                # End of string\n                if current_sentence.strip():\n                    result.append(current_sentence.rstrip())\n                break\n            elif sentences_string[i + 1].isspace():\n                # Check if this is an abbreviation (e.g., \"Mr.\" not \"Mr Smith.\")\n                # An abbreviation is typically a short word ending with period\n                # Look back for common abbreviation pattern\n\n                # Find the word before this period\n                word_match = re.search(r'([a-zA-Z]+)\\.\\s', current_sentence.rstrip() + ' '[-len(sentences_string):sentences_string[:i+1]] if i > 0 else '')\n\n                # Simpler check: extract word just before the period\n                word_before_period = \"\"\n                j = i - 1\n                while j >= 0 and sentences_string[j].isalnum():\n                    word_before_period = sentences_string[j] + word_before_period\n                    j -= 1\n\n                # Check if it's a known single-letter abbreviation pattern\n                # Common abbreviations like Mr, Mrs, Dr, etc. are often detected by:\n                # word ends with . and next word starts with capital letter OR word length is very short\n                is_abbreviation = False\n                if len(word_before_period) <= 3:\n                    # Look ahead to see if next word starts with capital (typical of \"Mr. Smith\")\n                    next_char_idx = i + 2\n                    while next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isspace():\n                        next_char_idx += 1\n\n                    if next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isupper():\n                        is_abbreviation = True\n\n                if not is_abbreviation:\n                    result.append(current_sentence.rstrip())\n\n            # Don't split at abbreviations like \"Mr.\" \n            if is_abbreviation:\n                current_sentence = \"\"\n                continue\n\n        current_sentence += char\n        i += 1\n\n    return result",
+        "valid": true,
+        "reply": "```python\ndef split_sentences(self, sentences_string):\n    \"\"\"\n    Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n    :param sentences_string: string, string to split\n    :return:list, split sentence list\n    >>> ss = SplitSentence()\n    >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n    ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n    \"\"\"\n    import re\n    \n    result = []\n    current_sentence = \"\"\n    i = 0\n    \n    while i < len(sentences_string):\n        char = sentences_string[i]\n        \n        # Only consider '.' and '?' as possible sentence endings (not '!')\n        if char in '.?':\n            current_sentence += char\n            \n            # Check if followed by space or end of string\n            if i + 1 == len(sentences_string):\n                # End of string\n                if current_sentence.strip():\n                    result.append(current_sentence.rstrip())\n                break\n            elif sentences_string[i + 1].isspace():\n                # Check if this is an abbreviation (e.g., \"Mr.\" not \"Mr Smith.\")\n                # An abbreviation is typically a short word ending with period\n                # Look back for common abbreviation pattern\n                \n                # Find the word before this period\n                word_match = re.search(r'([a-zA-Z]+)\\.\\s', current_sentence.rstrip() + ' '[-len(sentences_string):sentences_string[:i+1]] if i > 0 else '')\n                \n                # Simpler check: extract word just before the period\n                word_before_period = \"\"\n                j = i - 1\n                while j >= 0 and sentences_string[j].isalnum():\n                    word_before_period = sentences_string[j] + word_before_period\n                    j -= 1\n                \n                # Check if it's a known single-letter abbreviation pattern\n                # Common abbreviations like Mr, Mrs, Dr, etc. are often detected by:\n                # word ends with . and next word starts with capital letter OR word length is very short\n                is_abbreviation = False\n                if len(word_before_period) <= 3:\n                    # Look ahead to see if next word starts with capital (typical of \"Mr. Smith\")\n                    next_char_idx = i + 2\n                    while next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isspace():\n                        next_char_idx += 1\n                    \n                    if next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isupper():\n                        is_abbreviation = True\n                \n                if not is_abbreviation:\n                    result.append(current_sentence.rstrip())\n            \n            # Don't split at abbreviations like \"Mr.\" \n            if is_abbreviation:\n                current_sentence = \"\"\n                continue\n        \n        current_sentence += char\n        i += 1\n    \n    return result\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1007,
+        "cached_tokens": 0,
+        "completion_tokens": 1288,
+        "reasoning_tokens": 752,
+        "cost": 0.000246595
+      },
+      "final_code": "def split_sentences(self, sentences_string):\n    \"\"\"\n    Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n    :param sentences_string: string, string to split\n    :return:list, split sentence list\n    >>> ss = SplitSentence()\n    >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n    ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n    \"\"\"\n    import re\n\n    result = []\n    current_sentence = \"\"\n    i = 0\n\n    while i < len(sentences_string):\n        char = sentences_string[i]\n\n        # Only consider '.' and '?' as possible sentence endings (not '!')\n        if char in '.?':\n            current_sentence += char\n\n            # Check if followed by space or end of string\n            if i + 1 == len(sentences_string):\n                # End of string\n                if current_sentence.strip():\n                    result.append(current_sentence.rstrip())\n                break\n            elif sentences_string[i + 1].isspace():\n                # Check if this is an abbreviation (e.g., \"Mr.\" not \"Mr Smith.\")\n                # An abbreviation is typically a short word ending with period\n                # Look back for common abbreviation pattern\n\n                # Find the word before this period\n                word_match = re.search(r'([a-zA-Z]+)\\.\\s', current_sentence.rstrip() + ' '[-len(sentences_string):sentences_string[:i+1]] if i > 0 else '')\n\n                # Simpler check: extract word just before the period\n                word_before_period = \"\"\n                j = i - 1\n                while j >= 0 and sentences_string[j].isalnum():\n                    word_before_period = sentences_string[j] + word_before_period\n                    j -= 1\n\n                # Check if it's a known single-letter abbreviation pattern\n                # Common abbreviations like Mr, Mrs, Dr, etc. are often detected by:\n                # word ends with . and next word starts with capital letter OR word length is very short\n                is_abbreviation = False\n                if len(word_before_period) <= 3:\n                    # Look ahead to see if next word starts with capital (typical of \"Mr. Smith\")\n                    next_char_idx = i + 2\n                    while next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isspace():\n                        next_char_idx += 1\n\n                    if next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isupper():\n                        is_abbreviation = True\n\n                if not is_abbreviation:\n                    result.append(current_sentence.rstrip())\n\n            # Don't split at abbreviations like \"Mr.\" \n            if is_abbreviation:\n                current_sentence = \"\"\n                continue\n\n        current_sentence += char\n        i += 1\n\n    return result",
+      "passed_first": false,
+      "passed": false
+    },
+    {
+      "method_name": "count_words",
+      "first": {
+        "code": "def count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n\n    # Split by spaces\n    tokens = sentence.split()\n\n    count = 0\n    for token in tokens:\n        # Remove leading/trailing punctuation\n        cleaned = re.sub(r'^[^a-zA-Z]*|[^a-zA-Z]*$', '', token)\n\n        # Only count if it has at least one letter\n        if cleaned and cleaned.isalpha():\n            count += 1\n\n    return count",
+        "valid": true,
+        "reply": "```python\ndef count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    \n    # Split by spaces\n    tokens = sentence.split()\n    \n    count = 0\n    for token in tokens:\n        # Remove leading/trailing punctuation\n        cleaned = re.sub(r'^[^a-zA-Z]*|[^a-zA-Z]*$', '', token)\n        \n        # Only count if it has at least one letter\n        if cleaned and cleaned.isalpha():\n            count += 1\n    \n    return count\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1145,
+        "cached_tokens": 0,
+        "completion_tokens": 1046,
+        "reasoning_tokens": 837,
+        "cost": 0.000228075
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "The method rejects a token if punctuation appears inside it: for example, `count_words(\"well-known\")` returns 0, even though the token contains a word and punctuation should not itself make it uncountable. Handle punctuation within tokens while still excluding tokens that contain only punctuation or numbers.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "The method rejects a token if punctuation appears inside it: for example, `count_words(\"well-known\")` returns 0, even though the token contains a word and punctuation should not itself make it uncountable. Handle punctuation within tokens while still excluding tokens that contain only punctuation or numbers.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1516,
+            "cached_tokens": 0,
+            "completion_tokens": 1024,
+            "reasoning_tokens": 946,
+            "cost": 0.0006636
+          }
+        ],
+        "prompt_tokens": 1516,
+        "cached_tokens": 0,
+        "completion_tokens": 1024,
+        "reasoning_tokens": 946,
+        "cost": 0.0006636
+      },
+      "revision": {
+        "code": "def count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n\n    # Split by spaces\n    tokens = sentence.split()\n\n    count = 0\n    for token in tokens:\n        # Extract only letters from the token\n        letters = re.findall(r'[a-zA-Z]', token)\n\n        # Count if we found at least one letter\n        if len(letters) > 0:\n            count += 1\n\n    return count",
+        "valid": true,
+        "reply": "```python\ndef count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n    \n    # Split by spaces\n    tokens = sentence.split()\n    \n    count = 0\n    for token in tokens:\n        # Extract only letters from the token\n        letters = re.findall(r'[a-zA-Z]', token)\n        \n        # Count if we found at least one letter\n        if len(letters) > 0:\n            count += 1\n    \n    return count\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1430,
+        "cached_tokens": 1088,
+        "completion_tokens": 595,
+        "reasoning_tokens": 423,
+        "cost": 0.000186677
+      },
+      "final_code": "def count_words(self, sentence):\n    \"\"\"\n    Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n    :param sentence:string, sentence to be counted, where words are separated by spaces\n    :return:int, number of words in the sentence\n    >>> ss.count_words(\"abc def\")\n    2\n    \"\"\"\n    import re\n\n    # Split by spaces\n    tokens = sentence.split()\n\n    count = 0\n    for token in tokens:\n        # Extract only letters from the token\n        letters = re.findall(r'[a-zA-Z]', token)\n\n        # Count if we found at least one letter\n        if len(letters) > 0:\n            count += 1\n\n    return count",
+      "passed_first": true,
+      "passed": true
+    },
+    {
+      "method_name": "process_text_file",
+      "first": {
+        "code": "def process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    sentences = self.split_sentences(sentences_string)\n\n    if not sentences:\n        return 0\n\n    max_words = 0\n    for sentence in sentences:\n        if sentence.strip():\n            word_count = self.count_words(sentence)\n            if word_count > max_words:\n                max_words = word_count\n\n    return max_words",
+        "valid": true,
+        "reply": "```python\ndef process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    sentences = self.split_sentences(sentences_string)\n    \n    if not sentences:\n        return 0\n    \n    max_words = 0\n    for sentence in sentences:\n        if sentence.strip():\n            word_count = self.count_words(sentence)\n            if word_count > max_words:\n                max_words = word_count\n    \n    return max_words\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1319,
+        "cached_tokens": 1088,
+        "completion_tokens": 743,
+        "reasoning_tokens": 534,
+        "cost": 0.000195742
+      },
+      "review": {
+        "verdict": "NOT OK",
+        "reason": "NOT OK: `split_sentences` does not clear `current_sentence` after a normal boundary, so later entries include earlier sentences and `process_text_file` can count words from multiple sentences together. Reset the buffer after appending each sentence in `split_sentences`; then the maximum calculation works as intended.",
+        "confidence": null,
+        "looks": [
+          {
+            "verdict": "NOT OK",
+            "reason": "NOT OK: `split_sentences` does not clear `current_sentence` after a normal boundary, so later entries include earlier sentences and `process_text_file` can count words from multiple sentences together. Reset the buffer after appending each sentence in `split_sentences`; then the maximum calculation works as intended.",
+            "confidence": null
+          }
+        ],
+        "status": "completed",
+        "provider": "OpenAI",
+        "n_runs": 0,
+        "runs": [],
+        "requests": [
+          {
+            "provider": "OpenAI",
+            "prompt_tokens": 1750,
+            "cached_tokens": 0,
+            "completion_tokens": 903,
+            "reasoning_tokens": 822,
+            "cost": 0.0006265
+          }
+        ],
+        "prompt_tokens": 1750,
+        "cached_tokens": 0,
+        "completion_tokens": 903,
+        "reasoning_tokens": 822,
+        "cost": 0.0006265
+      },
+      "revision": {
+        "code": "def process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split sentences and filter out any improperly combined entries\n    split_result = self.split_sentences(sentences_string)\n\n    if not split_result:\n        return 0\n\n    # Filter valid sentences (strip whitespace to check if truly empty)\n    valid_sentences = [s.strip() for s in split_result if s.strip()]\n\n    if not valid_sentences:\n        return 0\n\n    max_words = 0\n    for sentence in valid_sentences:\n        word_count = self.count_words(sentence)\n        if word_count > max_words:\n            max_words = word_count\n\n    return max_words",
+        "valid": true,
+        "reply": "```python\ndef process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split sentences and filter out any improperly combined entries\n    split_result = self.split_sentences(sentences_string)\n    \n    if not split_result:\n        return 0\n    \n    # Filter valid sentences (strip whitespace to check if truly empty)\n    valid_sentences = [s.strip() for s in split_result if s.strip()]\n    \n    if not valid_sentences:\n        return 0\n    \n    max_words = 0\n    for sentence in valid_sentences:\n        word_count = self.count_words(sentence)\n        if word_count > max_words:\n            max_words = word_count\n    \n    return max_words\n```",
+        "finish_reason": "stop",
+        "provider": "PrimeIntellect",
+        "prompt_tokens": 1593,
+        "cached_tokens": 1280,
+        "completion_tokens": 911,
+        "reasoning_tokens": 849,
+        "cost": 0.000234345
+      },
+      "final_code": "def process_text_file(self, sentences_string):\n    \"\"\"\n    Given a text, return the number of words in the longest sentence\n    :param sentences_string: string, undivided long sentence\n    :return:int, the number of words in the longest sentence\n    >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n    4\n    \"\"\"\n    # Split sentences and filter out any improperly combined entries\n    split_result = self.split_sentences(sentences_string)\n\n    if not split_result:\n        return 0\n\n    # Filter valid sentences (strip whitespace to check if truly empty)\n    valid_sentences = [s.strip() for s in split_result if s.strip()]\n\n    if not valid_sentences:\n        return 0\n\n    max_words = 0\n    for sentence in valid_sentences:\n        word_count = self.count_words(sentence)\n        if word_count > max_words:\n            max_words = word_count\n\n    return max_words",
+      "passed_first": false,
+      "passed": false
+    }
+  ],
+  "class_passed_first": false,
+  "class_passed": false,
+  "tests_first": {
+    "SplitSentenceTestSplitSentences": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "SplitSentenceTestCountWords": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SplitSentenceTestProcessTextFile": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "passed": false
+    },
+    "SplitSentenceTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "tests": {
+    "SplitSentenceTestSplitSentences": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "SplitSentenceTestCountWords": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "SplitSentenceTestProcessTextFile": {
+      "status": "ok",
+      "tests": 5,
+      "failures": 0,
+      "errors": 5,
+      "passed": false
+    },
+    "SplitSentenceTest": {
+      "status": "ok",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "passed": false
+    }
+  },
+  "source_first": "import re\n\nclass SplitSentence:\n\n    def split_sentences(self, sentences_string):\n        \"\"\"\n        Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n        :param sentences_string: string, string to split\n        :return:list, split sentence list\n        >>> ss = SplitSentence()\n        >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n        ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n        \"\"\"\n        # Match words that could be abbreviations like Mr., Mrs., etc. before periods\n        abbreviations = r'[A-Z]\\.(?: |$)'\n\n        # Split on sentence endings (. or ?) followed by whitespace or end of string\n        pattern = r'\\.?(\\s|$)'\n\n        # Simple approach: find all substrings ending with . ? followed by space\n        result = []\n        current_sentence = \"\"\n        i = 0\n\n        while i < len(sentences_string):\n            current_sentence += sentences_string[i]\n            if sentences_string[i] in '.?!':\n                # Check if followed by space or end of string\n                if i + 1 >= len(sentences_string):\n                    if current_sentence.strip():\n                        result.append(current_sentence)\n                    break\n                elif sentences_string[i + 1].isspace():\n                    # Only split if it's not an abbreviation (word directly followed by .)\n                    if not re.search(r'\\b[A-Z][a-z]*\\.\\s', sentences_string[i - len(current_sentence) if len(current_sentence) > 0 else sentences_string:i + 2]):\n                        result.append(current_sentence.rstrip())\n                    current_sentence = \"\"\n                i += 1\n            i += 1\n\n        return result\n\n    def count_words(self, sentence):\n        \"\"\"\n        Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n        :param sentence:string, sentence to be counted, where words are separated by spaces\n        :return:int, number of words in the sentence\n        >>> ss.count_words(\"abc def\")\n        2\n        \"\"\"\n        import re\n\n        # Split by spaces\n        tokens = sentence.split()\n\n        count = 0\n        for token in tokens:\n            # Remove leading/trailing punctuation\n            cleaned = re.sub(r'^[^a-zA-Z]*|[^a-zA-Z]*$', '', token)\n\n            # Only count if it has at least one letter\n            if cleaned and cleaned.isalpha():\n                count += 1\n\n        return count\n\n    def process_text_file(self, sentences_string):\n        \"\"\"\n        Given a text, return the number of words in the longest sentence\n        :param sentences_string: string, undivided long sentence\n        :return:int, the number of words in the longest sentence\n        >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n        4\n        \"\"\"\n        sentences = self.split_sentences(sentences_string)\n\n        if not sentences:\n            return 0\n\n        max_words = 0\n        for sentence in sentences:\n            if sentence.strip():\n                word_count = self.count_words(sentence)\n                if word_count > max_words:\n                    max_words = word_count\n\n        return max_words\n",
+  "source": "import re\n\nclass SplitSentence:\n\n    def split_sentences(self, sentences_string):\n        \"\"\"\n        Split a string into a list of sentences. Sentences end with . or ? and with a space after that. Please note that Mr. also end with . but are not sentences.\n        :param sentences_string: string, string to split\n        :return:list, split sentence list\n        >>> ss = SplitSentence()\n        >>> ss.split_sentences(\"aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?\")\n        ['aaa aaaa.', 'bb bbbb bbb?', 'cccc cccc.', 'dd ddd?']\n        \"\"\"\n        import re\n\n        result = []\n        current_sentence = \"\"\n        i = 0\n\n        while i < len(sentences_string):\n            char = sentences_string[i]\n\n            # Only consider '.' and '?' as possible sentence endings (not '!')\n            if char in '.?':\n                current_sentence += char\n\n                # Check if followed by space or end of string\n                if i + 1 == len(sentences_string):\n                    # End of string\n                    if current_sentence.strip():\n                        result.append(current_sentence.rstrip())\n                    break\n                elif sentences_string[i + 1].isspace():\n                    # Check if this is an abbreviation (e.g., \"Mr.\" not \"Mr Smith.\")\n                    # An abbreviation is typically a short word ending with period\n                    # Look back for common abbreviation pattern\n\n                    # Find the word before this period\n                    word_match = re.search(r'([a-zA-Z]+)\\.\\s', current_sentence.rstrip() + ' '[-len(sentences_string):sentences_string[:i+1]] if i > 0 else '')\n\n                    # Simpler check: extract word just before the period\n                    word_before_period = \"\"\n                    j = i - 1\n                    while j >= 0 and sentences_string[j].isalnum():\n                        word_before_period = sentences_string[j] + word_before_period\n                        j -= 1\n\n                    # Check if it's a known single-letter abbreviation pattern\n                    # Common abbreviations like Mr, Mrs, Dr, etc. are often detected by:\n                    # word ends with . and next word starts with capital letter OR word length is very short\n                    is_abbreviation = False\n                    if len(word_before_period) <= 3:\n                        # Look ahead to see if next word starts with capital (typical of \"Mr. Smith\")\n                        next_char_idx = i + 2\n                        while next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isspace():\n                            next_char_idx += 1\n\n                        if next_char_idx < len(sentences_string) and sentences_string[next_char_idx].isupper():\n                            is_abbreviation = True\n\n                    if not is_abbreviation:\n                        result.append(current_sentence.rstrip())\n\n                # Don't split at abbreviations like \"Mr.\" \n                if is_abbreviation:\n                    current_sentence = \"\"\n                    continue\n\n            current_sentence += char\n            i += 1\n\n        return result\n\n    def count_words(self, sentence):\n        \"\"\"\n        Count the number of words in a sentence. Note that words are separated by spaces and that punctuation marks and numbers are not counted as words.\n        :param sentence:string, sentence to be counted, where words are separated by spaces\n        :return:int, number of words in the sentence\n        >>> ss.count_words(\"abc def\")\n        2\n        \"\"\"\n        import re\n\n        # Split by spaces\n        tokens = sentence.split()\n\n        count = 0\n        for token in tokens:\n            # Extract only letters from the token\n            letters = re.findall(r'[a-zA-Z]', token)\n\n            # Count if we found at least one letter\n            if len(letters) > 0:\n                count += 1\n\n        return count\n\n    def process_text_file(self, sentences_string):\n        \"\"\"\n        Given a text, return the number of words in the longest sentence\n        :param sentences_string: string, undivided long sentence\n        :return:int, the number of words in the longest sentence\n        >>> ss.process_text_file(\"aaa aaaa. bb bbbbb bbb? cccc ccccccc cc ccc. dd ddd?\")\n        4\n        \"\"\"\n        # Split sentences and filter out any improperly combined entries\n        split_result = self.split_sentences(sentences_string)\n\n        if not split_result:\n            return 0\n\n        # Filter valid sentences (strip whitespace to check if truly empty)\n        valid_sentences = [s.strip() for s in split_result if s.strip()]\n\n        if not valid_sentences:\n            return 0\n\n        max_words = 0\n        for sentence in valid_sentences:\n            word_count = self.count_words(sentence)\n            if word_count > max_words:\n                max_words = word_count\n\n        return max_words\n"
+}
